@@ -36,5 +36,5 @@ export default async function handler(req, res) {
   // Kept at the edge, but never past midnight in Athens.
   const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit' }).format(new Date()).split(':').map(Number);
   res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${live ? Math.max(30, Math.min(3600, (1439 - h * 60 - m) * 60)) : 120}`);
-  json(res, { from: pool.log, date, today: list[i], more: rest.sort((a, b) => hash(a.url + date) - hash(b.url + date)).slice(0, 12) });
+  json(res, { from: pool.log, date, today: list[i], more: rest.sort((a, b) => hash(a.url + date) - hash(b.url + date)).slice(0, 40) });
 }

@@ -2,7 +2,7 @@
 // fact-checkers and news sites with an open search, Europe PMC (scientific papers) and GDELT (news). No extra key is needed.
 import { get, extract } from './page.js';
 
-const UA = 'Proofmark/2.1 (https://proof-mark.vercel.app; university project)';
+export const UA = 'Proofmark/2.1 (https://proof-mark.vercel.app; university project)';
 const flat = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ');
 const hostOf = u => { try { return new URL(u).hostname.replace(/^(www|m|amp)\./, ''); } catch { return ''; } };
 export const plain = s => String(s ?? '').replace(/<[^>]*>/g, ' ').replace(/&#(\d+);/g, (m, n) => +n < 0x110000 ? String.fromCodePoint(+n) : ' ').replace(/&(nbsp|amp|quot|hellip);/g, (m, e) => ({ nbsp: ' ', amp: '&', quot: '"', hellip: '…' })[e]).replace(/\s+/g, ' ').trim();

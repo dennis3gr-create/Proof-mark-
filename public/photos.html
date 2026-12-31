@@ -3,6 +3,9 @@
 <style>:root{color-scheme:light dark}body{margin:0 auto;max-width:1100px;padding:24px max(5vw,18px) 60px;font:16px/1.5 system-ui,sans-serif}h1{font-size:clamp(28px,6vw,42px);line-height:1.15;margin:18px 0 10px}#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 18px;margin-top:28px}figure{margin:0}img{width:100%;height:150px;object-fit:cover;border-radius:16px;background:#8883}figcaption{font-size:14px;margin-top:6px;overflow-wrap:anywhere}a{color:inherit;text-underline-offset:3px}</style></head><body>
 <a href="/">← Proofmark</a><h1>Πηγές φωτογραφιών</h1><p>Οι φωτογραφίες στο «Hot hoax» είναι ενδεικτικές του θέματος. Δεν είναι οι εικόνες της ψεύτικης είδησης. Προέρχονται από το Wikimedia Commons με ελεύθερες άδειες και εμφανίζονται περικομμένες.</p><div id="g"></div>
 <script src="photos.js"></script><script>
+const Q = [];
 for (const p of Object.values(PHOTOS).flat()) { const i = photoInfo(p), f = document.createElement('figure'), im = new Image(), c = document.createElement('figcaption'), a = document.createElement('a'), l = document.createElement(i.licUrl ? 'a' : 'span');
-  im.src = i.src; im.alt = ''; a.href = i.page; a.textContent = i.by; l.textContent = i.lic; if (i.licUrl) l.href = i.licUrl; c.append(a, ', ', l); f.append(im, c); document.getElementById('g').append(f); }
+  im.alt = ''; Q.push([im, i.src]); a.href = i.page; a.textContent = i.by; l.textContent = i.lic; if (i.licUrl) l.href = i.licUrl; c.append(a, ', ', l); f.append(im, c); document.getElementById('g').append(f); }
+// one after the other, so that the source is not asked for all of them at once
+(async () => { for (const [im, src] of Q) await new Promise(k => { im.onload = im.onerror = k; im.src = src; }); })();
 </script></body></html>

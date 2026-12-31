@@ -10,7 +10,6 @@ window.PHOTOS = {
   ["b/b0/Canthigaster_valentini_1.jpg", "Jenny (JennyHuang)", "CC BY 2.0"]
  ],
  sky: [
-  ["c/cf/Drone_light_show_for_the_2026_Telluride_Film_Festival.jpg", "Hannah Clover", "CC BY 4.0"],
   ["5/52/Brunei_Fireworks_%26_Drone_Light_Show_2024_18.jpg", "Pangalau", "CC BY-SA 4.0"],
   ["b/b8/Laser_Towards_Milky_Ways_Centre.jpg", "ESO/Yuri Beletsky", "CC BY 4.0"],
   ["b/b4/ALMA_and_a_Starry_Night.jpg", "ESO/B. Tafreshi (twanight.org)", "CC BY 4.0"]
@@ -41,12 +40,11 @@ window.PHOTOS = {
  ],
  news: [
   ["e/eb/Newspaper_Stack_%288582618448%29.jpg", "Babak Farrokhi", "CC BY 2.0"],
-  ["4/40/Stacked_newspapers_%288125267205%29_%282%29.jpg", "psyberartist", "CC BY 2.0"],
-  ["e/e6/Boston_Korea_newspapers_at_H_Mart_Burlington.jpg", "Chang at Boston Korea", "CC BY 4.0"]
+  ["4/40/Stacked_newspapers_%288125267205%29_%282%29.jpg", "psyberartist", "CC BY 2.0"]
  ]
 };
 window.photoInfo = ([f, by, lic]) => {
   const n = f.split('/').pop(), m = /^CC (BY(?:-SA)?) (\d\.\d)( de)?$/.exec(lic);
-  return { src: `https://thumb.wikimedia.org/wikipedia/commons/thumb/${f}/960px-${n}`, page: 'https://commons.wikimedia.org/wiki/File:' + n, by, lic,
+  return { src: '/api/photo?f=' + encodeURIComponent(f), page: 'https://commons.wikimedia.org/wiki/File:' + n, by, lic,
     licUrl: m ? `https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/${m[3] ? 'de/' : ''}` : lic === 'CC0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : '' };
 };
