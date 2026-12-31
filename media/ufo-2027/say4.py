@@ -1,0 +1,5 @@
+src=open('say2.py').read();exec(src[:src.index("join('m1'")])
+def strict(h,t):return difflib.SequenceMatcher(None,re.sub(r'[^α-ω ]','',unicodedata.normalize('NFD',t.lower()).replace('ς','σ')),re.sub(r'[^α-ω ]','',unicodedata.normalize('NFD',h.lower()).replace('ς','σ'))).ratio()
+a=pick(['Μα καλά!','Μα καλά,'],M,[.85,.95],strict,3)
+b=pick(['Τι ούφο είσαι, ρε μπρο;','Τι ούφο είσαι ρε, μπρο;'],M,[.74,.79,.84],strict,5)
+join('m2',[a,b],.1);D['m2b']=len(a[0])/a[1]+.1;json.dump(D,open('dur.json','w'));print(D['m2'],D['m2b'])
