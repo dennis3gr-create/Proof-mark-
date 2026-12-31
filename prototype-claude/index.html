@@ -90,7 +90,7 @@ header nav a{display:flex;align-items:center;min-height:44px;text-decoration:non
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}main{flex:1;display:flex;flex-direction:column}
 footer{margin-top:auto;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}footer .w{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px;padding-block:14px max(14px,env(safe-area-inset-bottom))}footer a{display:inline-flex;align-items:center;min-height:44px}footer a:hover{color:var(--ink)}
 </style>
-<div class="w"><span>Copyright © 2027 • Papadatos - Skaramagkou. All rights reserved.</span><span>Contact: <a href="mailto:Dennis3gr@yahoo.gr">Dennis3gr@yahoo.gr</a></span></div>
+<div class="w"><span>Copyright © 2027 • Papadatos - Skaramagkou. All rights reserved.</span><a href="mailto:Dennis3gr@yahoo.gr">Email us</a></div>
 </footer>
 </main>
 <style>
@@ -316,6 +316,7 @@ $('cb').onclick=async e=>{const b=e.target.closest('button');if(!b||!cur||ctl)re
  if(d.a==='again')run(c.input+(c.extra?'\n'+c.extra:''),{kind:c.kind,ctx:c.ctx,old:c});
  if(d.a==='del'){clearTimeout(wait.get(c.id));wait.delete(c.id);cases.delete(c.id);save(c);cur=null;$('more').hidden=true;go('cases');toast('Ο φάκελος διαγράφηκε',()=>{cases.set(c.id,c);save(c);list()})}};
 addEventListener('hashchange',show);
+document.querySelector('footer a').onclick=()=>{navigator.clipboard?.writeText('Dennis3gr@yahoo.gr').then(()=>toast('Το email αντιγράφηκε'),()=>{})};
 const start=d=>{d=d||{};if(d.q&&!$('q').value)$('q').value=d.q;if(d.cur?.result&&d.cur.id!=='live'){cur=d.cur;if(cur.id!=='demo'&&!cases.has(cur.id))cases.set(cur.id,cur)}setMode(d.m==='topic'?'topic':'check');show()};
 start();const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({q:live?live.input:$('q').value,m:mode,cur:live?null:cur}));

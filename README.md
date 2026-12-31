@@ -62,4 +62,4 @@ Node 20.12 ή νεότερο. Αντίγραψε το `.env.example` ως `.env`
 
 ---
 
-Copyright © 2027 • Papadatos - Skaramagkou. All rights reserved. Contact: Dennis3gr@yahoo.gr
+Copyright © 2027 • Papadatos - Skaramagkou. All rights reserved. [Email us](mailto:Dennis3gr@yahoo.gr)
