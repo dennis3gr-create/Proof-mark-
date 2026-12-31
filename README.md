@@ -54,6 +54,7 @@ Node 20.12 ή νεότερο. Αντίγραψε το `.env.example` ως `.env`
 | `public/host.js` | Κλήσεις στον server και αποθήκευση στη συσκευή |
 | `api/ask.js` | Prompts, Gemini, αντιστοίχιση πηγών |
 | `api/_search.js` | Δωρεάν αναζήτηση σε ανοιχτές πηγές: Wikipedia και οι παραπομπές της, Ελληνικά Hoaxes, Greece Fact Check, ΕΡΤ News, in.gr, Global Voices, Europe PMC, GDELT |
+| `api/hoax.js` | «Hot hoax της ημέρας»: τυχαία πρόσφατη διάψευση από Ελληνικά Hoaxes και Greece Fact Check, ίδια για όλους, αλλάζει τα μεσάνυχτα (ώρα Ελλάδας), χωρίς ΤΝ |
 | `api/page.js` | Ανάγνωση της σελίδας ενός link |
 | `api/_guard.js` | Όριο κλήσεων ανά επισκέπτη |
 | `prototype-claude/index.html` | Πρώτο πρωτότυπο στο Claude |

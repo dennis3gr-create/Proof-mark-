@@ -5,7 +5,7 @@ import { get, extract } from './page.js';
 const UA = 'Proofmark/2.1 (https://proof-mark.vercel.app; university project)';
 const flat = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ');
 const hostOf = u => { try { return new URL(u).hostname.replace(/^(www|m|amp)\./, ''); } catch { return ''; } };
-const plain = s => String(s ?? '').replace(/<[^>]*>/g, ' ').replace(/&#(\d+);/g, (m, n) => +n < 0x110000 ? String.fromCodePoint(+n) : ' ').replace(/&(nbsp|amp|quot|hellip);/g, (m, e) => ({ nbsp: ' ', amp: '&', quot: '"', hellip: '…' })[e]).replace(/\s+/g, ' ').trim();
+export const plain = s => String(s ?? '').replace(/<[^>]*>/g, ' ').replace(/&#(\d+);/g, (m, n) => +n < 0x110000 ? String.fromCodePoint(+n) : ' ').replace(/&(nbsp|amp|quot|hellip);/g, (m, e) => ({ nbsp: ' ', amp: '&', quot: '"', hellip: '…' })[e]).replace(/\s+/g, ' ').trim();
 const STOP = new Set(['the', 'and', 'for', 'not', 'has', 'have', 'are', 'was', 'can', 'you', 'its', 'never', 'δεν', 'ποτε', 'εχει', 'about', 'their', 'there', 'which', 'where', 'myth', 'claim', 'fact', 'check', 'with', 'from', 'that', 'this', 'into', 'μυθοσ', 'ειναι', 'στην', 'στον', 'απο', 'στο', 'για', 'και', 'των', 'τησ', 'του']);
 // Word beginnings, so that endings and plurals still match.
 export const stems = q => [...new Set(flat(q).split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.slice(0, w.length > 6 ? 5 : 4)))];
@@ -18,7 +18,7 @@ export function best(paras, st, max = 700, min = 2) {
   return paras.map((t, i) => ({ t, i, n: peak(t, st) })).filter(x => x.n >= need && x.t.length > 40).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, 2).map(x => x.t).join(' … ').slice(0, max);
 }
 
-async function api(url, ms) {
+export async function api(url, ms) {
   const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(ms) });
   if (!r.ok) throw new Error('search ' + r.status); return r.json();
 }
