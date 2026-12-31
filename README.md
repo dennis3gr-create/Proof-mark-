@@ -56,6 +56,7 @@ Node 20.12 ή νεότερο. Αντίγραψε το `.env.example` ως `.env`
 | `api/ask.js` | Prompts, Gemini, αντιστοίχιση πηγών |
 | `api/_search.js` | Δωρεάν αναζήτηση σε ανοιχτές πηγές: Wikipedia και οι παραπομπές της, Greece Fact Check, ΕΡΤ News, in.gr, Global Voices, Europe PMC, GDELT |
 | `public/photos.js`, `photos.html` | Πραγματικές φωτογραφίες ανά θέμα από το Wikimedia Commons, με φωτογράφο και άδεια για την καθεμία. Τις φέρνει το `api/photo.js` και τις κρατά στην κρυφή μνήμη |
+| `public/game.js` | Οι ισχυρισμοί του παιχνιδιού «Αλήθεια ή ψέμα;», ο καθένας με απάντηση και πηγή |
 | `public/scenes.js` | Δικά μας σκίτσα ανά θέμα, αν μια φωτογραφία δεν φορτώσει |
 | `api/hoax.js` | «Hot hoax της ημέρας»: τυχαία πρόσφατη διάψευση από το Greece Fact Check, ίδια για όλους, αλλάζει τα μεσάνυχτα (ώρα Ελλάδας), χωρίς ΤΝ |
 | `api/page.js` | Ανάγνωση της σελίδας ενός link |
