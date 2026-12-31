@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.io import wavfile
-sr=48000;D=10.5;n=int(sr*D);dry=np.zeros((n,2));wet=np.zeros((n,2));rng=np.random.default_rng(11)
+sr=48000;D=13.0;n=int(sr*D);dry=np.zeros((n,2));wet=np.zeros((n,2));rng=np.random.default_rng(11)
 def flt(x,f,k='low',o=2):return sosfilt(butter(o,f,k,fs=sr,output='sos'),x)
 def add(x,t,g=1,pan=0,send=.35):
     i=int(t*sr);x=x[:max(0,n-i)];l,r=np.cos((pan+1)*np.pi/4)*1.41,np.sin((pan+1)*np.pi/4)*1.41
@@ -44,16 +44,20 @@ add(swell(.95),5.15,.42)
 # logo: arrival on D major, choir and brass held under the line
 hit(6.1,DD,1.7,1.05);add(taiko(1.2,52),6.5,.85);add(cym(3.2),6.1,.13)
 for i,m in enumerate(DD[2:]):
-    p=(-.5,.5,-.25,.25,0)[i];add(strings(m+12,4.0,.15,1.5,3400),6.1,.13,p);add(choir(m,4.0,.35,1.4),6.1,.34,-p)
-for i,(t0,m) in enumerate(((6.5,69),(7.0,74),(7.55,78),(8.3,81))):add(brass(m,1.9 if i==3 else .7,.06,1.0 if i==3 else .25),t0,.3,.1)
-add(taiko(1.2,54),7.55,.6);add(sub(),7.55,.3)
+    p=(-.5,.5,-.25,.25,0)[i];add(strings(m+12,6.6,.15,1.8,3400),6.1,.13,p);add(choir(m,6.6,.35,1.8),6.1,.34,-p)
+for i,(t0,m) in enumerate(((6.5,69),(7.0,74),(7.5,78),(8.0,76),(8.5,74),(9.0,76),(9.8,78),(10.8,81))):add(brass(m,1.9 if i==7 else 1.0 if i==6 else .7,.06,1.1 if i==7 else .25),t0,.3,.1)
+for t0,ch in((7.5,(31,43,50,59,62)),(8.5,(33,45,52,57,64))):
+    for i,c in enumerate(ch):add(strings(c,1.15,.2,.3),t0,.15,(-.5,.5,-.25,.25,0)[i])
+    add(taiko(1.2,54),t0,.45)
+for k in range(8):add(taiko(.6,64),9.3+k*.0625,.12+.05*k,.1)
+hit(9.8,DD,2.6,.8);add(cym(3),9.8,.12)
 # faint electric ticks with the picture's flicker
 hs=lambda x:(np.sin(x*127.1)*43758.5453)%1
 for f in range(20):
     u=f/15
     if u<1.35 and hs(f*3.7+2)>=.25+u*.55:t=T(.04);add(flt(rng.normal(size=len(t)),3500,'high')*np.exp(-t*70),6.1+u,.09,(-.5,.5)[f%2])
-# sound effects, on their own bus so they stay clear of the hall. GL matches the glitch bursts in film.html
-GL=[[.93,.12,.7],[1.44,.1,.7],[2.3,.12,.5],[2.88,.14,1],[3.44,.08,.5],[4.44,.1,.8],[4.95,.08,.5],[5.74,.34,.8],[6.1,.2,1],[6.5,.16,.9],[7,.1,.6],[7.5,.16,.7],[8.75,.16,.9],[9.9,.3,1]]
+# sound effects, in the outro only (from 6.1 s), on their own bus so they stay clear of the hall. GL matches the glitch bursts in film.html
+GL=[[6.1,.14,.42],[6.5,.1,.36],[7.2,.07,.3],[9.83,.1,.34],[11.75,.12,.36]]
 fx=np.zeros((n,2))
 def sfx(x,t,g=1,pan=0):
     i=int(t*sr);x=x[:max(0,n-i)];fx[i:i+len(x),0]+=x*g*np.cos((pan+1)*np.pi/4)*1.41;fx[i:i+len(x),1]+=x*g*np.sin((pan+1)*np.pi/4)*1.41
@@ -64,14 +68,16 @@ def whoosh(d,up=.7):  # air passing: band sweeps while the level peaks at `up`
     t=T(d);p=t/d;x=rng.normal(size=len(t));lo,mi,hi=flt(x,(200,700),'band'),flt(x,(700,2200),'band'),flt(x,(2200,7000),'band');e=np.where(p<up,(p/up)**2.5,((1-p)/(1-up))**1.5);return(lo*(1-p)+mi*(1-abs(2*p-1))+hi*p)*e
 def zap(d=.35):t=T(d);return np.sin(2*np.pi*(2400*np.exp(-9*t)+70)*t)*np.exp(-9*t)
 def reverse(d):t=T(d);return flt(rng.normal(size=len(t)),3500,'high')*(t/d)**4
-for i,(a,d,g) in enumerate(GL):sfx(crush(d,i),a,.27*g,(-.45,.45)[i%2])
-for a,g,p in((.62,.55,-.5),(1.2,.6,.5),(2.45,.7,-.3),(3.2,.5,.3),(5.55,.8,0),(6.28,.55,-.2),(7.2,.5,.2)):sfx(whoosh(.45),a-.0,g,p)
-for a in(1,3,3.5,5.25):sfx(zap(),a,.22)
-sfx(reverse(.7),5.4,.35);sfx(zap(.6),6.1,.3);sfx(zap(.5),6.5,.22)
+def click():t=T(.09);return(flt(rng.normal(size=len(t)),(1800,6000),'band')*np.exp(-160*t)+.5*np.sin(2*np.pi*1900*t)*np.exp(-90*t))+np.roll(.6*np.sin(2*np.pi*1300*t)*np.exp(-120*t),int(.045*sr))*(t>.045)
+for i,(a,d,g) in enumerate(GL):sfx(crush(d,i),a,.3*g,(-.45,.45)[i%2])
+for a,d,g,p in((6.1,.4,.5,-.2),(6.42,.45,.55,.2),(7.45,.45,.7,.6),(7.85,.3,.45,-.5),(8.15,.3,.45,.5),(8.45,.3,.45,-.5),(8.85,.4,.6,.5),(9.15,.4,.6,-.5),(10.5,.3,.3,-.3)):sfx(whoosh(d,.5),a,g,p)
+sfx(zap(.6),6.1,.26);sfx(zap(.5),6.5,.2);sfx(click(),CK:=9.8,1.3)
+for a,d in((10.2,.4),(10.8,.45)):  # pen strokes under the pointer
+    t=T(d);sfx(flt(rng.normal(size=len(t)),(2200,6500),'band')*(.55+.45*np.sin(2*np.pi*19*t))*env(t,d,.03,.08),a,.16)
 t=T(.4);sfx((np.sin(2*np.pi*50*t)+.6*np.sign(np.sin(2*np.pi*100*t)))*(hs((t*15).astype(int)*3.7+2)>.45)*.5,6.15,.16)  # neon hum
 # hall
 t=T(2.6);ir=np.stack([flt(rng.normal(size=len(t)),5200)*np.exp(-2.6*t) for _ in'lr'],1);ir/=np.sqrt((ir**2).sum(0))
 w=np.stack([fftconvolve(flt(wet[:,c],140,'high'),ir[:,c])[:n] for c in(0,1)],1)
 mix=dry+.75*w;mix/=np.percentile(abs(mix),99.7);mix=mix*.9+fx;mix=np.tanh(mix*.95);mix/=abs(mix).max()/.88;k=int(.55*sr);mix[-k:]*=(np.linspace(1,0,k)**1.5)[:,None]
 wavfile.write('music.wav',sr,(mix*32767).astype(np.int16))
-for a in np.arange(0,10.5,.5):print(f'{a:.1f}:{np.sqrt((mix[int(a*sr):int((a+.5)*sr)]**2).mean()):.2f}',end=' ')
+for a in np.arange(0,13,.5):print(f'{a:.1f}:{np.sqrt((mix[int(a*sr):int((a+.5)*sr)]**2).mean()):.2f}',end=' ')

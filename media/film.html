@@ -19,7 +19,28 @@ const LIES=['ΣΟΚ!','ΔΕΝ ΘΑ ΤΟ ΠΙΣΤΕΨΕΙΣ','ΚΟΙΝΟΠΟΙΗ�
 function lies(g,t,col,al){const run=1500*t+900*t*t;for(let i=0;i<11;i++){const s=(LIES[i%9]+'   '+LIES[(i*4+3)%9]+'   ').repeat(3),px=i%3===1?210:130,y=60+i*182,dir=i%2?-1:1,sp=.6+hash(i)*.9;g.font=`900 ${px}px G`;const w=g.measureText(s).width/3;let x=-((run*sp)%w);if(dir>0)x=-w-x;word(g,s,x,y,px,i%4===2?R:col,{al,align:'left'})}}
 function rings(g,col,fill){g.save();g.beginPath();g.arc(-37,0,68,0,7);g.clip();g.beginPath();g.arc(37,0,68,0,7);g.fillStyle=Y;g.globalAlpha*=fill;g.fill();g.restore();g.lineWidth=21;g.strokeStyle=col;for(const x of[-37,37]){g.beginPath();g.arc(x,0,68,0,7);g.stroke()}}
 function logo(g,al,parts,fill,sc=1){g.save();g.translate(W/2,H/2);g.scale(sc*.85,sc*.85);g.font='600 196px G';g.letterSpacing='-9px';const a=g.measureText('pr').width,b=g.measureText('fmark').width,o=234,x=-(a+b+o)/2;g.textBaseline='alphabetic';g.fillStyle='#fff';g.globalAlpha=al*parts[0];g.fillText('pr',x,52);g.globalAlpha=al*parts[1];g.save();g.translate(x+a+o/2+2,0);rings(g,'#fff',fill);g.restore();g.globalAlpha=al*parts[2];g.fillText('fmark',x+a+o+6,52);g.restore()}
-function scene(g,t){
+// mouse pointer: swoops in, loops, ties a figure of eight around the logo, clicks the lens, then writes the line
+const CLICK=9.8,LINES=['Η μόνη εφαρμογή','που σου λέει την αλήθεια!'],LY=[H/2+190,H/2+256];let LX=0,LW=[];
+function measure(g){if(LX)return;g.save();g.font='600 196px G';g.letterSpacing='-9px';const a=g.measureText('pr').width,b=g.measureText('fmark').width;LX=W/2+.85*(-(a+b+234)/2+a+119);g.letterSpacing='0px';g.font='600 50px G';LW=LINES.map(s=>g.measureText(s).width);g.restore()}
+const io=x=>{x=cl(x);return x<.5?4*x**3:1-(2-2*x)**3/2},seg=(t,a,b)=>cl((t-a)/(b-a)),lp=(p,q,x)=>[p[0]+(q[0]-p[0])*x,p[1]+(q[1]-p[1])*x];
+const loopP=u=>{const a=-Math.PI/2+u*3*Math.PI;return[W/2+Math.cos(a)*240,H/2+350+Math.sin(a)*165]},eightP=u=>{const a=Math.PI/2+u*2*Math.PI;return[W/2+Math.cos(a)*400,H/2-Math.sin(2*a)*190]};
+const ends=i=>[[W/2-LW[i]/2-6,LY[i]+4],[W/2+LW[i]/2+22,LY[i]+4]];
+function path(t){
+ if(t<7.85)return lp([1200,1850],loopP(0),io(seg(t,7.5,7.85)));
+ if(t<8.75)return loopP(seg(t,7.85,8.75));
+ if(t<8.92)return lp(loopP(1),eightP(0),seg(t,8.75,8.92));
+ if(t<9.52)return eightP(seg(t,8.92,9.52));
+ if(t<9.95)return lp(eightP(1),[LX,H/2-4],io(seg(t,9.52,9.7)));
+ const[a,b]=ends(0),[c,d]=ends(1);
+ if(t<10.2)return lp([LX,H/2-4],a,io(seg(t,9.95,10.2)));
+ if(t<10.6)return lp(a,b,seg(t,10.2,10.6));if(t<10.8)return lp(b,c,io(seg(t,10.6,10.8)));
+ if(t<11.25)return lp(c,d,seg(t,10.8,11.25));const u=t-11.25;return[d[0]+18*ease(u/.3),d[1]+14*ease(u/.3)-46*Math.abs(Math.sin(cl(u-.35,0,.6)/.6*2*Math.PI))*Math.exp(-3*cl(u-.35,0,9))]}
+const cur=t=>{let x=0,y=0;for(let i=-4;i<=4;i++){const p=path(t+i*.011);x+=p[0]/9;y+=p[1]/9}return[x,y]};
+function pointer(g,t,al){if(t<7.5)return;g.save();g.lineCap='round';
+ if(t<9.9)for(let j=1;j<20;j++){const a=cur(Math.max(7.5,t-j*.013)),b=cur(Math.max(7.5,t-(j-1)*.013));g.strokeStyle=Y;g.lineWidth=9*(1-j/20)+1;g.globalAlpha=.8*(1-j/20)*al;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
+ const k=t-CLICK;if(k>0&&k<.55){g.globalAlpha=(1-k/.55)*al;g.strokeStyle=Y;g.lineWidth=9*(1-k/.55)+1;g.beginPath();g.arc(LX,H/2,50+ease(k/.55)*330,0,7);g.stroke()}
+ g.globalAlpha=al;const p=cur(t),z=1.05*(1-.2*Math.exp(-(((t-CLICK)/.05)**2)));g.translate(...p);g.scale(z,z);g.beginPath();for(const q of[[0,0],[0,74],[17,58],[29,86],[43,80],[31,53],[54,53]])g.lineTo(...q);g.closePath();g.lineJoin='round';g.lineWidth=10;g.strokeStyle=K;g.stroke();g.fillStyle='#fff';g.fill();g.restore()}
+function scene(g,t){measure(g);
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle=K;g.fillRect(0,0,W,H);
  const sh=26*hit(t,1,8)+22*hit(t,1.5,8)+70*hit(t,3,7)+80*hit(t,3.5,7)+40*hit(t,5.25,8);
  g.save();g.translate(W/2+wig(t,22,sh,1),H/2+wig(t,22,sh,2));g.rotate(wig(t,18,sh*.0006,3));g.scale(1+sh*.0009,1+sh*.0009);g.translate(-W/2,-H/2);
@@ -43,23 +64,24 @@ function scene(g,t){
  }else{
   // flicker: hard on/off steps per part, settling by 7.5 s
   const u=t-6.1,f=Math.floor(u*FPS/2),fl=s=>u>1.35?1:hash(f*3.7+s)<.25+u*.55?1:.12;
-  const sc=1+(1-ease(u/.28))*1.1+(u>.4?.55*Math.exp(-11*(u-.4)):0)+u*.012;
-  const end=1-cl((u-3.95)/.4);
-  // small line under the logo: rises in with its own short flicker
-  if(u>1.45){const v=u-1.45,p=ease(v/.5),on=v>.42||hash(f*5.1+9)<.3+v*1.6?1:.15;g.save();g.globalAlpha=end*p*on;g.font='600 50px G';g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#fff';g.fillText('Η μόνη εφαρμογή',W/2,H/2+190+30*(1-p));g.fillStyle=Y;g.fillText('που σου λέει την αλήθεια!',W/2,H/2+256+30*(1-p));g.restore()}
-  logo(g,end,[fl(1),fl(2),fl(3)],u>1.05?1:0,sc);
+  const sc=1+(1-ease(u/.28))*1.1+(u>.4?.55*Math.exp(-11*(u-.4)):0)+Math.min(u,6)*.006;
+  const end=1-cl((t-12.4)/.4);
+  // small line under the logo, uncovered by the pointer as it passes
+  LINES.forEach((l,i)=>{const p=seg(t,[10.2,10.8][i],[10.6,11.25][i]);if(!p)return;const[[x0],[x1]]=ends(i);g.save();g.globalAlpha=end;g.beginPath();g.rect(x0-4,LY[i]-60,(x1-x0)*p+4,84);g.clip();g.font='600 50px G';g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle=i?Y:'#fff';g.fillText(l,W/2,LY[i]);g.restore()});
+  logo(g,end,[fl(1),fl(2),fl(3)],ease((t-CLICK)/.15),sc*(1+(t>CLICK?.07*Math.sin((t-CLICK)*22)*Math.exp(-6*(t-CLICK)):0)));
+  pointer(g,t,end);
  }
  g.restore()}
-// zoom blur strength: into the logo (twice), and a touch on each slam
-const zb=t=>.42*cl((t-5.82)/.28)*(t<6.1)+.55*hit(t,6.1,9)+.5*hit(t,6.5,9)+.16*hit(t,1,14)+.2*hit(t,3,14)+.2*hit(t,3.5,14)+.12*hit(t,5.25,14);
+// zoom blur strength: into the logo, twice
+const zb=t=>.42*cl((t-5.82)/.28)*(t<6.1)+.55*hit(t,6.1,9)+.5*hit(t,6.5,9);
 function frame(n){const t=n/FPS,N=t<3?7:4;L.globalAlpha=1;
  for(let i=0;i<N;i++){let s=t+(i/N)*.6/FPS;for(const c of[1,1.5,3,3.25,3.5,4.5,4.75,5,5.25,6.1])if(t<c-1e-6&&s>=c)s=c-1e-4;scene(S,s);L.globalAlpha=1/(i+1);L.drawImage(S.canvas,0,0)}
  const z=zb(t+1e-6);out.setTransform(1,0,0,1,0,0);out.globalAlpha=1;out.drawImage(L.canvas,0,0);
  if(z>.01){const M=16;for(let i=1;i<M;i++){const k=1+z*i/M;out.globalAlpha=1/(i+1);out.drawImage(L.canvas,W/2-W*k/2,H/2-H*k/2,W*k,H*k)}
   if(t>=6.1){out.globalCompositeOperation='lighter';out.globalAlpha=.8;out.drawImage(L.canvas,0,0);out.globalCompositeOperation='source-over'}}
  out.globalAlpha=1}
-// glitch: colour split, torn slices and data blocks in short bursts. Times match GL in music.py
-const GL=[[.93,.12,.7],[1.44,.1,.7],[2.3,.12,.5],[2.88,.14,1],[3.44,.08,.5],[4.44,.1,.8],[4.95,.08,.5],[5.74,.34,.8],[6.1,.2,1],[6.5,.16,.9],[7,.1,.6],[7.5,.16,.7],[8.75,.16,.9],[9.9,.3,1]],A=mk(),B=mk();
+// light glitch, in the outro only: colour split and torn slices in short bursts. Times match GL in music.py
+const GL=[[6.1,.14,.42],[6.5,.1,.36],[7.2,.07,.3],[9.83,.1,.34],[11.75,.12,.36]],A=mk(),B=mk();
 function glitch(n){const t=n/FPS+1e-6,g=GL.find(([a,d])=>t>=a&&t<a+d);if(!g)return;const a=g[2],k=Math.floor(n/2),h=i=>hash(k*13.7+i),o=(12+h(1)*26)*a;
  A.globalCompositeOperation='copy';A.drawImage(out.canvas,0,0);out.globalAlpha=1;out.fillStyle='#000';out.fillRect(0,0,W,H);
  [['#f00',-o],['#0f0',0],['#00f',o]].forEach(([c,x])=>{B.globalCompositeOperation='copy';B.drawImage(A.canvas,0,0);B.globalCompositeOperation='multiply';B.fillStyle=c;B.fillRect(0,0,W,H);out.globalCompositeOperation='lighter';out.drawImage(B.canvas,x-o,0,W+2*o,H)});
