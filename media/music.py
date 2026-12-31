@@ -1,47 +1,60 @@
-# Original score: 120 bpm, synthesised from scratch
+# Original score: epic, orchestral, 120 bpm. Synthesised from scratch, no samples.
 import numpy as np
-from scipy.signal import butter,sosfilt
+from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.io import wavfile
-sr=48000;D=8.8;n=int(sr*D);mix=np.zeros((n,2));rng=np.random.default_rng(7)
-def flt(x,f,k='low'):return sosfilt(butter(2,f,k,fs=sr,output='sos'),x)
-def add(x,t,g=1,pan=0):
-    i=int(t*sr);x=x[:max(0,n-i)];mix[i:i+len(x),0]+=x*g*(1-max(0,pan));mix[i:i+len(x),1]+=x*g*(1+min(0,pan))
+sr=48000;D=10.5;n=int(sr*D);dry=np.zeros((n,2));wet=np.zeros((n,2));rng=np.random.default_rng(11)
+def flt(x,f,k='low',o=2):return sosfilt(butter(o,f,k,fs=sr,output='sos'),x)
+def add(x,t,g=1,pan=0,send=.35):
+    i=int(t*sr);x=x[:max(0,n-i)];l,r=np.cos((pan+1)*np.pi/4)*1.41,np.sin((pan+1)*np.pi/4)*1.41
+    for b,a in((dry,1),(wet,send)):b[i:i+len(x),0]+=x*g*l*a;b[i:i+len(x),1]+=x*g*r*a
 T=lambda d:np.arange(int(d*sr))/sr
-def kick(d=.42,drive=3.5):
-    t=T(d);return np.tanh(drive*np.sin(2*np.pi*(46*t+ (170/28)*(1-np.exp(-28*t))))*np.exp(-6*t))
-def snare():
-    t=T(.25);return np.tanh(2*(flt(rng.normal(size=len(t)),1400,'high')*np.exp(-17*t)*.7+np.sin(2*np.pi*190*t)*np.exp(-24*t)*.8))
-def hat(d=.05):
-    t=T(d);return flt(rng.normal(size=len(t)),7500,'high')*np.exp(-t*70)
-def bass(f,d):
-    t=T(d);x=sum(((f*k*t)%1)*2-1 for k in(1,1.007,.993));x=np.tanh(2.2*flt(x,(300,900)[f>50]));return x*np.minimum(1,t*200)*np.minimum(1,(d-t)*60)
-def boom(d=1.6):
-    t=T(d);return np.tanh(3*np.sin(2*np.pi*(34*t+12*(1-np.exp(-9*t))))*np.exp(-2.4*t))+flt(rng.normal(size=len(t)),2600)*np.exp(-9*t)*.9
-def whoosh(d,up=True):
-    t=T(d);x=rng.normal(size=len(t));e=(t/d)**2.6 if up else (1-t/d)**2.6;return (flt(x,(700,5000),'band'))*e
-# racing section
-for i in range(12):add(kick(.24),.25*i,.5+.03*i)
-for i in range(24):add(hat(),.125*i,.35 if i%2 else .2,(-.4,.4)[i%2])
-for i in range(12):add(bass((41.2,41.2,49,41.2,55,49)[i%6],.22),.25*i,.24)
-for t in(.5,1.5,2.5):add(snare(),t,.55)
-add(whoosh(1),0,.35);add(boom(.9),1,.7);add(whoosh(.35),1.2,.5);add(whoosh(1.0),1.85,.6)
-t=T(1.2);add(np.sin(2*np.pi*(300*t+420*t*t))*(t/1.2)**2,1.62,.13)
-# tape stop: the race is pulled to a halt just before 3.0
-a,b=int(2.72*sr),int(3*sr);L=b-a;p=np.linspace(0,1,L);src=mix[a:b].copy();idx=(L*(p-p**2/2)).astype(int);mix[a:b]=src[idx]*((1-p)**.5)[:,None];mix[b:]*=0
-# the stop
-add(boom(1.4),3,1.05);add(snare(),3,.6);add(kick(.3),3.25,.8);add(boom(1.5),3.5,1.15);add(snare(),3.5,.8)
-for i,t0 in enumerate((4,4.125,4.25)):add(kick(.2),t0,.6)
-add(whoosh(.45),4.05,.5)
-for t0 in(4.5,4.75,5.0):add(kick(.24),t0,.95);add(snare(),t0,.55);add(bass(41.2,.2),t0,.3);add(hat(),t0+.125,.4)
-add(boom(1),5.25,1);add(snare(),5.25,.6);add(whoosh(.6),5.5,.75)
-# logo: two hits, electric flicker, deep tail
-add(boom(2.4),6.1,1.15);add(boom(1.4),6.5,.85);add(whoosh(.3),6.24,.6)
+hz=lambda m:440*2**((m-69)/12)
+def saw(f,t,v=(-.10,-.05,0,.06,.11)):return sum(((f*2**(c/12)*t+rng.random())%1)*2-1 for c in v)/len(v)
+def env(t,d,a,r):return np.minimum(1,t/a)*np.minimum(1,np.maximum(0,d-t)/r)
+def strings(m,d,a=.25,r=.3,cut=2600):t=T(d);return flt(saw(hz(m),t),cut)*env(t,d,a,r)*(1+.05*np.sin(2*np.pi*5.3*t+m))
+def spic(m,d=.16):t=T(d);return flt(saw(hz(m),t),3200)*np.exp(-15*t)*np.minimum(1,t*400)
+def brass(m,d,a=.05,r=.3):
+    t=T(d);x=saw(hz(m),t,(-.05,0,.05));o=env(t,d,a,r);return flt(x,700)*o*.7+flt(x,2600)*o*np.exp(-2.2*t)*.8
+def choir(m,d,a=.5,r=.8):
+    t=T(d);x=saw(hz(m),t*(1+0)+.0006*np.sin(2*np.pi*5*t));return(flt(x,(500,900),'band')+.6*flt(x,(1000,1400),'band')+.25*flt(x,(2500,3100),'band'))*env(t,d,a,r)*1.8
+def taiko(d=1.1,f=58):
+    t=T(d);return np.sin(2*np.pi*(f*t+5*(1-np.exp(-22*t))))*np.exp(-4.6*t)+flt(rng.normal(size=len(t)),900)*np.exp(-30*t)*1.3
+def sub(d=2.2):t=T(d);return np.sin(2*np.pi*(36.7*t+6*(1-np.exp(-7*t))))*np.exp(-1.7*t)
+def cym(d=2.4):t=T(d);return flt(rng.normal(size=len(t)),4500,'high')*np.exp(-2.2*t)*np.minimum(1,t*300)
+def swell(d):t=T(d);return flt(rng.normal(size=len(t)),(900,6500),'band')*(t/d)**3
+def hit(t,ch,d,g=1):
+    add(taiko(),t,.95*g);add(sub(),t,.6*g,send=.1);add(cym(1.6),t,.1*g)
+    for i,m in enumerate(ch):add(brass(m,d),t,.3*g,(-.3,.3,-.15,.15)[i%4])
+Dm,Bb,C,F,A,DD=(38,50,57,62,65),(34,46,53,58,62),(36,48,55,60,64),(41,53,57,60,65),(33,45,52,57,61,64),(26,38,50,57,62,66,69)
+# the lie runs: driving strings over a widening pad
+for t0,ch in((0,Dm),(1,Bb),(2,C)):
+    for i,m in enumerate(ch):add(strings(m,1.12,.12 if t0 else .02,.14),t0,.1+.03*t0,(-.5,.5,-.25,.25,0)[i])
+    up=ch[2:]
+    for k in range(8):m=up[(0,1,2,1)[k%4]]+12;add(spic(m),t0+k*.125,.34+.05*t0,-.35);add(spic(m-12),t0+k*.125,.3,.35)
+for t0,g in((0,.7),(.5,.35),(.75,.4),(1,.8),(1.5,.75),(1.75,.4),(2,.7),(2.25,.4),(2.5,.6),(2.625,.45),(2.75,.65),(2.875,.75)):add(taiko(.7,64),t0,g*.7,.1)
+add(swell(1.3),1.68,.3)
+# we stop it: full orchestra
+hit(3,Bb,.5,1);add(taiko(.6,70),3.25,.55);hit(3.5,F,.55,1.05)
+for i,m in enumerate(C):add(brass(m,.5,.12),4,.24,(-.3,.3,0)[i%3])
+for t0,g in((4,.6),(4.125,.45),(4.25,.6),(4.375,.7)):add(taiko(.6,66),t0,g)
+for t0,ch in((4.5,Dm),(4.75,C),(5,Bb)):hit(t0,ch,.24,.75)
+hit(5.25,A,.9,.95)
+for k in range(7):add(spic((57,61,64,69,73,76,81)[k]+0),5.25+k*.118,.36,(-.3,.3)[k%2])
+add(swell(.95),5.15,.42)
+# logo: arrival on D major, choir and brass held under the line
+hit(6.1,DD,1.7,1.05);add(taiko(1.2,52),6.5,.85);add(cym(3.2),6.1,.13)
+for i,m in enumerate(DD[2:]):
+    p=(-.5,.5,-.25,.25,0)[i];add(strings(m+12,4.0,.15,1.5,3400),6.1,.13,p);add(choir(m,4.0,.35,1.4),6.1,.34,-p)
+for i,(t0,m) in enumerate(((6.5,69),(7.0,74),(7.55,78),(8.3,81))):add(brass(m,1.9 if i==3 else .7,.06,1.0 if i==3 else .25),t0,.3,.1)
+add(taiko(1.2,54),7.55,.6);add(sub(),7.55,.3)
+# faint electric ticks with the picture's flicker
 hs=lambda x:(np.sin(x*127.1)*43758.5453)%1
 for f in range(20):
     u=f/15
-    if u<1.35 and hs(f*3.7+2)>=.25+u*.55:
-        t=T(.05);add((np.sign(np.sin(2*np.pi*100*t))*.4+flt(rng.normal(size=len(t)),3000,'high')*.5)*np.exp(-t*25),6.1+u,.3,(-.5,.5)[f%2])
-t=T(2.6);e=np.minimum(1,t*3)*np.exp(-1.1*t);add(sum(np.sin(2*np.pi*f*t)for f in(82.4,123.5,164.8,246.9))*e,6.2,.1)
-t=T(.9);add(np.sin(2*np.pi*1318.5*t)*np.exp(-5*t),7.15,.14)
-mix=np.tanh(mix*1.05);mix/=abs(mix).max()/.89;k=int(.3*sr);mix[-k:]*=np.linspace(1,0,k)[:,None]
+    if u<1.35 and hs(f*3.7+2)>=.25+u*.55:t=T(.04);add(flt(rng.normal(size=len(t)),3500,'high')*np.exp(-t*70),6.1+u,.09,(-.5,.5)[f%2])
+# hall
+t=T(2.6);ir=np.stack([flt(rng.normal(size=len(t)),5200)*np.exp(-2.6*t) for _ in'lr'],1);ir/=np.sqrt((ir**2).sum(0))
+w=np.stack([fftconvolve(flt(wet[:,c],140,'high'),ir[:,c])[:n] for c in(0,1)],1)
+mix=dry+.75*w;mix/=np.percentile(abs(mix),99.7);mix=np.tanh(mix*.95);mix/=abs(mix).max()/.88;k=int(.55*sr);mix[-k:]*=(np.linspace(1,0,k)**1.5)[:,None]
 wavfile.write('music.wav',sr,(mix*32767).astype(np.int16))
+for a in np.arange(0,10.5,.5):print(f'{a:.1f}:{np.sqrt((mix[int(a*sr):int((a+.5)*sr)]**2).mean()):.2f}',end=' ')

@@ -1,7 +1,8 @@
 <!DOCTYPE html><meta charset="utf-8"><style>
 @font-face{font-family:G;font-weight:900;src:url(g900.woff2);unicode-range:U+0370-03FF}
 @font-face{font-family:G;font-weight:900;src:url(l900.woff2);unicode-range:U+0000-00FF}
-@font-face{font-family:G;font-weight:600;src:url(l600.woff2)}
+@font-face{font-family:G;font-weight:600;src:url(g600.woff2);unicode-range:U+0370-03FF}
+@font-face{font-family:G;font-weight:600;src:url(l600.woff2);unicode-range:U+0000-00FF}
 body{margin:0}</style><canvas id="c" width="1080" height="1920"></canvas><script>
 const W=1080,H=1920,FPS=30,K='#0d0d0d',Y='#ffe23d',R='#e0122f',SAFE=850;
 const out=document.getElementById('c').getContext('2d'),mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d')};
@@ -43,7 +44,10 @@ function scene(g,t){
   // flicker: hard on/off steps per part, settling by 7.5 s
   const u=t-6.1,f=Math.floor(u*FPS/2),fl=s=>u>1.35?1:hash(f*3.7+s)<.25+u*.55?1:.12;
   const sc=1+(1-ease(u/.28))*1.1+(u>.4?.55*Math.exp(-11*(u-.4)):0)+u*.012;
-  logo(g,u>2.3?1-cl((u-2.3)/.3):1,[fl(1),fl(2),fl(3)],u>1.05?1:0,sc);
+  const end=1-cl((u-3.95)/.4);
+  // small line under the logo: rises in with its own short flicker
+  if(u>1.45){const v=u-1.45,p=ease(v/.5),on=v>.42||hash(f*5.1+9)<.3+v*1.6?1:.15;g.save();g.globalAlpha=end*p*on;g.font='600 50px G';g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#fff';g.fillText('Η μόνη εφαρμογή',W/2,H/2+190+30*(1-p));g.fillStyle=Y;g.fillText('που σου λέει την αλήθεια!',W/2,H/2+256+30*(1-p));g.restore()}
+  logo(g,end,[fl(1),fl(2),fl(3)],u>1.05?1:0,sc);
  }
  g.restore()}
 // zoom blur strength: into the logo (twice), and a touch on each slam
@@ -55,5 +59,5 @@ function frame(n){const t=n/FPS,N=t<3?7:4;L.globalAlpha=1;
   if(t>=6.1){out.globalCompositeOperation='lighter';out.globalAlpha=.8;out.drawImage(L.canvas,0,0);out.globalCompositeOperation='source-over'}}
  out.globalAlpha=1}
 const shot=n=>{frame(n);return out.canvas.toDataURL('image/jpeg',.92).slice(23)};
-const ready=Promise.all(['900 50px G','600 50px G'].map(f=>document.fonts.load(f,'ΨΑabc')));
+const ready=Promise.all(['900 50px G','600 50px G'].map(f=>document.fonts.load(f,'ΨΑόabc!')));
 </script>

@@ -93,7 +93,7 @@ header nav a{display:flex;align-items:center;min-height:44px;text-decoration:non
 #intro div{position:absolute;inset:auto 16px max(22px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:12px}
 #intro button{background:rgba(13,13,13,.8);color:#fff;border-radius:99px;padding:0 20px;font-weight:600}#isound{background:#fff!important;color:#111!important}#iskip{margin-inline-start:auto}
 </style>
-<div id="intro" role="dialog" aria-label="Intro: Το ψέμα τρέχει. Εμείς το σταματάμε. Απόδειξέ το. Proofmark." hidden><video id="iv" playsinline preload="none"></video><div><button id="isound" hidden>Με ήχο</button><button id="iskip">Παράλειψη</button></div></div>
+<div id="intro" role="dialog" aria-label="Intro: Το ψέμα τρέχει. Εμείς το σταματάμε. Απόδειξέ το. Proofmark. Η μόνη εφαρμογή που σου λέει την αλήθεια!" hidden><video id="iv" playsinline preload="none"></video><div><button id="isound" hidden>Με ήχο</button><button id="iskip">Παράλειψη</button></div></div>
 <div id="toast" role="status" hidden><span></span><button hidden>Αναίρεση</button></div>
 <script src="host.js"></script>
 <script>
@@ -290,7 +290,7 @@ hot?.snapshot?.(()=>({q:live?live.input:$('q').value,m:mode,cur:live?null:cur}))
 if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
 // intro: once per device, always skippable, and on request from the home page
 let introUrl='',introOn=0;
-function introEnd(){if(!introOn)return;introOn=0;ls.set('pm-intro','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
+function introEnd(){if(!introOn)return;introOn=0;ls.set('pm-intro2','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
 async function intro(){if(introOn)return;const me=introOn=Date.now(),v=$('iv');$('intro').classList.remove('bye');$('intro').hidden=false;$('isound').hidden=true;document.querySelector('header').inert=document.querySelector('main').inert=true;$('iskip').focus({preventScroll:true});
  const late=setTimeout(()=>{if(introOn===me)introEnd()},7000);
  try{if(!introUrl){const r=await fetch('intro.mp4');if(!r.ok)throw 0;introUrl=URL.createObjectURL(new Blob([await r.blob()],{type:'video/mp4'}))}
@@ -298,6 +298,6 @@ async function intro(){if(introOn)return;const me=introOn=Date.now(),v=$('iv');$
   try{await v.play()}catch{if(introOn!==me)return;v.muted=true;await v.play();$('isound').hidden=false}clearTimeout(late)}catch{clearTimeout(late);if(introOn===me)introEnd()}}
 $('iv').onended=introEnd;$('iskip').onclick=introEnd;$('isound').onclick=()=>{const v=$('iv');v.muted=false;v.currentTime=0;v.play().catch(()=>{});$('isound').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')introEnd()});$('replay').onclick=intro;
-if(!ls.get('pm-intro')&&!location.hash.slice(1)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)intro();
+if(!ls.get('pm-intro2')&&!location.hash.slice(1)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)intro();
 }
 </script></body></html>
