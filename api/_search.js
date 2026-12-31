@@ -1,5 +1,5 @@
 // Free search in open sources, for keys without Google Search: Wikipedia and the pages it cites,
-// Ελληνικά Hoaxes, Europe PMC (scientific papers) and GDELT (news). No extra key is needed.
+// fact-checkers and news sites with an open search, Europe PMC (scientific papers) and GDELT (news). No extra key is needed.
 import { get, extract } from './page.js';
 
 const UA = 'Proofmark/2.1 (https://proof-mark.vercel.app; university project)';
@@ -55,9 +55,17 @@ const titled = (t, st, ms) => wikiGet('en', 'titles=' + encodeURIComponent(t.joi
 // Wikipedia keeps lists of popular myths, each with its own citations. A match there needs more words in common.
 const MYTHS = ['List of common misconceptions about science, technology, and mathematics', 'List of common misconceptions about history', 'List of common misconceptions about arts and culture'];
 const myths = (st, ms) => wikiGet('en', 'titles=' + encodeURIComponent(MYTHS.join('|')), st, ms, 3);
-async function hoaxes(q, ms) {
-  const d = await api(`https://www.ellinikahoaxes.gr/wp-json/wp/v2/posts?per_page=4&_fields=title,link,date,content&search=${encodeURIComponent(q)}`, ms), st = stems(q);
-  return { out: d.map(p => { const title = plain(p.title?.rendered), paras = [...String(p.content?.rendered || '').matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map(m => plain(m[1])); return { url: p.link, title, publisher: 'Ελληνικά Hoaxes', date: String(p.date || '').slice(0, 10), text: best(paras, st), type: 'secondary', rank: score(title, st) }; }).filter(x => x.text && x.rank && /^https:\/\/www\.ellinikahoaxes\.gr\//.test(x.url)).slice(0, 2), refs: [] };
+// Outlets whose own site answers searches openly. "check" marks fact-checkers, "news" those used for current events.
+const SITES = [
+  { host: 'www.ellinikahoaxes.gr', name: 'Ελληνικά Hoaxes', langs: ['el'], check: true },
+  { host: 'www.factchecker.gr', name: 'Greece Fact Check', langs: ['el', 'en'], check: true },
+  { host: 'www.ertnews.gr', name: 'ΕΡΤ News', langs: ['el'], news: true },
+  { host: 'www.in.gr', name: 'in.gr', langs: ['el'], news: true },
+  { host: 'globalvoices.org', name: 'Global Voices', langs: ['en'], news: true }
+];
+async function site(w, q, st, ms) {
+  const d = await api(`https://${w.host}/wp-json/wp/v2/posts?per_page=4&orderby=relevance&_fields=title,link,date,content&search=${encodeURIComponent(q)}`, ms), own = stems(q);
+  return { out: (Array.isArray(d) ? d : []).map(p => { const title = plain(p.title?.rendered), paras = [title, ...[...String(p.content?.rendered || '').matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map(m => plain(m[1]))]; return { url: p.link, title, publisher: w.name, date: String(p.date || '').slice(0, 10), text: best(paras, st), type: 'secondary', rank: score(title, own) + (w.check ? 1 : 0), at: String(p.date || '') }; }).filter(x => x.text && score(x.title, own) && x.url?.startsWith('https://' + w.host + '/')).slice(0, 2), refs: [] };
 }
 async function papers(q, ms) {
   const d = await api(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?resultType=core&pageSize=6&format=json&query=${encodeURIComponent(q)}`, ms), st = stems(q);
@@ -77,13 +85,14 @@ async function read(r, st, deadline) {
 
 export async function search(q, { ms = 9000, skip = '', reader = read } = {}) {
   const end = Date.now() + ms, en = (q.en || []).slice(0, 2), el = (q.el || []).slice(0, 2), t = Math.min(4500, ms / 2), pages_ = (q.pages || []).slice(0, 2), ste = stems([...en, q.claim || ''].join(' ')), stl = stems(el.join(' '));
-  const jobs = [...(pages_.length ? [titled(pages_, ste, t)] : []), ...(q.news || ste.length < 3 ? [] : [myths(ste, t)]), ...en.map(x => wiki('en', x, ste, t)), ...el.slice(0, 1).map(x => wiki('el', x, stl, t)), ...el.map(x => hoaxes(x, t)), ...(q.science && en[0] ? [papers(en[0], t)] : []), ...(q.news && (en[0] || el[0]) ? [news(en[0] || el[0], t)] : [])];
+  const jobs = [...(pages_.length ? [titled(pages_, ste, t)] : []), ...(q.news || ste.length < 3 ? [] : [myths(ste, t)]), ...en.map(x => wiki('en', x, ste, t)), ...el.slice(0, 1).map(x => wiki('el', x, stl, t)), ...SITES.filter(w => w.check || q.news || !q.science).flatMap(w => [...(w.langs.includes('el') ? el.map(x => [x, stl]) : []), ...(w.langs.includes('en') ? en.map(x => [x, ste]) : [])].map(([x, st]) => site(w, x, st, t))), ...(q.science && en[0] ? [papers(en[0], t)] : []), ...(q.news && (en[0] || el[0]) ? [news(en[0] || el[0], t)] : [])];
   const done = await Promise.allSettled(jobs), ok = done.filter(x => x.status === 'fulfilled').map(x => x.value);
   for (const x of done) if (x.status === 'rejected') console.error('search', x.reason?.message);
   const st = [...new Set([...ste, ...stl])], seen = new Set(), hosts = {}, uniq = l => l.filter(x => { const k = hostOf(x.url) + new URL(x.url).pathname; if (seen.has(k) || (skip && hostOf(x.url) === skip)) return false; seen.add(k); return true; });
   const direct = uniq(ok.flatMap(x => x.out).sort((a, b) => b.rank - a.rank));
   const refs = uniq(ok.flatMap(x => x.refs).filter(r => hostOf(r.url)).sort((a, b) => b.rank - a.rank)).filter(r => { const h = hostOf(r.url); hosts[h] = (hosts[h] || 0) + 1; return hosts[h] === 1; }).slice(0, 8);
   const pages = (await Promise.allSettled(refs.map(r => reader(r, st, Math.min(end, Date.now() + 4000))))).filter(x => x.status === 'fulfilled').map(x => x.value);
-  return { list: [...pages, ...direct].slice(0, 14), ran: ok.length > 0 };
+  const per = {}, few = [...direct.filter(x => x.publisher !== 'Wikipedia'), ...pages, ...direct.filter(x => x.publisher === 'Wikipedia')].filter(x => (per[hostOf(x.url)] = (per[hostOf(x.url)] || 0) + 1) <= 3);
+  return { list: few.slice(0, 16), ran: ok.length > 0 };
 }
 export { hostOf };
