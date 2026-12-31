@@ -87,6 +87,13 @@ header nav a{display:flex;align-items:center;min-height:44px;text-decoration:non
 </style>
 <div class="w"><div class="top"><button class="t" id="back">← Νέος έλεγχος</button><span id="clock"></span><button class="t" id="stop" hidden>Διακοπή</button></div><div id="prog" hidden><i></i></div><div id="steps" hidden></div></div>
 <div class="w pg"><div id="more" hidden><h3>Τι γράφει η σελίδα;</h3><p class="m">Η σελίδα δεν διαβάστηκε αυτόματα. Επικόλλησε λίγα λόγια από το κείμενο ή βάλε ένα στιγμιότυπο.</p><textarea id="mt" aria-label="Τίτλος ή κείμενο της σελίδας"></textarea><div class="row"><button class="go" id="mg">Έλεγχος</button><label class="shotb" id="ms" hidden>Στιγμιότυπο<input type="file" id="mf" accept="image/*"></label></div></div><div id="cb"></div></div></section>
+<footer>
+<style>
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}main{flex:1;display:flex;flex-direction:column}
+footer{margin-top:auto;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}footer .w{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px;padding-block:14px max(14px,env(safe-area-inset-bottom))}footer a{display:inline-flex;align-items:center;min-height:44px}footer a:hover{color:var(--ink)}
+</style>
+<div class="w"><span>Copyright © 2027 • Papadatos - Skaramagkou. All rights reserved.</span><span>Contact: <a href="mailto:Dennis3gr@yahoo.gr">Dennis3gr@yahoo.gr</a></span></div>
+</footer>
 </main>
 <style>
 #intro{position:fixed;inset:0;z-index:50;background:#0d0d0d;transition:opacity .35s}#intro.bye{opacity:0;pointer-events:none}
