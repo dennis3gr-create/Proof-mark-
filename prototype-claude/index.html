@@ -26,7 +26,24 @@ header .w{display:flex;justify-content:space-between;align-items:center;padding-
 .logo{display:flex;align-items:center;min-height:44px;text-decoration:none;font-size:25px;font-weight:600;letter-spacing:-.045em}.logo svg{height:21px;margin:4px 2px 0 1px}
 header nav a{display:flex;align-items:center;min-height:44px;text-decoration:none;color:var(--mute)}header nav a:hover,header nav a[aria-current]{color:var(--ink)}
 </style>
-<header><div class="w"><a class="logo" href="#check" aria-label="Proofmark, αρχική">pr<svg viewBox="2 0 30 20" fill="none" aria-hidden="true"><path d="M17 3a9 9 0 0 1 0 14 9 9 0 0 1 0-14z" fill="#ffe23d"/><circle cx="12.3" cy="10" r="8.6" stroke="currentColor" stroke-width="2.7"/><circle cx="21.7" cy="10" r="8.6" stroke="currentColor" stroke-width="2.7"/></svg>fmark</a><nav aria-label="Ενότητες"><a href="#cases">Φάκελοι&nbsp;<span id="count"></span></a></nav></div></header>
+<header><div class="w"><a class="logo" href="#check" aria-label="Proofmark, αρχική">pr<svg viewBox="2 0 30 20" fill="none" aria-hidden="true"><path d="M17 3a9 9 0 0 1 0 14 9 9 0 0 1 0-14z" fill="#ffe23d"/><circle cx="12.3" cy="10" r="8.6" stroke="currentColor" stroke-width="2.7"/><circle cx="21.7" cy="10" r="8.6" stroke="currentColor" stroke-width="2.7"/></svg>fmark</a><nav aria-label="Ενότητες"><a href="#cases">Φάκελοι&nbsp;<span id="count"></span></a><button id="mopen" aria-haspopup="dialog" aria-label="Μενού"><i></i><i></i></button></nav></div></header>
+<style>
+header nav{display:flex;align-items:center;gap:14px}#mopen{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ffe23d,#ff9a3d);display:grid;place-content:center;gap:6px;margin-inline-end:-4px}#mopen i{width:18px;height:2.5px;border-radius:2px;background:#111}
+#menu{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;color:#111;background:linear-gradient(160deg,#fff3a6 0%,#ffe23d 32%,#ffb638 68%,#ff7d5c 100%);overflow-y:auto;overscroll-behavior:contain}
+#menu[open]{animation:mn .28s cubic-bezier(.2,.8,.2,1)}@keyframes mn{from{opacity:0;transform:translateY(-14px)}}html:has(#menu[open]){overflow:hidden}
+#menu .w{min-height:100%;display:flex;flex-direction:column;padding-block:14px 26px}#menu .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:clamp(14px,5vh,48px)}#menu .logo{font-size:25px}
+#mclose{width:44px;height:44px;border-radius:50%;background:#111;color:#fff;font-size:24px;line-height:1;margin-inline-end:-4px}
+#menu .i,#menu summary{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:60px;padding:8px 0;border-top:1.5px solid rgba(17,17,17,.22);text-align:start;font-size:clamp(23px,6vw,32px);font-weight:600;letter-spacing:-.03em;line-height:1.15;cursor:pointer;list-style:none}
+#menu summary::-webkit-details-marker{display:none}#menu summary::after{content:"+";font-weight:400}#menu details[open] summary::after{content:"–"}#menu .i small{font-size:15px;font-weight:500;letter-spacing:0}
+#menu details>div{padding:2px 0 20px;max-width:60ch}#menu li{padding:5px 0 5px 20px;position:relative}#menu li::before{content:"";position:absolute;left:0;top:14px;width:8px;height:8px;border-radius:50%;background:#111}#menu details p{margin-top:8px}
+#menu .f{margin-top:auto;padding-top:30px;font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 24px;align-items:center}#menu .f a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+</style>
+<dialog id="menu" aria-label="Μενού"><div class="w"><div class="h"><span class="logo">Μενού</span><button id="mclose" aria-label="Κλείσιμο μενού">×</button></div>
+<button class="i" data-m="check">Έλεγχος είδησης</button><button class="i" data-m="topic">Έρευνα θέματος</button><button class="i" data-m="cases">Φάκελοι<small id="mcount"></small></button>
+<details name="m"><summary>Πώς λειτουργεί</summary><div><ul><li>Επικολλάς link, ισχυρισμό, κείμενο ή στιγμιότυπο.</li><li>Βλέπεις αμέσως ποιο είναι το μέσο και αν υπάρχουν σημάδια hoax.</li><li>Ακολουθεί μια πρώτη ανάγνωση, χωρίς πηγές ακόμη.</li><li>Το πόρισμα με πηγές συμπληρώνεται μετά και σώζεται σε φάκελο.</li></ul><p>Το πόρισμα είναι εκτίμηση ΤΝ (Claude) και μπορεί να κάνει λάθος. Άνοιξε τις πηγές πριν αποφασίσεις.</p></div></details>
+<details name="m"><summary>Πώς αναγνωρίζω ένα hoax</summary><div><ul><li>Σε πιέζει να το μοιραστείς αμέσως.</li><li>Δεν λέει ποιος το είπε, πότε και πού.</li><li>Η διεύθυνση μοιάζει με γνωστό μέσο, αλλά δεν είναι.</li><li>Υπόσχεται θαύματα ή «κρυμμένες αλήθειες».</li><li>Η φωτογραφία μπορεί να είναι παλιά ή από άλλο γεγονός.</li></ul></div></details>
+<button class="i" data-m="intro">Δες το intro</button>
+<div class="f"><span>Copyright © 2027 • Papadatos - Skaramagkou</span><a href="mailto:Dennis3gr@yahoo.gr">Email us</a></div></div></dialog>
 <main>
 <section id="v-check">
 <style>
@@ -316,7 +333,9 @@ $('cb').onclick=async e=>{const b=e.target.closest('button');if(!b||!cur||ctl)re
  if(d.a==='again')run(c.input+(c.extra?'\n'+c.extra:''),{kind:c.kind,ctx:c.ctx,old:c});
  if(d.a==='del'){clearTimeout(wait.get(c.id));wait.delete(c.id);cases.delete(c.id);save(c);cur=null;$('more').hidden=true;go('cases');toast('Ο φάκελος διαγράφηκε',()=>{cases.set(c.id,c);save(c);list()})}};
 addEventListener('hashchange',show);
-document.querySelector('footer a').onclick=()=>{navigator.clipboard?.writeText('Dennis3gr@yahoo.gr').then(()=>toast('Το email αντιγράφηκε'),()=>{})};
+document.querySelectorAll('footer a,#menu .f a').forEach(a=>a.onclick=()=>{if($('menu').open)$('menu').close();navigator.clipboard?.writeText('Dennis3gr@yahoo.gr').then(()=>toast('Το email αντιγράφηκε'),()=>{})});
+$('mopen').onclick=()=>{$('mcount').textContent=cases.size||'';$('menu').querySelectorAll('details').forEach(d=>d.open=false);$('menu').showModal();$('menu').scrollTop=0};$('mclose').onclick=()=>$('menu').close();
+$('menu').onclick=e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;$('menu').close();if(m==='intro')return intro();if(m==='cases')return go('cases');setMode(m);go('check');$('q').focus()};
 const start=d=>{d=d||{};if(d.q&&!$('q').value)$('q').value=d.q;if(d.cur?.result&&d.cur.id!=='live'){cur=d.cur;if(cur.id!=='demo'&&!cases.has(cur.id))cases.set(cur.id,cur)}setMode(d.m==='topic'?'topic':'check');show()};
 start();const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({q:live?live.input:$('q').value,m:mode,cur:live?null:cur}));
