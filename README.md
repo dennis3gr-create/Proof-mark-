@@ -2,7 +2,7 @@
 
 **Άνοιξε την εφαρμογή:** https://proof-mark.vercel.app (χωρίς σύνδεση)
 
-**Διαφημιστικό spot:** https://proof-mark.vercel.app/spot.mp4 (21″, συνθετική φωνή)
+**Διαφημιστικό spot:** https://proof-mark.vercel.app/spot-ufo.mp4 (26″, διάλογος με δύο συνθετικές φωνές). Πρώτη εκδοχή: https://proof-mark.vercel.app/spot.mp4
 
 ![Proofmark: Το ψέμα τρέχει. Εμείς το σταματάμε.](public/proofmark-cover.png)
 
@@ -59,6 +59,7 @@ Node 20.12 ή νεότερο. Αντίγραψε το `.env.example` ως `.env`
 | `prototype-claude/index.html` | Πρώτο πρωτότυπο στο Claude |
 | `public/intro.mp4`, `public/intro-en.mp4` | Intro με μουσική, σε δύο γλώσσες. Η πηγή του είναι στο `media/` |
 | `public/spot.mp4` | Spot 21 δευτερολέπτων με συνθετική φωνή. Η πηγή του είναι στο `media/spot/` |
+| `public/spot-ufo.mp4` | Spot 26 δευτερολέπτων με διάλογο για ένα UFO. Φωνές από το ανοιχτό μοντέλο Supertonic 3 (OpenRAIL-M). Η πηγή του είναι στο `media/spot-ufo/` |
 | `docs/` | Δοκιμές, σκελετός αναφοράς, prompts, δηλώσεις |
 
 ## Όρια
