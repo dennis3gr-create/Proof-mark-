@@ -57,7 +57,6 @@ const MYTHS = ['List of common misconceptions about science, technology, and mat
 const myths = (st, ms) => wikiGet('en', 'titles=' + encodeURIComponent(MYTHS.join('|')), st, ms, 3);
 // Outlets whose own site answers searches openly. "check" marks fact-checkers, "news" those used for current events.
 const SITES = [
-  { host: 'www.ellinikahoaxes.gr', name: 'Ελληνικά Hoaxes', langs: ['el'], check: true },
   { host: 'www.factchecker.gr', name: 'Greece Fact Check', langs: ['el', 'en'], check: true },
   { host: 'www.ertnews.gr', name: 'ΕΡΤ News', langs: ['el'], news: true },
   { host: 'www.in.gr', name: 'in.gr', langs: ['el'], news: true },
