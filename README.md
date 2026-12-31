@@ -26,6 +26,7 @@ Web εφαρμογή για κινητό και υπολογιστή που ελ
 ## Ερωτηματολόγια
 
 - **«Πριν» (τελικό):** [φόρμα στο Tally](https://tally.so/r/2jLRWj), με τις ερωτήσεις στο [`docs/questionnaire-before.md`](docs/questionnaire-before.md).
+- **Ευρήματα και αλλαγές:** [`docs/findings-before.md`](docs/findings-before.md).
 - Προσχέδιο στο Google Forms, που δεν μοιράζεται: [`docs/questionnaire-google-form.md`](docs/questionnaire-google-form.md).
 - **«Μετά»:** οι ερωτήσεις Μ1-Μ15 είναι στο `forms/create-forms.gs`.
 
