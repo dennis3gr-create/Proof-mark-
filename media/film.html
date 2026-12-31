@@ -1,8 +1,8 @@
 <!DOCTYPE html><meta charset="utf-8"><style>
 @font-face{font-family:G;font-weight:900;src:url(g900.woff2);unicode-range:U+0370-03FF}
-@font-face{font-family:G;font-weight:900;src:url(l900.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:G;font-weight:900;src:url(l900.woff2);unicode-range:U+0000-00FF,U+2019}
 @font-face{font-family:G;font-weight:600;src:url(g600.woff2);unicode-range:U+0370-03FF}
-@font-face{font-family:G;font-weight:600;src:url(l600.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:G;font-weight:600;src:url(l600.woff2);unicode-range:U+0000-00FF,U+2019}
 body{margin:0}</style><canvas id="c" width="1080" height="1920"></canvas><script>
 const W=1080,H=1920,FPS=30,K='#0d0d0d',Y='#ffe23d',R='#e0122f',SAFE=850;
 const out=document.getElementById('c').getContext('2d'),mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c.getContext('2d')};
@@ -13,14 +13,16 @@ const over=(t,f=3.2,d=7)=>t<0?0:1-Math.exp(-d*t)*Math.cos(f*2*Math.PI*t);
 const hash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
 const noise=(x,s)=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return(hash(i+s*57)*(1-u)+hash(i+1+s*57)*u)*2-1};
 const wig=(t,f,a,s)=>noise(t*f,s)*a,hit=(t,t0,d=9)=>t<t0?0:Math.exp(-d*(t-t0));
-const size={};function fit(g,s,w=SAFE){if(size[s+w])return size[s+w];g.font='900 100px G';return size[s+w]=Math.min(430,100*w/g.measureText(s).width)}
+const size={};function fit(g,s,w=SAFE){if(size[s+w])return size[s+w];g.font='900 100px G';return size[s+w]=Math.min(EN?(s===TX.p?230:300):430,100*w/g.measureText(s).width)}
 function word(g,s,x,y,px,col,{sc=1,sk=0,al=1,rot=0,align='center'}={}){g.save();g.globalAlpha*=al;g.translate(x,y);g.rotate(rot);g.transform(sc,0,sk*sc,sc,0,0);g.font=`900 ${px}px G`;g.textAlign=align;g.textBaseline='middle';g.fillStyle=col;g.fillText(s,0,px*.03);g.restore()}
-const LIES=['ΣΟΚ!','ΔΕΝ ΘΑ ΤΟ ΠΙΣΤΕΨΕΙΣ','ΚΟΙΝΟΠΟΙΗΣΕ ΤΟ ΤΩΡΑ','ΜΑΣ ΤΟ ΚΡΥΒΟΥΝ','ΟΛΗ Η ΑΛΗΘΕΙΑ','ΠΡΙΝ ΤΟ ΚΑΤΕΒΑΣΟΥΝ','ΑΠΟΚΛΕΙΣΤΙΚΟ','ΘΑΥΜΑΤΟΥΡΓΗ ΛΥΣΗ','ΒΟΜΒΑ!'];
+// film.html is the Greek cut, film.html?en the English one
+const EN=location.search==='?en',TX=EN?{lie:'LIES',run:'RUN',we:'WE',mid:'STOP',stop:'THEM',w:['SOURCES.','EVIDENCE.','TRUTH.'],p:'PROVE',it:'IT.'}:{lie:'ΤΟ ΨΕΜΑ',run:'ΤΡΕΧΕΙ',we:'ΕΜΕΙΣ',mid:'ΤΟ',stop:'ΣΤΑΜΑΤΑΜΕ',w:['ΠΗΓΕΣ.','ΣΤΟΙΧΕΙΑ.','ΑΛΗΘΕΙΑ.'],p:'ΑΠΟΔΕΙΞΕ',it:'ΤΟ.'};
+const LIES=EN?['SHOCK!','YOU WON’T BELIEVE THIS','SHARE THIS NOW','THEY’RE HIDING IT','THE WHOLE TRUTH','BEFORE THEY DELETE IT','EXCLUSIVE','MIRACLE CURE','BREAKING!']:['ΣΟΚ!','ΔΕΝ ΘΑ ΤΟ ΠΙΣΤΕΨΕΙΣ','ΚΟΙΝΟΠΟΙΗΣΕ ΤΟ ΤΩΡΑ','ΜΑΣ ΤΟ ΚΡΥΒΟΥΝ','ΟΛΗ Η ΑΛΗΘΕΙΑ','ΠΡΙΝ ΤΟ ΚΑΤΕΒΑΣΟΥΝ','ΑΠΟΚΛΕΙΣΤΙΚΟ','ΘΑΥΜΑΤΟΥΡΓΗ ΛΥΣΗ','ΒΟΜΒΑ!'];
 function lies(g,t,col,al){const run=1500*t+900*t*t;for(let i=0;i<11;i++){const s=(LIES[i%9]+'   '+LIES[(i*4+3)%9]+'   ').repeat(3),px=i%3===1?210:130,y=60+i*182,dir=i%2?-1:1,sp=.6+hash(i)*.9;g.font=`900 ${px}px G`;const w=g.measureText(s).width/3;let x=-((run*sp)%w);if(dir>0)x=-w-x;word(g,s,x,y,px,i%4===2?R:col,{al,align:'left'})}}
 function rings(g,col,fill){g.save();g.beginPath();g.arc(-37,0,68,0,7);g.clip();g.beginPath();g.arc(37,0,68,0,7);g.fillStyle=Y;g.globalAlpha*=fill;g.fill();g.restore();g.lineWidth=21;g.strokeStyle=col;for(const x of[-37,37]){g.beginPath();g.arc(x,0,68,0,7);g.stroke()}}
 function logo(g,al,parts,fill,sc=1){g.save();g.translate(W/2,H/2);g.scale(sc*.85,sc*.85);g.font='600 196px G';g.letterSpacing='-9px';const a=g.measureText('pr').width,b=g.measureText('fmark').width,o=234,x=-(a+b+o)/2;g.textBaseline='alphabetic';g.fillStyle='#fff';g.globalAlpha=al*parts[0];g.fillText('pr',x,52);g.globalAlpha=al*parts[1];g.save();g.translate(x+a+o/2+2,0);rings(g,'#fff',fill);g.restore();g.globalAlpha=al*parts[2];g.fillText('fmark',x+a+o+6,52);g.restore()}
 // mouse pointer: swoops in, loops, ties a figure of eight around the logo, clicks the lens, then writes the line
-const CLICK=9.8,LINES=['Η μόνη εφαρμογή','που σου λέει την αλήθεια!'],LY=[H/2+190,H/2+256];let LX=0,LW=[];
+const CLICK=9.8,LINES=location.search==='?en'?['The only app','that tells you the truth!']:['Η μόνη εφαρμογή','που σου λέει την αλήθεια!'],LY=[H/2+190,H/2+256];let LX=0,LW=[];
 function measure(g){if(LX)return;g.save();g.font='600 196px G';g.letterSpacing='-9px';const a=g.measureText('pr').width,b=g.measureText('fmark').width;LX=W/2+.85*(-(a+b+234)/2+a+119);g.letterSpacing='0px';g.font='600 50px G';LW=LINES.map(s=>g.measureText(s).width);g.restore()}
 const io=x=>{x=cl(x);return x<.5?4*x**3:1-(2-2*x)**3/2},seg=(t,a,b)=>cl((t-a)/(b-a)),lp=(p,q,x)=>[p[0]+(q[0]-p[0])*x,p[1]+(q[1]-p[1])*x];
 const loopP=u=>{const a=-Math.PI/2+u*3*Math.PI;return[W/2+Math.cos(a)*240,H/2+350+Math.sin(a)*165]},eightP=u=>{const a=Math.PI/2+u*2*Math.PI;return[W/2+Math.cos(a)*400,H/2-Math.sin(2*a)*190]};
@@ -46,21 +48,21 @@ function scene(g,t){measure(g);
  g.save();g.translate(W/2+wig(t,22,sh,1),H/2+wig(t,22,sh,2));g.rotate(wig(t,18,sh*.0006,3));g.scale(1+sh*.0009,1+sh*.0009);g.translate(-W/2,-H/2);
  if(t<3){
   lies(g,t,'#fff',t<1?1:.16);
-  if(t>=1){const p=over(t-1,3,9);word(g,'ΤΟ ΨΕΜΑ',W/2,H/2-190,fit(g,'ΤΟ ΨΕΜΑ'),'#fff',{sc:2.4-1.4*p})}
-  if(t>=1.5){const u=t-1.5,px=fit(g,'ΤΡΕΧΕΙ'),x=W/2+(u<.9?wig(u,9,26,5)*(1+u*2):0)+inn((u-1)/.5)*1900,k=-.28*ease(u/.25);
-   for(let i=9;i>0;i--)word(g,'ΤΡΕΧΕΙ',x-i*(38+u*55),H/2+110,px,R,{sk:k,al:.34*(1-i/10)});
-   word(g,'ΤΡΕΧΕΙ',x-(1-ease(u/.2))*1500,H/2+110,px,Y,{sk:k})}
+  if(t>=1){const p=over(t-1,3,9);word(g,TX.lie,W/2,H/2-190,fit(g,TX.lie),'#fff',{sc:2.4-1.4*p})}
+  if(t>=1.5){const u=t-1.5,px=fit(g,TX.run),x=W/2+(u<.9?wig(u,9,26,5)*(1+u*2):0)+inn((u-1)/.5)*1900,k=-.28*ease(u/.25);
+   for(let i=9;i>0;i--)word(g,TX.run,x-i*(38+u*55),H/2+110,px,R,{sk:k,al:.34*(1-i/10)});
+   word(g,TX.run,x-(1-ease(u/.2))*1500,H/2+110,px,Y,{sk:k})}
  }else if(t<4.5){
   g.fillStyle=Y;g.fillRect(-200,-200,W+400,H+400);lies(g,2.97,K,.09);
-  word(g,'ΕΜΕΙΣ',W/2,H/2-265,fit(g,'ΕΜΕΙΣ'),K,{sc:3-2*over(t-3,3,10)});
-  if(t>=3.25)word(g,'ΤΟ',W/2,H/2-20,200,K,{sc:2.2-1.2*over(t-3.25,3,11)});
-  if(t>=3.5){const p=over(t-3.5,3.4,9);g.save();g.translate(W/2,H/2+165);g.rotate(-.035);g.fillStyle=K;g.fillRect(-W*ease((t-3.5)/.12),-92,2*W*ease((t-3.5)/.12),184);g.restore();word(g,'ΣΤΑΜΑΤΑΜΕ',W/2,H/2+165,fit(g,'ΣΤΑΜΑΤΑΜΕ',820),Y,{sc:2.6-1.6*p,rot:-.035})}
+  word(g,TX.we,W/2,H/2-265,fit(g,TX.we),K,{sc:3-2*over(t-3,3,10)});
+  if(t>=3.25)word(g,TX.mid,W/2,H/2-20,200,K,{sc:2.2-1.2*over(t-3.25,3,11)});
+  if(t>=3.5){const p=over(t-3.5,3.4,9);g.save();g.translate(W/2,H/2+165);g.rotate(-.035);g.fillStyle=K;g.fillRect(-W*ease((t-3.5)/.12),-92,2*W*ease((t-3.5)/.12),184);g.restore();word(g,TX.stop,W/2,H/2+165,Math.min(170,fit(g,TX.stop,820)),Y,{sc:2.6-1.6*p,rot:-.035})}
  }else if(t<5.25){
-  const i=Math.floor((t-4.5)/.25),w=['ΠΗΓΕΣ.','ΣΤΟΙΧΕΙΑ.','ΑΛΗΘΕΙΑ.'][i],bg=[K,Y,K][i];g.fillStyle=bg;g.fillRect(-200,-200,W+400,H+400);
+  const i=Math.floor((t-4.5)/.25),w=TX.w[i],bg=[K,Y,K][i];g.fillStyle=bg;g.fillRect(-200,-200,W+400,H+400);
   word(g,w,W/2,H/2,fit(g,w),bg===K?'#fff':K,{sc:1.35-.35*ease((t-4.5-i*.25)/.18)});
  }else if(t<6.1){
   const p=over(t-5.25,3,9),z=1+inn((t-5.8)/.3)*3;g.fillStyle=Y;g.fillRect(-200,-200,W+400,H+400);
-  word(g,'ΑΠΟΔΕΙΞΕ',W/2,H/2-85,fit(g,'ΑΠΟΔΕΙΞΕ'),K,{sc:(2.2-1.2*p)*z});word(g,'ΤΟ.',W/2,H/2+125,fit(g,'ΑΠΟΔΕΙΞΕ')*1.35,K,{sc:(2.2-1.2*over(t-5.35,3,9))*z});
+  word(g,TX.p,W/2,H/2-85,fit(g,TX.p),K,{sc:(2.2-1.2*p)*z});word(g,TX.it,W/2,H/2+125,fit(g,TX.p)*(EN?1.05:1.35),K,{sc:(2.2-1.2*over(t-5.35,3,9))*z});
  }else{
   // flicker: hard on/off steps per part, settling by 7.5 s
   const u=t-6.1,f=Math.floor(u*FPS/2),fl=s=>u>1.35?1:hash(f*3.7+s)<.25+u*.55?1:.12;
@@ -90,5 +92,5 @@ function glitch(n){const t=n/FPS+1e-6,g=GL.find(([a,d])=>t>=a&&t<a+d);if(!g)retu
  for(let i=0;i<4*a;i++){const x=W*h(i+60),y=H*(.3+.4*h(i+70));out.fillStyle=[Y,'#fff',R,'#19d3ff'][i%4];out.globalAlpha=.85;out.fillRect(x,y,40+h(i+80)*200,6+h(i+90)*16)}
  out.globalAlpha=.16;out.fillStyle='#000';for(let y=0;y<H;y+=8)out.fillRect(0,y,W,3);out.globalAlpha=1}
 const shot=n=>{frame(n);glitch(n);return out.canvas.toDataURL('image/jpeg',.92).slice(23)};
-const ready=Promise.all(['900 50px G','600 50px G'].map(f=>document.fonts.load(f,'ΨΑόabc!')));
+const ready=Promise.all(['900 50px G','600 50px G'].map(f=>document.fonts.load(f,'ΨΑόabcRS!’')));
 </script>

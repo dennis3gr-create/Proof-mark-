@@ -18,5 +18,6 @@
 | 31/12/2026 | Claude | «Καλύτερο proximity balance alignment» | Νέα στοίχιση της εικόνας προεπισκόπησης, μέσα στην περιοχή που δείχνει το Instagram | |
 | 31/12/2026 | Claude | «Βάλε στην εφαρμογή κάτω copyright […] 2027 • Papadatos - Skaramagkou contact» | Υποσέλιδο με δικαιώματα και email | |
 | 31/12/2026 | Claude | «Βάλε και menu gradient διαφορά» | Μενού με gradient: Έλεγχος, Έρευνα, Φάκελοι, Πώς λειτουργεί, Σημάδια hoax, Intro, Email | |
+| 31/12/2026 | Claude | «Πιο μινιμαλ yellow gradient and create English version with British flag and Greek flag also» | Πιο λιτό κίτρινο μενού, αγγλική έκδοση (διεπαφή, απαντήσεις ΤΝ, intro) και διακόπτης με σημαίες | |
 
 Οι προηγούμενες εκδόσεις του πρωτοτύπου είχαν δικά τους prompts: προσθέστε τα. Τα prompts που στέλνει η ίδια η εφαρμογή είναι στο `api/ask.js`.
