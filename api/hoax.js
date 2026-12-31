@@ -22,8 +22,9 @@ export function pick(list, date) {
 }
 export async function pool(lang, date) {
   // Only posts from before today, so that the choice stays the same all day.
-  const got = await Promise.allSettled(SITES.map(([h, by]) => api(`https://${h}/wp-json/wp/v2/posts?per_page=60&before=${date}T00:00:00&_fields=title,link,date`, 6000).then(d => d.map(p => ({ title: plain(p.title?.rendered), url: String(p.link || ''), by, date: String(p.date || '').slice(0, 10) })).filter(p => p.url.startsWith(`https://${h}/`) && fits(p.title, lang)))));
-  const old = day(new Date(Date.parse(date + 'T12:00:00Z') - 60 * 864e5));
+  const got = await Promise.allSettled(SITES.map(([h, by]) => api(`https://${h}/wp-json/wp/v2/posts?per_page=${lang === 'en' ? '100&search=that' : 60}&before=${date}T00:00:00&_fields=title,link,date`, 12000).then(d => d.map(p => ({ title: plain(p.title?.rendered), url: String(p.link || ''), by, date: String(p.date || '').slice(0, 10) })).filter(p => p.url.startsWith(`https://${h}/`) && fits(p.title, lang)))));
+  const old = day(new Date(Date.parse(date + 'T12:00:00Z') - (lang === 'en' ? 730 : 60) * 864e5));
+  pool.log = got.map((x, i) => SITES[i][0] + ': ' + (x.status === 'fulfilled' ? x.value.length : String(x.reason?.message || x.reason).slice(0, 80)));
   return got.flatMap(x => x.status === 'fulfilled' ? x.value : []).filter(p => p.date >= old).sort((a, b) => a.url < b.url ? -1 : 1);
 }
 export default async function handler(req, res) {
@@ -35,5 +36,5 @@ export default async function handler(req, res) {
   // Kept at the edge, but never past midnight in Athens.
   const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit' }).format(new Date()).split(':').map(Number);
   res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${live ? Math.max(30, Math.min(3600, (1439 - h * 60 - m) * 60)) : 120}`);
-  json(res, { date, today: list[i], more: rest.sort((a, b) => hash(a.url + date) - hash(b.url + date)).slice(0, 12) });
+  json(res, { from: pool.log, date, today: list[i], more: rest.sort((a, b) => hash(a.url + date) - hash(b.url + date)).slice(0, 12) });
 }
