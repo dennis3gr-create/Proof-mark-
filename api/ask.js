@@ -79,12 +79,13 @@ function gather(mat, topic, image, own) {
   const job = (async () => {
     const r = await first(QUICK, RULES(false) + O.queries(`<υλικο>${mat.slice(0, 3000)}</υλικο>`, topic), { image, ms: 9000 }), q = objs(r.text)[0]?.o || {};
     const clean = a => (Array.isArray(a) ? a : []).filter(x => typeof x === 'string').map(x => x.replace(/["<>]/g, ' ').trim().slice(0, 200)).filter(x => x.length > 2);
-    return openSearch({ en: clean(q.en), el: clean(q.el), pages: clean(q.pages).map(x => x.replace(/[|#]/g, ' ')), claim: clean([String(q.claim || '').slice(0, 200)])[0] || '', science: q.science === true, news: topic || q.news === true }, { skip: own });
+    return openSearch({ en: clean(q.en), el: clean(q.el), pages: clean(q.pages).map(x => x.replace(/[|#]/g, ' ')), claim: clean([String(q.claim || '').slice(0, 200)])[0] || '', science: q.science === true, news: topic || q.news === true, raw: !topic && mat.length < 140 && !/https?:|Διεύθυνση:/.test(mat) ? mat.replace(/["«»<>;?!]/g, ' ').trim() : '' }, { skip: own });
   })();
   if (seen.size > 200) seen.clear(); seen.set(key, { at: Date.now(), job }); job.catch(() => seen.delete(key)); return job;
 }
 const LINKED = ['for', 'against', 'factchecks', 'origin', 'timeline', 'sources'];
 // The model names a number; the address, title and outlet always come from the page that was really read.
+const RATING = { true: 'Αληθές', false: 'Ψευδές', misleading: 'Παραπλανητικό', mostly: 'Κυρίως αληθές', unproven: 'Αναπόδεικτο', unsupported: 'Ατεκμηρίωτο' };
 const tidy = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/\s*\[\d+(?:\s*,\s*\d+)*\]/g, '') : v]));
 export function resolve(items, src) {
   const out = [];
@@ -164,7 +165,7 @@ export default async function handler(req, res) {
       if (found.list.length) {
         const tag = t => String(t || '').replace(/[<>]/g, ' '), src = `<πηγες>\n${found.list.map((s, i) => `[${i + 1}] ${tag(s.publisher)}${CHECKERS.test(hostOf(s.url)) ? ' (fact-checker)' : ''}, ${tag(s.title)}${s.date ? ', ' + tag(s.date) : ''}\n${tag(s.text)}`).join('\n\n')}\n</πηγες>`;
         const r = await first(JUDGE, RULES(en) + (task === 'verify' ? O.verify(m, own, src) : task === 'origin' ? O.origin(m, src) : O.topic(m, src)), { image, ms: 30000, quickly: true });
-        const items = resolve(objs(r.text).map(x => x.o), found.list), used = new Set(items.map(i => i.url).filter(Boolean));
+        const items = resolve(objs(r.text).map(x => x.o), found.list).map(i => !en && i.rating ? { ...i, rating: RATING[String(i.rating).toLowerCase()] || i.rating } : i), used = new Set(items.map(i => i.url).filter(Boolean));
         return json(res, { items, sources: found.list.filter(s => used.has(s.url)).map(s => ({ url: s.url, title: s.title })), searched: true });
       }
       const r = await first(QUICK, prompt, { image, ms: 15000 }), items = attach(objs(r.text), {}, []);
