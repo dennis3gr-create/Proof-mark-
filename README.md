@@ -2,6 +2,8 @@
 
 **Άνοιξε την εφαρμογή:** https://proof-mark.vercel.app (χωρίς σύνδεση)
 
+**Διαφημιστικό spot:** https://proof-mark.vercel.app/spot.mp4 (21″, συνθετική φωνή)
+
 ![Proofmark: Το ψέμα τρέχει. Εμείς το σταματάμε.](public/proofmark-cover.png)
 
 Web εφαρμογή για κινητό και υπολογιστή που ελέγχει ειδήσεις και ισχυρισμούς με πηγές. Εργασία εξαμήνου 509ΕΥ, Ιόνιο Πανεπιστήμιο.
@@ -56,6 +58,7 @@ Node 20.12 ή νεότερο. Αντίγραψε το `.env.example` ως `.env`
 | `api/_guard.js` | Όριο κλήσεων ανά επισκέπτη |
 | `prototype-claude/index.html` | Πρώτο πρωτότυπο στο Claude |
 | `public/intro.mp4`, `public/intro-en.mp4` | Intro με μουσική, σε δύο γλώσσες. Η πηγή του είναι στο `media/` |
+| `public/spot.mp4` | Spot 21 δευτερολέπτων με συνθετική φωνή. Η πηγή του είναι στο `media/spot/` |
 | `docs/` | Δοκιμές, σκελετός αναφοράς, prompts, δηλώσεις |
 
 ## Όρια
