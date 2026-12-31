@@ -6,13 +6,16 @@ const UA = 'Proofmark/2.1 (https://proof-mark.vercel.app; university project)';
 const flat = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ');
 const hostOf = u => { try { return new URL(u).hostname.replace(/^(www|m|amp)\./, ''); } catch { return ''; } };
 const plain = s => String(s ?? '').replace(/<[^>]*>/g, ' ').replace(/&#(\d+);/g, (m, n) => +n < 0x110000 ? String.fromCodePoint(+n) : ' ').replace(/&(nbsp|amp|quot|hellip);/g, (m, e) => ({ nbsp: ' ', amp: '&', quot: '"', hellip: '…' })[e]).replace(/\s+/g, ' ').trim();
-const STOP = new Set(['about', 'their', 'there', 'which', 'where', 'myth', 'claim', 'fact', 'check', 'with', 'from', 'that', 'this', 'into', 'μυθοσ', 'ειναι', 'στην', 'στον', 'απο', 'στο', 'για', 'και', 'των', 'τησ', 'του']);
+const STOP = new Set(['the', 'and', 'for', 'not', 'has', 'have', 'are', 'was', 'can', 'you', 'its', 'never', 'δεν', 'ποτε', 'εχει', 'about', 'their', 'there', 'which', 'where', 'myth', 'claim', 'fact', 'check', 'with', 'from', 'that', 'this', 'into', 'μυθοσ', 'ειναι', 'στην', 'στον', 'απο', 'στο', 'για', 'και', 'των', 'τησ', 'του']);
 // Word beginnings, so that endings and plurals still match.
 export const stems = q => [...new Set(flat(q).split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.slice(0, w.length > 6 ? 5 : 4)))];
 const score = (text, st) => { const f = ' ' + flat(text).replace(/[^\p{L}\p{N}]+/gu, ' '); return st.filter(s => f.includes(' ' + s)).length; };
+// A long paragraph can hold all the words by chance, so what counts is one sentence that holds them together.
+const parts = t => t.split(/(?<=[.;!?·])\s+(?=[\p{Lu}«"“])/u);
+const peak = (text, st) => Math.max(0, ...parts(text).map(x => score(x, st)));
 export function best(paras, st, max = 700, min = 2) {
   const need = Math.min(min, st.length);
-  return paras.map((t, i) => ({ t, i, n: score(t, st) })).filter(x => x.n >= need && x.t.length > 40).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, 2).map(x => x.t).join(' … ').slice(0, max);
+  return paras.map((t, i) => ({ t, i, n: peak(t, st) })).filter(x => x.n >= need && x.t.length > 40).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, 2).map(x => x.t).join(' … ').slice(0, max);
 }
 
 async function api(url, ms) {
@@ -28,25 +31,30 @@ const cite = ref => {
   if (!/^https?:\/\//.test(url) || /archive\.org|books\.google|doi\.org/.test(url)) return null;
   return { url, title: field(flatRef, 'title', 'τίτλος'), publisher: field(flatRef, 'publisher', 'work', 'website', 'newspaper', 'magazine', 'journal', 'εκδότης') || hostOf(url), date: field(flatRef, 'date', 'year', 'ημερομηνία') };
 };
-export function wikiPage(text, st) {
+export function wikiPage(text, st, min = 2) {
   const named = {}; for (const m of text.matchAll(/<ref\s+name\s*=\s*"?([^">\/]+?)"?\s*>([\s\S]*?)<\/ref>/gi)) named[m[1].trim()] = m[2];
   const strip = s => { let t = s.replace(/<ref[^>]*\/>/gi, '').replace(/<ref[\s\S]*?<\/ref>/gi, '').replace(/<!--[\s\S]*?-->/g, ''); for (let i = 0; i < 4; i++) t = t.replace(/\{\{[^{}]*\}\}/g, ''); return plain(t.replace(/\[\[(?:File|Image|Αρχείο|Εικόνα):[^\]]*(?:\[\[[^\]]*\]\][^\]]*)*\]\]/gi, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\[https?:\S+\s?([^\]]*)\]/g, '$1').replace(/'{2,}/g, '')); };
-  const need = Math.min(2, st.length);
-  const top = text.split(/\n+/).filter(p => !/^\s*([|{}=!]|\[\[(File|Image|Category|Αρχείο|Εικόνα|Κατηγορία))/i.test(p)).map(raw => ({ raw, t: strip(raw) })).map(x => ({ ...x, n: score(x.t, st) })).filter(x => x.t.length > 60 && x.n >= need).sort((a, b) => b.n - a.n).slice(0, 2);
+  const need = Math.min(min, st.length);
+  const top = text.split(/\n+/).filter(p => !/^\s*([|{}=!]|\[\[(File|Image|Category|Αρχείο|Εικόνα|Κατηγορία))/i.test(p)).map(raw => ({ raw, t: strip(raw) })).map(x => ({ ...x, n: peak(x.t, st) })).filter(x => x.t.length > 60 && x.n >= need).sort((a, b) => b.n - a.n).slice(0, 2);
   const refs = top.flatMap(({ raw }) => [...raw.matchAll(/<ref\s+name\s*=\s*"?([^">\/]+?)"?\s*\/>|<ref[^>\/]*>([\s\S]*?)<\/ref>/gi)].map(m => cite(m[2] ?? named[m[1]?.trim()] ?? ''))).filter(Boolean);
   // Keep the sentences that match, not only the start of a long paragraph.
-  const text_ = top.map(x => best(x.t.split(/(?<=[.;!?·])\s+(?=[\p{Lu}«"])/u), st, 700, 1) || x.t.slice(0, 500)).join(' … ').slice(0, 1000);
+  const text_ = top.map(x => best(parts(x.t), st, 700, 1) || x.t.slice(0, 500)).join(' … ').slice(0, 1000);
   return { n: top[0]?.n || 0, text: text_, refs };
 }
-async function wiki(lang, q, ms) {
-  const d = await api(`https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&gsrsearch=${encodeURIComponent(q)}&prop=revisions&rvprop=content&rvslots=main&format=json&formatversion=2`, ms), st = stems(q), out = [], refs = [];
-  for (const p of (d.query?.pages || []).sort((a, b) => a.index - b.index)) {
-    const w = wikiPage(String(p.revisions?.[0]?.slots?.main?.content || ''), st); if (!w.text) continue;
+async function wikiGet(lang, what, st, ms, min) {
+  const d = await api(`https://${lang}.wikipedia.org/w/api.php?action=query&${what}&redirects=1&prop=revisions&rvprop=content&rvslots=main&format=json&formatversion=2`, ms), out = [], refs = [];
+  for (const p of (d.query?.pages || []).sort((a, b) => (a.index || 0) - (b.index || 0))) {
+    const w = wikiPage(String(p.revisions?.[0]?.slots?.main?.content || ''), st, min); if (!w.text) continue;
     out.push({ url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, '_'))}`, title: p.title, publisher: 'Wikipedia', date: '', text: w.text, type: 'secondary', rank: w.n });
     refs.push(...w.refs.map(r => ({ ...r, rank: w.n })));
   }
   return { out: out.slice(0, 2), refs };
 }
+const wiki = (lang, q, st, ms) => wikiGet(lang, 'generator=search&gsrlimit=4&gsrsearch=' + encodeURIComponent(q), st, ms);
+const titled = (t, st, ms) => wikiGet('en', 'titles=' + encodeURIComponent(t.join('|')), st, ms);
+// Wikipedia keeps lists of popular myths, each with its own citations. A match there needs more words in common.
+const MYTHS = ['List of common misconceptions about science, technology, and mathematics', 'List of common misconceptions about history', 'List of common misconceptions about arts and culture'];
+const myths = (st, ms) => wikiGet('en', 'titles=' + encodeURIComponent(MYTHS.join('|')), st, ms, 3);
 async function hoaxes(q, ms) {
   const d = await api(`https://www.ellinikahoaxes.gr/wp-json/wp/v2/posts?per_page=4&_fields=title,link,date,content&search=${encodeURIComponent(q)}`, ms), st = stems(q);
   return { out: d.map(p => { const title = plain(p.title?.rendered), paras = [...String(p.content?.rendered || '').matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map(m => plain(m[1])); return { url: p.link, title, publisher: 'Ελληνικά Hoaxes', date: String(p.date || '').slice(0, 10), text: best(paras, st), type: 'secondary', rank: score(title, st) }; }).filter(x => x.text && x.rank && /^https:\/\/www\.ellinikahoaxes\.gr\//.test(x.url)).slice(0, 2), refs: [] };
@@ -68,12 +76,12 @@ async function read(r, st, deadline) {
 }
 
 export async function search(q, { ms = 9000, skip = '', reader = read } = {}) {
-  const end = Date.now() + ms, en = (q.en || []).slice(0, 2), el = (q.el || []).slice(0, 2), t = Math.min(4000, ms / 2);
-  const jobs = [...en.map(x => wiki('en', x, t)), ...el.slice(0, 1).map(x => wiki('el', x, t)), ...el.map(x => hoaxes(x, t)), ...(q.science && en[0] ? [papers(en[0], t)] : []), ...(q.news && (en[0] || el[0]) ? [news(en[0] || el[0], t)] : [])];
+  const end = Date.now() + ms, en = (q.en || []).slice(0, 2), el = (q.el || []).slice(0, 2), t = Math.min(4500, ms / 2), pages_ = (q.pages || []).slice(0, 2), ste = stems([...en, q.claim || ''].join(' ')), stl = stems(el.join(' '));
+  const jobs = [...(pages_.length ? [titled(pages_, ste, t)] : []), ...(q.news || ste.length < 3 ? [] : [myths(ste, t)]), ...en.map(x => wiki('en', x, ste, t)), ...el.slice(0, 1).map(x => wiki('el', x, stl, t)), ...el.map(x => hoaxes(x, t)), ...(q.science && en[0] ? [papers(en[0], t)] : []), ...(q.news && (en[0] || el[0]) ? [news(en[0] || el[0], t)] : [])];
   const done = await Promise.allSettled(jobs), ok = done.filter(x => x.status === 'fulfilled').map(x => x.value);
   for (const x of done) if (x.status === 'rejected') console.error('search', x.reason?.message);
-  const st = stems([...en, ...el].join(' ')), seen = new Set(), hosts = {}, uniq = l => l.filter(x => { const k = hostOf(x.url) + new URL(x.url).pathname; if (seen.has(k) || (skip && hostOf(x.url) === skip)) return false; seen.add(k); return true; });
-  const direct = uniq(ok.flatMap(x => x.out));
+  const st = [...new Set([...ste, ...stl])], seen = new Set(), hosts = {}, uniq = l => l.filter(x => { const k = hostOf(x.url) + new URL(x.url).pathname; if (seen.has(k) || (skip && hostOf(x.url) === skip)) return false; seen.add(k); return true; });
+  const direct = uniq(ok.flatMap(x => x.out).sort((a, b) => b.rank - a.rank));
   const refs = uniq(ok.flatMap(x => x.refs).filter(r => hostOf(r.url)).sort((a, b) => b.rank - a.rank)).filter(r => { const h = hostOf(r.url); hosts[h] = (hosts[h] || 0) + 1; return hosts[h] === 1; }).slice(0, 8);
   const pages = (await Promise.allSettled(refs.map(r => reader(r, st, Math.min(end, Date.now() + 4000))))).filter(x => x.status === 'fulfilled').map(x => x.value);
   return { list: [...pages, ...direct].slice(0, 14), ran: ok.length > 0 };
