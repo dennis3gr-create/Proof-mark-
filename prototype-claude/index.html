@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="el"><head><meta charset="utf-8">
 <title>Proofmark</title>
-<meta name="claude:search" content="Proofmark, a Greek-language fact-checking and investigative journalism workspace. A person pastes a link, claim or text, or adds a screenshot; within five seconds it identifies the outlet, lists hoax warning signs and gives a first read, then sources and fact-checkers fill in live. A second mode maps a topic. Findings are saved as private case files. Minimal white look with a highlighter-yellow input and a two-ring logo; a five-second animated kinetic-type intro plays on first open. Also: fact checker, link checker, hoax detector, newsroom tool.">
+<meta name="claude:search" content="Proofmark, a Greek-language fact-checking and investigative journalism workspace. A person pastes a link, claim or text, or adds a screenshot; within five seconds it identifies the outlet, lists hoax warning signs and gives a first read, then sources and fact-checkers fill in live. A second mode maps a topic. Findings are saved as private case files. Minimal white look with a highlighter-yellow input and a two-ring logo; a ten-second kinetic-type intro video with glitch effects and music plays on first open. Also: fact checker, link checker, hoax detector, newsroom tool.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700;900&display=swap">
 <style>
@@ -315,7 +315,7 @@ hot?.snapshot?.(()=>({q:live?live.input:$('q').value,m:mode,cur:live?null:cur}))
 if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
 // intro: once per device, always skippable, and on request from the home page
 let introUrl='',introOn=0;
-function introEnd(){if(!introOn)return;introOn=0;ls.set('pm-intro2','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
+function introEnd(){if(!introOn)return;introOn=0;ls.set('pm-intro3','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
 async function intro(){if(introOn)return;const me=introOn=Date.now(),v=$('iv');$('intro').classList.remove('bye');$('intro').hidden=false;$('isound').hidden=true;document.querySelector('header').inert=document.querySelector('main').inert=true;$('iskip').focus({preventScroll:true});
  const late=setTimeout(()=>{if(introOn===me)introEnd()},7000);
  try{if(!introUrl){const r=await fetch('intro.mp4');if(!r.ok)throw 0;introUrl=URL.createObjectURL(new Blob([await r.blob()],{type:'video/mp4'}))}
@@ -323,6 +323,6 @@ async function intro(){if(introOn)return;const me=introOn=Date.now(),v=$('iv');$
   try{await v.play()}catch{if(introOn!==me)return;v.muted=true;await v.play();$('isound').hidden=false}clearTimeout(late)}catch{clearTimeout(late);if(introOn===me)introEnd()}}
 $('iv').onended=introEnd;$('iskip').onclick=introEnd;$('isound').onclick=()=>{const v=$('iv');v.muted=false;v.currentTime=0;v.play().catch(()=>{});$('isound').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')introEnd()});$('replay').onclick=intro;
-if(!ls.get('pm-intro2')&&!location.hash.slice(1)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)intro();
+if(!ls.get('pm-intro3')&&!location.hash.slice(1)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)intro();
 }
 </script></body></html>

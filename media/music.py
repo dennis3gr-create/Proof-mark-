@@ -52,9 +52,26 @@ hs=lambda x:(np.sin(x*127.1)*43758.5453)%1
 for f in range(20):
     u=f/15
     if u<1.35 and hs(f*3.7+2)>=.25+u*.55:t=T(.04);add(flt(rng.normal(size=len(t)),3500,'high')*np.exp(-t*70),6.1+u,.09,(-.5,.5)[f%2])
+# sound effects, on their own bus so they stay clear of the hall. GL matches the glitch bursts in film.html
+GL=[[.93,.12,.7],[1.44,.1,.7],[2.3,.12,.5],[2.88,.14,1],[3.44,.08,.5],[4.44,.1,.8],[4.95,.08,.5],[5.74,.34,.8],[6.1,.2,1],[6.5,.16,.9],[7,.1,.6],[7.5,.16,.7],[8.75,.16,.9],[9.9,.3,1]]
+fx=np.zeros((n,2))
+def sfx(x,t,g=1,pan=0):
+    i=int(t*sr);x=x[:max(0,n-i)];fx[i:i+len(x),0]+=x*g*np.cos((pan+1)*np.pi/4)*1.41;fx[i:i+len(x),1]+=x*g*np.sin((pan+1)*np.pi/4)*1.41
+def crush(d,s):  # stuttering digital burst: held noise and detuned squares, chopped in 1/60 s grains
+    t=T(d);h=11+s%4*9;x=np.repeat(rng.uniform(-1,1,len(t)//h+1),h)[:len(t)];st=(t*60).astype(int)
+    f=np.array([90,1400,320,2600,180,900,4200,60])[(st*5+s)%8];x=.55*x+.45*np.sign(np.sin(2*np.pi*f*t));return flt(np.round(x*5)/5*(hs(st*3.1+s)>.28),7500)*np.minimum(1,(d-t)*200)
+def whoosh(d,up=.7):  # air passing: band sweeps while the level peaks at `up`
+    t=T(d);p=t/d;x=rng.normal(size=len(t));lo,mi,hi=flt(x,(200,700),'band'),flt(x,(700,2200),'band'),flt(x,(2200,7000),'band');e=np.where(p<up,(p/up)**2.5,((1-p)/(1-up))**1.5);return(lo*(1-p)+mi*(1-abs(2*p-1))+hi*p)*e
+def zap(d=.35):t=T(d);return np.sin(2*np.pi*(2400*np.exp(-9*t)+70)*t)*np.exp(-9*t)
+def reverse(d):t=T(d);return flt(rng.normal(size=len(t)),3500,'high')*(t/d)**4
+for i,(a,d,g) in enumerate(GL):sfx(crush(d,i),a,.27*g,(-.45,.45)[i%2])
+for a,g,p in((.62,.55,-.5),(1.2,.6,.5),(2.45,.7,-.3),(3.2,.5,.3),(5.55,.8,0),(6.28,.55,-.2),(7.2,.5,.2)):sfx(whoosh(.45),a-.0,g,p)
+for a in(1,3,3.5,5.25):sfx(zap(),a,.22)
+sfx(reverse(.7),5.4,.35);sfx(zap(.6),6.1,.3);sfx(zap(.5),6.5,.22)
+t=T(.4);sfx((np.sin(2*np.pi*50*t)+.6*np.sign(np.sin(2*np.pi*100*t)))*(hs((t*15).astype(int)*3.7+2)>.45)*.5,6.15,.16)  # neon hum
 # hall
 t=T(2.6);ir=np.stack([flt(rng.normal(size=len(t)),5200)*np.exp(-2.6*t) for _ in'lr'],1);ir/=np.sqrt((ir**2).sum(0))
 w=np.stack([fftconvolve(flt(wet[:,c],140,'high'),ir[:,c])[:n] for c in(0,1)],1)
-mix=dry+.75*w;mix/=np.percentile(abs(mix),99.7);mix=np.tanh(mix*.95);mix/=abs(mix).max()/.88;k=int(.55*sr);mix[-k:]*=(np.linspace(1,0,k)**1.5)[:,None]
+mix=dry+.75*w;mix/=np.percentile(abs(mix),99.7);mix=mix*.9+fx;mix=np.tanh(mix*.95);mix/=abs(mix).max()/.88;k=int(.55*sr);mix[-k:]*=(np.linspace(1,0,k)**1.5)[:,None]
 wavfile.write('music.wav',sr,(mix*32767).astype(np.int16))
 for a in np.arange(0,10.5,.5):print(f'{a:.1f}:{np.sqrt((mix[int(a*sr):int((a+.5)*sr)]**2).mean()):.2f}',end=' ')
