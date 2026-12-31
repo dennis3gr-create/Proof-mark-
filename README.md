@@ -22,6 +22,7 @@ Web εφαρμογή για κινητό που ελέγχει ειδήσεις 
 ## Ερωτηματολόγια
 
 - **«Πριν»:** [φόρμα στο Tally](https://tally.so/r/2jLRWj), με τις ερωτήσεις στο [`docs/questionnaire-before.md`](docs/questionnaire-before.md).
+- **Ανάγκες, στο Google Forms:** [φόρμα](https://docs.google.com/forms/d/e/1FAIpQLSctPyCHwKNBtCrb4G16Gpz2G7L7D2MqMFLqVw9K7iTOwNqKpQ/viewform), με τις ερωτήσεις στο [`docs/questionnaire-google-form.md`](docs/questionnaire-google-form.md).
 - **«Μετά»:** οι ερωτήσεις Μ1-Μ15 είναι στο `forms/create-forms.gs`.
 
 Εναλλακτικά, το ίδιο script φτιάχνει τις φόρμες στο Google Forms:
