@@ -51,6 +51,7 @@ Node 20.12 ή νεότερο. Αντίγραψε το `.env.example` ως `.env`
 | Αρχείο | Τι κάνει |
 |---|---|
 | `public/index.html` | Διεπαφή, ταυτοποίηση μέσου και σημάδια hoax χωρίς ΤΝ |
+| Προσβασιμότητα (μέσα στο `index.html`) | Μεγάλα γράμματα, έντονη αντίθεση, ευανάγνωστο κείμενο, απλή σελίδα, ανάγνωση με φωνή. Ανοίγει έτοιμη από το https://proof-mark.vercel.app/?easy=1 |
 | `public/host.js` | Κλήσεις στον server και αποθήκευση στη συσκευή |
 | `api/ask.js` | Prompts, Gemini, αντιστοίχιση πηγών |
 | `api/_search.js` | Δωρεάν αναζήτηση σε ανοιχτές πηγές: Wikipedia και οι παραπομπές της, Greece Fact Check, ΕΡΤ News, in.gr, Global Voices, Europe PMC, GDELT |
