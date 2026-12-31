@@ -50,12 +50,11 @@ const O={
  queries:(m,topic)=>`Φτιάξε λέξεις αναζήτησης για ${topic?'το θέμα':'τον κεντρικό ισχυρισμό του υλικού'}. Απάντησε ΜΟΝΟ με ένα JSON: {"claim":"ο ισχυρισμός στα αγγλικά, μία σύντομη πρόταση","pages":["",""],"en":["",""],"el":["",""],"science":false,"news":false}. "pages": τίτλοι λημμάτων της αγγλικής Wikipedia για το αντικείμενο του ισχυρισμού με την κυριολεκτική σημασία, π.χ. "Lightning". Κάθε αναζήτηση έχει 2 έως 4 λέξεις-κλειδιά, ουσιαστικά και ονόματα, χωρίς εισαγωγικά και χωρίς λέξεις όπως myth, μύθος, αλήθεια, ισχύει. Η πρώτη είναι η πιο ειδική, η δεύτερη πιο γενική. Στα ελληνικά βάλε τονισμένες λέξεις. "science": true για υγεία, διατροφή και επιστήμη. "news": true για πρόσφατα γεγονότα και πρόσωπα.\n${m}`,
  verify:(m,own,src)=>`Επαλήθευσε το υλικό. ${OPEN}${own?`Το ${own} δεν μετράει ως απόδειξη για τον εαυτό του. `:''}${LINES} Με αυτή τη σειρά:
 {"k":"verdict","verdict":"true|mostly|misleading|false|unproven","confidence":"high|medium|low","claim":"ο κεντρικός ισχυρισμός, αυτοτελής","summary":"2 προτάσεις, η απάντηση πρώτη","match":"story|none"}
-{"k":"for",${SRC}}
-{"k":"against",${SRC}}
+{"k":"evidence","claim_is":"true|false",${SRC}}
 {"k":"missing","text":"πλαίσιο που λείπει"}
 {"k":"claims","text":"άλλος ελέγξιμος ισχυρισμός","why":"γιατί αξίζει έλεγχο"}
 {"k":"next","text":"βήμα επαλήθευσης"}
-"for" μόνο όταν η πηγή στηρίζει τον ίδιο τον ισχυρισμό, "against" όταν τον διαψεύδει ή τον περιορίζει. Έως 4 for και 4 against, το καθένα από άλλη πηγή, 1 missing, 2 claims, 2 next. "unproven" όταν καμία πηγή δεν μιλά για τον ισχυρισμό, και για γνώμες ή προβλέψεις. "misleading" όταν τα στοιχεία είναι σωστά αλλά το συμπέρασμα παραπλανά. "high" μόνο με τουλάχιστον 2 ανεξάρτητες πηγές που συμφωνούν.\n${m}\n${src}`,
+"claim_is" λέει τι δείχνει η πηγή για τον ισχυρισμό όπως ακριβώς τον έγραψες στο "claim": "true" αν δείχνει ότι ισχύει, "false" αν τον διαψεύδει, τον λέει μύθο ή τον περιορίζει. Έως 6 evidence, το καθένα από άλλη πηγή, 1 missing, 2 claims, 2 next. "unproven" όταν καμία πηγή δεν μιλά για τον ισχυρισμό, και για γνώμες ή προβλέψεις. "misleading" όταν τα στοιχεία είναι σωστά αλλά το συμπέρασμα παραπλανά. "high" μόνο με τουλάχιστον 2 ανεξάρτητες πηγές που συμφωνούν.\n${m}\n${src}`,
  origin:(m,src)=>`Κάνε έλεγχο προέλευσης και hoax. ${OPEN}${LINES} Με αυτή τη σειρά:
 {"k":"hoax","level":"known|signs|none","text":"αν κυκλοφορεί ως hoax ή μύθος και με ποια μορφή, μία πρόταση"}
 {"k":"tone","level":"neutral|loaded","text":"πώς είναι γραμμένο, ουδέτερα ή με φορτισμένες λέξεις, με 1-2 λέξεις του υλικού ως παράδειγμα, όχι των πηγών"}
@@ -88,13 +87,17 @@ const LINKED = ['for', 'against', 'factchecks', 'origin', 'timeline', 'sources']
 // The model names a number; the address, title and outlet always come from the page that was really read.
 export function resolve(items, src) {
   const out = [];
-  for (const { src: n, url, ...o } of items) {
+  for (const { src: n, url, claim_is: is, ...o } of items) {
+    if (o.k === 'evidence') o.k = String(is) === 'true' ? 'for' : 'against';
     const s = Number.isInteger(n) ? src[n - 1] : null;
     if (!LINKED.includes(o.k)) { out.push(o); continue; }
     if (!s) { if (o.k === 'timeline') out.push(o); continue; }
     if (o.k === 'factchecks' && !CHECKERS.test(hostOf(s.url))) continue;
     out.push({ ...o, url: s.url, title: s.title, publisher: s.publisher, date: o.k === 'timeline' ? o.date : s.date, type: s.type });
   }
+  // A verdict cannot rest only on evidence for the opposite: then the labels were swapped.
+  const v = out.find(i => i.k === 'verdict')?.verdict, sides = new Set(out.filter(i => i.k === 'for' || i.k === 'against').map(i => i.k));
+  if (sides.size === 1) for (const i of out) { if (v === 'false' && i.k === 'for') i.k = 'against'; else if (v === 'true' && i.k === 'against') i.k = 'for'; }
   const has = out.some(i => i.k === 'for' || i.k === 'against');
   for (const i of out) if (i.k === 'verdict' && !has) { i.verdict = 'unproven'; i.confidence = 'low'; }
   return out;
