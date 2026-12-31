@@ -47,6 +47,7 @@ Node 20.12 ή νεότερο. Αντίγραψε το `.env.example` ως `.env`
 | `api/page.js` | Ανάγνωση της σελίδας ενός link |
 | `api/_guard.js` | Όριο κλήσεων ανά επισκέπτη |
 | `prototype-claude/index.html` | Πρώτο πρωτότυπο στο Claude |
+| `public/intro.mp4` | Intro με μουσική. Η πηγή του είναι στο `media/` |
 | `docs/` | Δοκιμές, σκελετός αναφοράς, prompts, δηλώσεις |
 
 ## Όρια

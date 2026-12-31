@@ -23,70 +23,6 @@ button,select{min-height:44px;cursor:pointer}:focus-visible{outline:2px solid cu
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#intro{position:fixed;inset:0;z-index:50;overflow:hidden;background:#0b0b0b;color:#fff;font-weight:900;line-height:.95;letter-spacing:-.04em;cursor:pointer;user-select:none;-webkit-user-select:none}
-#intro .cam{position:absolute;inset:0}#intro .cam>*{position:absolute;left:50%;top:50%;white-space:nowrap;will-change:transform,opacity;opacity:0}
-#intro .run{font-size:min(19vw,17vh);color:#fff}#intro .run.hot{color:#ff2d46}
-#i-hit svg{position:absolute;left:50%;top:50%;width:300vmax;height:300vmax;margin:-150vmax;overflow:visible}
-#intro .cam>.mk{display:flex;align-items:center;color:#111;font-weight:600;font-size:min(13vw,96px);letter-spacing:-.045em;line-height:1}#intro .mk svg{height:.82em;width:1.23em;margin:.16em .06em 0 .04em;overflow:visible}
-#i-skip{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:20px;min-height:44px;padding:0 16px;font-size:15px;font-weight:500;letter-spacing:0}
-.replay{min-height:44px;padding:0;margin-top:22px;color:var(--mute);font-size:14px;text-decoration:underline;text-underline-offset:4px}
-</style>
-<div id="intro" hidden><div class="cam" id="i-cam">
-<div id="i-a">ΤΟ ΨΕΜΑ</div><div id="i-a1" style="color:#ff2d46">ΤΟ ΨΕΜΑ</div>
-<div id="i-b">Η ΑΛΗΘΕΙΑ</div>
-<div id="i-c" style="color:#111">ΧΤΥΠΑΕΙ.</div>
-<div class="mk" id="i-m"><span id="i-l">pr</span><svg viewBox="2 0 30 20" fill="none"><path id="i-v" d="M17 3a9 9 0 0 1 0 14 9 9 0 0 1 0-14z" fill="#ffe23d"/><circle id="i-r1" cx="12.3" cy="10" r="8.6" stroke="#111" stroke-width="2.7"/><circle id="i-r2" cx="21.7" cy="10" r="8.6" stroke="#111" stroke-width="2.7"/></svg><span id="i-r">fmark</span></div>
-</div><button id="i-skip">Παράλειψη</button></div>
-<script>
-{
-// Intro, 4.8 s. Every frame is a function of time, like After Effects expressions.
-const g=i=>document.getElementById(i),box=g('intro'),cam=g('i-cam'),END=4.8,T={run:.55,hush:1.45,hit:2.1,logo:3.15};
-const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>1-Math.pow(1-clamp(x),4);
-// overshoot: value + amp * sin(freq * t * 2π) / exp(decay * t)
-const spring=(t,amp=.35,freq=3,decay=6)=>t<0?0:amp*Math.sin(freq*t*2*Math.PI)/Math.exp(decay*t);
-// wiggle(freq, amp): smooth noise between random keys
-const rnd=n=>{const x=Math.sin(n*127.1)*43758.5453;return(x-Math.floor(x))*2-1},wiggle=(t,f,a,s=0)=>{const k=t*f,i=Math.floor(k),u=k-i,m=u*u*(3-2*u);return a*(rnd(i+s)*(1-m)+rnd(i+1+s)*m)};
-const put=(e,x,y,s=1,o=1,extra='')=>{e.style.opacity=o;e.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) scale(${s}) ${extra}`};
-const runs=Array.from({length:9},(_,i)=>{const d=document.createElement('div');d.className='run'+(i===4?' hot':'');d.textContent='ΤΡΕΧΕΙ '.repeat(10);cam.append(d);return d});
-cam.append(g('i-c'));
-let raf=0,t0=0;
-const fit=(id,w,h)=>{const e=g(id);e.style.fontSize='100px';e.style.fontSize=Math.min(innerWidth*w/e.offsetWidth*100,innerHeight*h)+'px'};
-function size(){fit('i-a',.88,.34);g('i-a1').style.fontSize=g('i-a').style.fontSize;fit('i-b',.5,.12);fit('i-c',.94,.42)}
-function frame(t){const W=innerWidth,H=innerHeight,row=Math.min(W*.19,H*.17)*.98,h=t-T.hit,l=t-T.logo;
- box.style.background=t<T.hit?'#0b0b0b':t<T.logo?'#ffe23d':'#fff';
- g('i-skip').style.color=t<T.hit?'#fff':'#111';
- // camera: a jolt on each slam that dies away
- const j=t<T.hush?Math.exp(-7*t):h>=0?Math.exp(-5*h)*2.4:0;
- cam.style.transform=`translate(${wiggle(t,24,W*.022*j)}px,${wiggle(t,24,W*.022*j,50)}px) rotate(${wiggle(t,18,1.6*j,90)}deg)`;
- // the lie: slams in, then its red double slips out of place
- const a=t<T.run,s=1+1.6*Math.exp(-16*t)+spring(t,.12,4,7);
- put(g('i-a'),0,0,s,a?1:0);put(g('i-a1'),W*.022+wiggle(t,14,W*.035),H*.006+wiggle(t,14,H*.012,7),s,a&&t>.16?.85:0,`skewX(${wiggle(t,10,14,3)}deg)`);g('i-a1').style.zIndex=-1;
- // runs: rows racing both ways, faster and faster
- const r=t-T.run,on=r>=0&&t<T.hush;runs.forEach((e,i)=>{const d=i%2?-1:1,v=.5*r+1.5*r*r;put(e,d*(W*(.55-v*(1+.25*Math.abs(rnd(i+3))))),(i-4)*row,1,on&&r>i%5*.035?(i===4?1:.24+.1*(i%3)):0,`skewX(${-d*(6+16*r)}deg)`)});
- // the hush before the hit
- const q=t-T.hush;put(g('i-b'),0,0,.94+.07*q,q>=.06&&h<0?1:0);
- // the hit
- put(g('i-c'),0,0,h<0?1:1+3.2*Math.exp(-22*h)+spring(h,.16,4.2,6),h>=0&&l<0?1:0,`rotate(${spring(h,-5,3,5)-3}deg)`);
- // the two rings collide and settle into the logo
- const c=l<0?0:1-Math.exp(-13*l)*Math.cos(l*20),far=26*(1-c);
- g('i-r1').setAttribute('transform',`translate(${-far} 0)`);g('i-r2').setAttribute('transform',`translate(${far} 0)`);
- const v=ease((l-.22)/.25);g('i-v').style.opacity=v;g('i-v').setAttribute('transform',`translate(17 10) scale(${v+spring(l-.22,.5,3,7)} ${v}) translate(-17 -10)`);
- const w=ease((l-.3)/.4);g('i-l').style.cssText=`opacity:${w};transform:translateX(${(1-w)*1.1}em)`;g('i-r').style.cssText=`opacity:${w};transform:translateX(${(1-w)*-1.1}em)`;
- put(g('i-m'),0,0,1+spring(l,.07,3,6),l>=0?1:0);
- // the page rises from underneath
- const out=ease((t-4.35)/.45);box.style.clipPath=out?`inset(0 0 ${out*100}% 0)`:'none'}
-function stop(){cancelAnimationFrame(raf);box.hidden=true;document.documentElement.style.overflow=''}
-function play(){cancelAnimationFrame(raf);box.hidden=false;document.documentElement.style.overflow='hidden';size();frame(0);t0=0;
- const tick=n=>{t0||=n;const t=(n-t0)/1000;if(t>=END)return stop();frame(t);raf=requestAnimationFrame(tick)};
- Promise.race([document.fonts?.load?.('900 40px Geologica','ΨΕΜΑ')??0,new Promise(r=>setTimeout(r,700))]).catch(()=>{}).then(()=>{if(box.hidden)return;size();raf=requestAnimationFrame(tick)})}
-box.onclick=stop;addEventListener('keydown',e=>{if(!box.hidden){e.preventDefault();stop()}});addEventListener('resize',()=>{if(!box.hidden)size()});
-document.addEventListener('click',e=>{if(e.target.closest('.replay'))play()});
-let seen=false;try{seen=!!sessionStorage.getItem('pm-intro');sessionStorage.setItem('pm-intro','1')}catch{}
-if(!seen&&!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches)play();
-window.pmIntro={frame,size,play,stop,END};
-}
-</script>
-<style>
 header .w{display:flex;justify-content:space-between;align-items:center;padding-block:14px}
 .logo{display:flex;align-items:center;min-height:44px;text-decoration:none;font-size:25px;font-weight:600;letter-spacing:-.045em}.logo svg{height:21px;margin:4px 2px 0 1px}
 header nav a{display:flex;align-items:center;min-height:44px;text-decoration:none;color:var(--mute)}header nav a:hover,header nav a[aria-current]{color:var(--ink)}
@@ -111,7 +47,7 @@ header nav a{display:flex;align-items:center;min-height:44px;text-decoration:non
 <div class="box"><textarea id="q" maxlength="16000" aria-label="Σύνδεσμος, ισχυρισμός ή κείμενο"></textarea>
 <div class="shot" id="shot" hidden><img id="si" alt="Το στιγμιότυπο που πρόσθεσες"><button class="t" id="sx">Αφαίρεση</button></div>
 <div class="bar"><label class="pic" id="pic" hidden><svg width="25" height="25" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="17" height="14" rx="3.5"/><path d="M3 15.5l4.8-4.6 3.7 3.4 2.6-2.3 5 4"/><circle cx="14" cy="8.4" r="1.3"/></svg><input type="file" id="file" accept="image/*" aria-label="Προσθήκη στιγμιότυπου"></label><div class="seg" role="group" aria-label="Λειτουργία"><button data-mode="check">Έλεγχος</button><button data-mode="topic">Έρευνα</button></div><button class="go" id="go">Πάμε</button></div></div>
-<p class="m" id="hint"></p><p class="m" style="margin:-22px 2px 30px">Ό,τι ελέγχεις στέλνεται στο Google Gemini. Μη γράφεις προσωπικά στοιχεία.</p><p id="msg" role="alert" hidden></p><div id="recent"></div><button class="replay">Δες ξανά το intro</button>
+<p class="m" id="hint"></p><p class="m" style="margin:-22px 2px 30px">Ό,τι ελέγχεις στέλνεται στο Google Gemini. Μη γράφεις προσωπικά στοιχεία.</p><p id="msg" role="alert" hidden></p><div id="recent"></div><button class="t" id="replay" style="margin-top:18px">Δες το intro</button>
 </div>
 </section>
 <section id="v-cases" hidden>
@@ -151,6 +87,13 @@ header nav a{display:flex;align-items:center;min-height:44px;text-decoration:non
 <div class="w"><div class="top"><button class="t" id="back">← Νέος έλεγχος</button><span id="clock"></span><button class="t" id="stop" hidden>Διακοπή</button></div><div id="prog" hidden><i></i></div><div id="steps" hidden></div></div>
 <div class="w pg"><div id="more" hidden><h3>Τι γράφει η σελίδα;</h3><p class="m">Η σελίδα δεν διαβάστηκε αυτόματα. Επικόλλησε λίγα λόγια από το κείμενο ή βάλε ένα στιγμιότυπο.</p><textarea id="mt" aria-label="Τίτλος ή κείμενο της σελίδας"></textarea><div class="row"><button class="go" id="mg">Έλεγχος</button><label class="shotb" id="ms" hidden>Στιγμιότυπο<input type="file" id="mf" accept="image/*"></label></div></div><div id="cb"></div></div></section>
 </main>
+<style>
+#intro{position:fixed;inset:0;z-index:50;background:#0d0d0d;transition:opacity .35s}#intro.bye{opacity:0;pointer-events:none}
+#intro video{width:100%;height:100%;object-fit:cover;display:block}@media(min-aspect-ratio:3/4){#intro video{object-fit:contain}}
+#intro div{position:absolute;inset:auto 16px max(22px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:12px}
+#intro button{background:rgba(13,13,13,.8);color:#fff;border-radius:99px;padding:0 20px;font-weight:600}#isound{background:#fff!important;color:#111!important}#iskip{margin-inline-start:auto}
+</style>
+<div id="intro" role="dialog" aria-label="Intro: Το ψέμα τρέχει. Εμείς το σταματάμε. Απόδειξέ το. Proofmark." hidden><video id="iv" playsinline preload="none"></video><div><button id="isound" hidden>Με ήχο</button><button id="iskip">Παράλειψη</button></div></div>
 <div id="toast" role="status" hidden><span></span><button hidden>Αναίρεση</button></div>
 <script src="host.js"></script>
 <script>
@@ -345,5 +288,16 @@ const start=d=>{d=d||{};if(d.q&&!$('q').value)$('q').value=d.q;if(d.cur?.result&
 start();const hot=window.host?.hot;
 hot?.snapshot?.(()=>({q:live?live.input:$('q').value,m:mode,cur:live?null:cur}));
 if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
+// intro: once per device, always skippable, and on request from the home page
+let introUrl='',introOn=0;
+function introEnd(){if(!introOn)return;introOn=0;ls.set('pm-intro','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
+async function intro(){if(introOn)return;const me=introOn=Date.now(),v=$('iv');$('intro').classList.remove('bye');$('intro').hidden=false;$('isound').hidden=true;document.querySelector('header').inert=document.querySelector('main').inert=true;$('iskip').focus({preventScroll:true});
+ const late=setTimeout(()=>{if(introOn===me)introEnd()},7000);
+ try{if(!introUrl){const r=await fetch('intro.mp4');if(!r.ok)throw 0;introUrl=URL.createObjectURL(new Blob([await r.blob()],{type:'video/mp4'}))}
+  if(introOn!==me)return;if(v.src!==introUrl)v.src=introUrl;v.currentTime=0;v.muted=false;
+  try{await v.play()}catch{if(introOn!==me)return;v.muted=true;await v.play();$('isound').hidden=false}clearTimeout(late)}catch{clearTimeout(late);if(introOn===me)introEnd()}}
+$('iv').onended=introEnd;$('iskip').onclick=introEnd;$('isound').onclick=()=>{const v=$('iv');v.muted=false;v.currentTime=0;v.play().catch(()=>{});$('isound').hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape')introEnd()});$('replay').onclick=intro;
+if(!ls.get('pm-intro')&&!location.hash.slice(1)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)intro();
 }
 </script></body></html>
