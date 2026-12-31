@@ -2,7 +2,23 @@
 @font-face{font-family:G;font-weight:900;src:url(g900.woff2);unicode-range:U+0370-03FF}
 @font-face{font-family:G;font-weight:900;src:url(l900.woff2);unicode-range:U+0000-00FF}
 @font-face{font-family:G;font-weight:600;src:url(l600.woff2);unicode-range:U+0000-00FF}
-body{margin:0;width:1200px;height:630px;background:#ffe23d;color:#111;font-family:G;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
-.l{display:flex;align-items:center;font-weight:600;font-size:176px;letter-spacing:-.045em;line-height:1}.l svg{height:148px;margin:28px 14px 0 6px}
-p{margin:44px 0 0;background:#111;color:#fff;font-weight:900;font-size:41px;padding:14px 30px 16px;transform:rotate(-1.5deg);white-space:nowrap}
-</style><div class="l">pr<svg viewBox="2 0 30 20" fill="none"><path d="M17 3a9 9 0 0 1 0 14 9 9 0 0 1 0-14z" fill="#fff"/><g stroke="#111" stroke-width="2.7"><circle cx="12.3" cy="10" r="8.6"/><circle cx="21.7" cy="10" r="8.6"/></g></svg>fmark</div><p>ΤΟ ΨΕΜΑ ΤΡΕΧΕΙ. ΕΜΕΙΣ ΤΟ ΣΤΑΜΑΤΑΜΕ.</p>
+body{margin:0}canvas{display:block}</style><canvas id="c" width="1200" height="630"></canvas><script>
+// Chat apps crop the sides: everything sits in one 600 px column in the middle, aligned by the ink of the letters.
+const COL=600,L=300,K='#111',Y='#ffe23d',g=c.getContext('2d');
+const ink=(s,f,ls=0)=>{g.font=f;g.letterSpacing=ls+'px';const m=g.measureText(s);return{l:m.actualBoundingBoxLeft,r:m.actualBoundingBoxRight,w:m.actualBoundingBoxLeft+m.actualBoundingBoxRight,h:m.actualBoundingBoxAscent}};
+const put=(s,f,x,y,col,ls=0)=>{const m=ink(s,f,ls);g.fillStyle=col;g.fillText(s,x+m.l,y);return x+m.w};
+const fit=(s,w)=>{let p=100;for(let i=0;i<4;i++)p*=w/ink(s,`900 ${p}px G`,-p*.015).w;return p};
+function draw(){g.fillStyle=Y;g.fillRect(0,0,1200,630);
+ // logo: same gap on both sides of the rings
+ let fs=120;const parts=p=>{const f=`600 ${p}px G`,ls=-p*.045,u=p*.84/20,gap=p*.062;return{f,ls,u,gap,a:ink('pr',f,ls).w,b:ink('fmark',f,ls).w,r:29.3*u}};
+ for(let i=0;i<5;i++){const q=parts(fs);fs*=COL/(q.a+q.b+q.r+2*q.gap)}
+ const q=parts(fs),x1=parts(fs),h1=fit('ΤΟ ΨΕΜΑ ΤΡΕΧΕΙ.',COL),h2=fit('ΕΜΕΙΣ ΤΟ ΣΤΑΜΑΤΑΜΕ.',COL-48),c1=ink('Τ',`900 ${h1}px G`).h,c2=ink('Τ',`900 ${h2}px G`).h;
+ const ring=q.u*19.9,G1=54,G2=22,bar=c2+44,total=ring+G1+c1+G2+bar,top=(630-total)/2,base=top+ring/2+.27*fs;
+ put('pr',q.f,L,base,K,q.ls);const rx=L+q.a+q.gap,cy=top+ring/2,R=8.6*q.u,o=1.35*q.u,A=rx+o+R,B=rx+q.r-o-R;
+ g.save();g.beginPath();g.arc(A,cy,R,0,7);g.clip();g.beginPath();g.arc(B,cy,R,0,7);g.fillStyle='#fff';g.fill();g.restore();
+ g.strokeStyle=K;g.lineWidth=2.7*q.u;for(const x of[A,B]){g.beginPath();g.arc(x,cy,R,0,7);g.stroke()}
+ put('fmark',q.f,rx+q.r+q.gap,base,K,q.ls);
+ const y1=top+ring+G1+c1;put('ΤΟ ΨΕΜΑ ΤΡΕΧΕΙ.',`900 ${h1}px G`,L,y1,K,-h1*.015);
+ g.fillStyle=K;g.fillRect(L,y1+G2,COL,bar);put('ΕΜΕΙΣ ΤΟ ΣΤΑΜΑΤΑΜΕ.',`900 ${h2}px G`,L+24,y1+G2+22+c2,Y,-h2*.015)}
+const ready=Promise.all([['900 50px G','ΤΨΜ.'],['600 50px G','prfmak']].map(a=>document.fonts.load(...a))).then(draw);
+</script>
