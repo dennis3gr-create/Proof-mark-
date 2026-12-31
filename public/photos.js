@@ -10,7 +10,6 @@ window.PHOTOS = {
   ["b/b0/Canthigaster_valentini_1.jpg", "Jenny (JennyHuang)", "CC BY 2.0"]
  ],
  sky: [
-  ["5/52/Brunei_Fireworks_%26_Drone_Light_Show_2024_18.jpg", "Pangalau", "CC BY-SA 4.0"],
   ["b/b8/Laser_Towards_Milky_Ways_Centre.jpg", "ESO/Yuri Beletsky", "CC BY 4.0"],
   ["b/b4/ALMA_and_a_Starry_Night.jpg", "ESO/B. Tafreshi (twanight.org)", "CC BY 4.0"]
  ],
@@ -24,23 +23,23 @@ window.PHOTOS = {
  ],
  video: [
   ["c/c8/Sony_television_camera_with_DIGI_SUPER_86II_xs_20120211a.jpg", "ArildV", "CC BY-SA 3.0"],
-  ["c/c6/Face-Off_Robonaut.jpg", "NASA/Robert Markowitz", "Public domain"],
-  ["0/01/Flickr_-_law_keven_-_Clockwork_Robot....jpg", "Keven Law", "CC BY-SA 2.0"]
+  ["c/c6/Face-Off_Robonaut.jpg", "NASA/Robert Markowitz", "Public domain"]
  ],
  photo: [
-  ["0/08/Sony_Alpha_7R_IV_body_with_Sony_Zeiss_55mm_lens.jpg", "Franz van Duns", "CC BY-SA 4.0"],
-  ["1/10/Emitar_lens_02.jpg", "LoMit", "CC BY-SA 4.0"],
-  ["b/b7/Camera_lens_Helios_44_M.jpg", "Dmitry Makeev", "CC BY-SA 4.0"]
+  ["0/08/Sony_Alpha_7R_IV_body_with_Sony_Zeiss_55mm_lens.jpg", "Franz van Duns", "CC BY-SA 4.0"]
  ],
  power: [
   ["5/58/Parlement_europ%C3%A9en_-_h%C3%A9micycle_%28Strasbourg%29_%281%29.jpg", "Gzen92", "CC BY-SA 4.0"],
-  ["3/37/News_Microphones_at_Press_Conference.jpg", "Tony Webster", "CC BY 2.0"],
+  ["3/37/News_Microphones_at_Press_Conference.jpg", "Tony Webster", "CC BY 2.0"]
+ ],
+ greece: [
   ["1/14/Griechisches_Parlament.jpg", "Thomas Wolf, www.foto-tw.de", "CC BY-SA 3.0 de"],
   ["3/3d/Vouli%2C_inside_hellenic_Parliament%2C_Athens%2C_Greece.jpg", "Jebulon", "CC0"]
  ],
  news: [
-  ["e/eb/Newspaper_Stack_%288582618448%29.jpg", "Babak Farrokhi", "CC BY 2.0"],
-  ["4/40/Stacked_newspapers_%288125267205%29_%282%29.jpg", "psyberartist", "CC BY 2.0"]
+  ["3/37/News_Microphones_at_Press_Conference.jpg", "Tony Webster", "CC BY 2.0"],
+  ["e/e3/Social_Media_App_Icons_On_The_Screen_of_A_Smartphone.jpg", "mikemacmarketing", "CC BY 2.0"],
+  ["e/eb/Newspaper_Stack_%288582618448%29.jpg", "Babak Farrokhi", "CC BY 2.0"]
  ]
 };
 window.photoInfo = ([f, by, lic]) => {

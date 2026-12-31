@@ -4,7 +4,7 @@
 <a href="/">← Proofmark</a><h1>Πηγές φωτογραφιών</h1><p>Οι φωτογραφίες στο «Hot hoax» είναι ενδεικτικές του θέματος. Δεν είναι οι εικόνες της ψεύτικης είδησης. Προέρχονται από το Wikimedia Commons με ελεύθερες άδειες και εμφανίζονται περικομμένες.</p><div id="g"></div>
 <script src="photos.js"></script><script>
 const Q = [];
-for (const p of Object.values(PHOTOS).flat()) { const i = photoInfo(p), f = document.createElement('figure'), im = new Image(), c = document.createElement('figcaption'), a = document.createElement('a'), l = document.createElement(i.licUrl ? 'a' : 'span');
+for (const p of new Map(Object.values(PHOTOS).flat().map(p => [p[0], p])).values()) { const i = photoInfo(p), f = document.createElement('figure'), im = new Image(), c = document.createElement('figcaption'), a = document.createElement('a'), l = document.createElement(i.licUrl ? 'a' : 'span');
   im.alt = ''; Q.push([im, i.src]); a.href = i.page; a.textContent = i.by; l.textContent = i.lic; if (i.licUrl) l.href = i.licUrl; c.append(a, ', ', l); f.append(im, c); document.getElementById('g').append(f); }
 // one after the other, so that the source is not asked for all of them at once
 (async () => { for (const [im, src] of Q) await new Promise(k => { im.onload = im.onerror = k; im.src = src; }); })();
