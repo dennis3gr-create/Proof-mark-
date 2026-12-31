@@ -1,4 +1,6 @@
-# Ερωτηματολόγιο αναγκών στο Google Forms
+# Ερωτηματολόγιο αναγκών στο Google Forms (προσχέδιο)
+
+**Δεν χρησιμοποιείται για τη συλλογή απαντήσεων.** Το τελικό ερωτηματολόγιο «πριν» είναι στο Tally: [`questionnaire-before.md`](questionnaire-before.md).
 
 Φόρμα: https://docs.google.com/forms/d/e/1FAIpQLSctPyCHwKNBtCrb4G16Gpz2G7L7D2MqMFLqVw9K7iTOwNqKpQ/viewform
 
