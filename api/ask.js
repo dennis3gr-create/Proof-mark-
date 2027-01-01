@@ -83,7 +83,7 @@ const seen = new Map();
 function gather(mat, topic, image, own) {
   const key = JSON.stringify([mat, topic, own, image?.data?.length || 0]), hit = seen.get(key); if (hit && Date.now() - hit.at < 120e3) return hit.job;
   const job = (async () => {
-    const r = await first(QUICK, RULES(false) + O.queries(`<υλικο>${mat.slice(0, 3000)}</υλικο>`, topic), { image, ms: 9000 }), q = objs(r.text)[0]?.o || {};
+    const r = await first(QUICK, RULES(false) + (healthClaim(mat) ? 'Είναι ισχυρισμός υγείας, "science": true. Στα "pages" βάλε το λήμμα για το είδος της θεραπείας και την ασθένεια, π.χ. "Faith healing" ή "Alternative cancer treatments".\n' : '') + O.queries(`<υλικο>${mat.slice(0, 3000)}</υλικο>`, topic), { image, ms: 9000 }), q = objs(r.text)[0]?.o || {};
     const clean = a => (Array.isArray(a) ? a : []).filter(x => typeof x === 'string').map(x => x.replace(/["<>]/g, ' ').trim().slice(0, 200)).filter(x => x.length > 2);
     return openSearch({ en: clean(q.en), el: clean(q.el), pages: clean(q.pages).map(x => x.replace(/[|#]/g, ' ')), claim: clean([String(q.claim || '').slice(0, 200)])[0] || '', science: q.science === true, news: topic || q.news === true, raw: !topic && mat.length < 140 && !/https?:|Διεύθυνση:/.test(mat) ? mat.replace(/["«»<>;?!]/g, ' ').trim() : '' }, { skip: own });
   })();
@@ -93,6 +93,15 @@ const LINKED = ['for', 'against', 'factchecks', 'origin', 'timeline', 'sources']
 // The model names a number; the address, title and outlet always come from the page that was really read.
 const RATING = { true: 'Αληθές', false: 'Ψευδές', misleading: 'Παραπλανητικό', mostly: 'Κυρίως αληθές', unproven: 'Αναπόδεικτο', unsupported: 'Ατεκμηρίωτο' };
 const tidy = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/\s*\[\d+(?:\s*,\s*\d+)*\]/g, '') : v]));
+// A promise to cure a real illness is always checked, even in religious words: believing it can cost a life.
+// This is decided here and not by the model.
+const ILL = /καρκιν|ογκο[σςυ]|λευχαιμι|διαβητ|κορον[αο]|covid|aids|hiv|αλτσχαιμερ|alzheimer|ανοια|αυτισμ|autis|επιληψ|epilep|καταθλιψ|depress|σκληρυνσ|εμφραγμ|εγκεφαλικ|ηπατιτ|hepatit|φυματι|tubercul|cancer|tumou?r|leuk|diabet|υπερτασ|πιεση|ασθενει|αρρωστι|νοσο|disease|illness/;
+const CURE = /θεραπευ|θεραπει|γιατρευ|γιατρει|ιαση|ιαται|εξαφανιζει|νικα|προστατευει|προλαμβανει|σταματα|\bcur(e|es|ed|ing)\b|\bheal(s|ed|ing)?\b|\btreat(s|ed|ment)?\b|prevent|protects?/;
+export function healthClaim(mat) {
+  const title = /^Τίτλος: (.*)$/m.exec(mat)?.[1], t = title || (mat.length < 500 ? mat : ''), f = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return ILL.test(f) && CURE.test(f);
+}
+const HEALTH = 'Το υλικό υπόσχεται θεραπεία ή προστασία από πραγματική ασθένεια. Είναι ισχυρισμός υγείας: nature "fact" πάντα, ακόμη κι αν μιλά για θαύμα, προσευχή, αγιασμό ή άγιο. Κρίνε μόνο αν υπάρχουν ιατρικά στοιχεία ότι θεραπεύει. Ως direct μετράει και πηγή για το ίδιο είδος θεραπείας, π.χ. η πίστη ή οι εναλλακτικές μέθοδοι ως θεραπεία. Αν οι πηγές λένε ότι δεν υπάρχουν στοιχεία πως θεραπεύει, το verdict είναι "false". Στο summary πες καθαρά ότι δεν αντικαθιστά τη θεραπεία του γιατρού, χωρίς ειρωνεία για την πίστη.\n';
 // Faith and opinion are their own outcome, whatever verdict came with them.
 const beyond = v => { if (v.nature !== 'faith' && v.nature !== 'opinion') return false; v.verdict = v.nature; v.confidence = ''; return true; };
 export function resolve(items, src) {
@@ -166,22 +175,23 @@ export default async function handler(req, res) {
   const own = /^[\p{L}\d.-]{3,100}$/u.test(b.own || '') ? b.own : '';
   const image = /^image\/(jpeg|png|webp)$/.test(b.image?.mimeType || '') && typeof b.image.data === 'string' && b.image.data.length < 3_000_000 ? { mimeType: b.image.mimeType, data: b.image.data } : null;
   const m = `<υλικο>${mat}</υλικο>`, topic = !!b.topic, en = b.lang === 'en';
-  const prompt = RULES(en) + (task === 'quick' ? P.quick(m, topic) : task === 'verify' ? P.verify(m, own, !!b.find) : task === 'origin' ? P.origin(m, b.known ? '' : own) : P.topic(m));
+  const med = task !== 'topic' && healthClaim(mat), rules = RULES(en) + (med ? HEALTH : ''), fixed = a => { if (med) for (const i of a) if (i.nature) i.nature = 'fact'; return a; };
+  const prompt = rules + (task === 'quick' ? P.quick(m, topic) : task === 'verify' ? P.verify(m, own, !!b.find) : task === 'origin' ? P.origin(m, b.known ? '' : own) : P.topic(m));
   try {
-    if (task === 'quick') { const r = await first(QUICK, prompt, { image, ms: 12000 }); return json(res, { items: objs(r.text).map(x => x.o).slice(0, 1), sources: [], searched: false }); }
+    if (task === 'quick') { const r = await first(QUICK, prompt, { image, ms: 12000 }); return json(res, { items: fixed(objs(r.text).map(x => x.o).slice(0, 1)), sources: [], searched: false }); }
     if (!GROUNDING) {
       let found = { list: [], ran: false }; try { found = await gather(mat, topic || task === 'topic', image, own); } catch (e) { if ([401, 403, 429, 451].includes(e.status)) throw e; }
       if (found.list.length) {
         const tag = t => String(t || '').replace(/[<>]/g, ' '), src = `<πηγες>\n${found.list.map((s, i) => `[${i + 1}] ${tag(s.publisher)}${CHECKERS.test(hostOf(s.url)) ? ' (fact-checker)' : ''}, ${tag(s.title)}${s.date ? ', ' + tag(s.date) : ''}\n${tag(s.text)}`).join('\n\n')}\n</πηγες>`;
-        const r = await first(JUDGE, RULES(en) + (task === 'verify' ? O.verify(m, own, src) : task === 'origin' ? O.origin(m, src) : O.topic(m, src)), { image, ms: 30000, quickly: true });
-        const items = resolve(objs(r.text).map(x => x.o), found.list).map(i => !en && i.rating ? { ...i, rating: RATING[String(i.rating).toLowerCase()] || i.rating } : i), used = new Set(items.map(i => i.url).filter(Boolean));
+        const r = await first(JUDGE, rules + (task === 'verify' ? O.verify(m, own, src) : task === 'origin' ? O.origin(m, src) : O.topic(m, src)), { image, ms: 30000, quickly: true });
+        const items = resolve(fixed(objs(r.text).map(x => x.o)), found.list).map(i => !en && i.rating ? { ...i, rating: RATING[String(i.rating).toLowerCase()] || i.rating } : i), used = new Set(items.map(i => i.url).filter(Boolean));
         return json(res, { items, sources: found.list.filter(s => used.has(s.url)).map(s => ({ url: s.url, title: s.title })), searched: true });
       }
-      const r = await first(QUICK, prompt, { image, ms: 15000 }), items = attach(objs(r.text), {}, []);
+      const r = await first(QUICK, prompt, { image, ms: 15000 }), items = fixed(attach(objs(r.text), {}, []));
       demote(items, en); return json(res, { items: items.filter(i => !LINKED.includes(i.k)), sources: [], searched: found.ran });
     }
     let r; try { r = await first(SEARCH, prompt, { image, search: true, ms: 38000 }); } catch (e) { if ([401, 403, 451].includes(e.status)) throw e; r = await first(QUICK, prompt, { image, ms: 15000 }); }
-    const all = await sourcesOf(r.meta), src = all.filter(s => s.url), items = attach(objs(r.text), r.meta, all);
+    const all = await sourcesOf(r.meta), src = all.filter(s => s.url), items = fixed(attach(objs(r.text), r.meta, all));
     if (!src.length) demote(items, en); else items.filter(i => i.k === 'verdict').forEach(beyond);
     json(res, { items, sources: src, searched: src.length > 0, suggest: String(r.meta.searchEntryPoint?.renderedContent || '').slice(0, 20000) });
   } catch (e) { fail(e.status === 429 ? 429 : 502, { 429: 'rate_limited', 401: 'bad_key', 403: 'bad_key', 451: 'refused' }[e.status] || 'upstream_error'); }
