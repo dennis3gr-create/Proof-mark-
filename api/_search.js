@@ -92,15 +92,15 @@ export function harvest(jobs, { soft, hard, enough }) {
     for (const j of jobs) j.then(v => { out.push(v); }, e => console.error('search', e?.message)).then(() => { if (!--left || Date.now() - t0 >= soft && enough(out)) end(); });
   });
 }
-export async function search(q, { ms = 9000, skip = '', reader = read } = {}) {
+export async function search(q, { ms = 9000, soft = ms / 3, skip = '', reader = read } = {}) {
   const end = Date.now() + ms, en = (q.en || []).slice(0, 2), el = (q.el || []).slice(0, 2), t = Math.min(4500, ms / 2), pages_ = (q.pages || []).slice(0, 2), ste = stems([...en, q.claim || ''].join(' ')), stl = stems(el.join(' '));
   const jobs = [...(pages_.length ? [titled(pages_, ste, t)] : []), ...(q.news || ste.length < 3 ? [] : [myths(ste, t)]), ...en.map(x => wiki('en', x, ste, t)), ...el.slice(0, 1).map(x => wiki('el', x, stl, t)), ...SITES.filter(w => w.check || q.news || !q.science).flatMap(w => [...(w.langs.includes('el') ? el.map(x => [x, stl]) : []), ...(w.langs.includes('en') ? en.map(x => [x, ste]) : [])].map(([x, st]) => site(w, x, st, t))), ...(q.raw ? SITES.filter(w => w.check).map(w => site(w, q.raw, stems(q.raw), t)) : []), ...(q.science && en[0] ? [papers(en[0], t)] : []), ...(q.news && (en[0] || el[0]) ? [news(en[0] || el[0], t)] : [])];
   // Enough means different outlets, not many pages of the same one
-  const outlets = a => new Set(a.flatMap(x => [...x.out, ...x.refs]).map(x => hostOf(x.url)).filter(Boolean)).size, ok = await harvest(jobs, { soft: t * .7, hard: t, enough: a => new Set(a.flatMap(x => x.out).map(x => hostOf(x.url))).size >= 2 && outlets(a) >= 6 });
+  const outlets = a => new Set(a.flatMap(x => [...x.out, ...x.refs]).map(x => hostOf(x.url)).filter(Boolean)).size, ok = await harvest(jobs, { soft, hard: t, enough: a => a.some(x => x.out.length) && outlets(a) >= 5 });
   const st = [...new Set([...ste, ...stl])], seen = new Set(), hosts = {}, uniq = l => l.filter(x => { const k = hostOf(x.url) + new URL(x.url).pathname; if (seen.has(k) || (skip && hostOf(x.url) === skip)) return false; seen.add(k); return true; });
   const direct = uniq(ok.flatMap(x => x.out).sort((a, b) => b.rank - a.rank));
   const refs = uniq(ok.flatMap(x => x.refs).filter(r => hostOf(r.url)).sort((a, b) => b.rank - a.rank)).filter(r => { const h = hostOf(r.url); hosts[h] = (hosts[h] || 0) + 1; return hosts[h] === 1; }).slice(0, 8);
-  const room = Math.max(300, Math.min(end - Date.now(), 4000)), pages = await harvest(refs.map(r => reader(r, st, Date.now() + room)), { soft: room * .7, hard: room, enough: a => new Set(a.map(x => hostOf(x.url))).size >= 4 });
+  const room = Math.max(300, Math.min(end - Date.now(), 4000)), pages = await harvest(refs.map(r => reader(r, st, Date.now() + room)), { soft, hard: room, enough: a => new Set(a.map(x => hostOf(x.url))).size >= 3 });
   const per = {}, few = [...direct.filter(x => x.publisher !== 'Wikipedia'), ...pages, ...direct.filter(x => x.publisher === 'Wikipedia')].filter(x => (per[hostOf(x.url)] = (per[hostOf(x.url)] || 0) + 1) <= 3);
   const qs = [...en, ...el, q.claim, q.raw].filter(Boolean);
   return { list: few.slice(0, 16).map(x => ({ ...x, fit: fit(x.title + ' ' + x.text, qs) })), ran: ok.length > 0 };
