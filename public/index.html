@@ -551,7 +551,7 @@ function build(os,got){const j={},ok=got&&new Set(got.map(s=>norm(s.url)).filter
   else if(LISTS.includes(k))(j[k]??=[]).push(LINKED.includes(k)?mark(o):o)}
  if(j.hoax?.level==='known'&&!arr(j.factchecks).length)j.hoax.level='signs';return j}
 // raise this when the rules of a check change: older saved results are then checked again, not shown as current
-const REV=2,stale=c=>c.id!=='demo'&&['link','claim','text'].includes(c.kind)&&!!V[c.result?.verdict]&&(c.rev||1)<REV;
+const REV=3,stale=c=>c.id!=='demo'&&['link','claim','text'].includes(c.kind)&&!!V[c.result?.verdict]&&(c.rev||1)<(c.result.verdict==='faith'?3:2);
 const seenBefore=u=>[...cases.values()].filter(c=>c.kind==='link'&&same(c.input)===same(u.href)&&V[c.result?.verdict]).sort((a,b)=>b.updated-a.updated)[0];
 async function run(input,o={}){
  if(ctl)return;if(!o.old&&(o.kind||kindOf(input))==='msg')return runMsg(input);const pic=o.pic||(o.kind?null:img),k=o.kind||kindOf(input),{url,rest}=k==='link'?split(input):{url:null,rest:input},topic=k==='topic';
