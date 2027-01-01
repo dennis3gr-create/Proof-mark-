@@ -101,6 +101,14 @@ export function healthClaim(mat) {
   const title = /^Τίτλος: (.*)$/m.exec(mat)?.[1], t = title || (mat.length < 500 ? mat : ''), f = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   return ILL.test(f) && CURE.test(f);
 }
+// A miracle or a sermon on a religious site is a matter of faith, also when the model calls it a fact.
+const PULPIT = /(^|\.)(pemptousia\.(gr|com)|romfea\.gr|orthodoxianewsagency\.gr|vimaorthodoxias\.gr|ecclesia\.gr|apostoliki-diakonia\.gr|vatican\.va)$/;
+const MIRACLE = /δαιμονισμ|δαιμονι|θαυμα|θαυματ|αναστασ|αναληψ|κηρυγμα|ομιλια εισ|παραβολη|δευτερα παρουσια|παραδεισ|κολαση|σταση του λαζαρου|παραλυτικ|λεπρ|τυφλου|miracle|resurrect|demon|sermon|homily|afterlife/;
+export function faithClaim(mat, own) {
+  const t = /^Τίτλος: (.*)$/m.exec(mat)?.[1] || /^Λέξεις διεύθυνσης: (.*)$/m.exec(mat)?.[1] || '';
+  return PULPIT.test(own) && !healthClaim(mat) && MIRACLE.test(t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ'));
+}
+const FAITH = 'Το υλικό είναι θρησκευτική αφήγηση ή κήρυγμα από θρησκευτικό ιστότοπο: nature "faith". Γράψε το summary ανάλογα, χωρίς να πεις ότι επιβεβαιώνεται ή διαψεύδεται.\n';
 const HEALTH = 'Το υλικό υπόσχεται θεραπεία ή προστασία από πραγματική ασθένεια. Είναι ισχυρισμός υγείας: nature "fact" πάντα, ακόμη κι αν μιλά για θαύμα, προσευχή, αγιασμό ή άγιο. Κρίνε μόνο αν υπάρχουν ιατρικά στοιχεία ότι θεραπεύει. Ως direct μετράει και πηγή για το ίδιο είδος θεραπείας, π.χ. η πίστη ή οι εναλλακτικές μέθοδοι ως θεραπεία. Αν οι πηγές λένε ότι δεν υπάρχουν στοιχεία πως θεραπεύει, το verdict είναι "false". Στο summary πες καθαρά ότι δεν αντικαθιστά τη θεραπεία του γιατρού, χωρίς ειρωνεία για την πίστη.\n';
 // Faith and opinion are their own outcome, whatever verdict came with them.
 const beyond = v => { if (v.nature !== 'faith' && v.nature !== 'opinion') return false; v.verdict = v.nature; v.confidence = ''; return true; };
@@ -175,7 +183,7 @@ export default async function handler(req, res) {
   const own = /^[\p{L}\d.-]{3,100}$/u.test(b.own || '') ? b.own : '';
   const image = /^image\/(jpeg|png|webp)$/.test(b.image?.mimeType || '') && typeof b.image.data === 'string' && b.image.data.length < 3_000_000 ? { mimeType: b.image.mimeType, data: b.image.data } : null;
   const m = `<υλικο>${mat}</υλικο>`, topic = !!b.topic, en = b.lang === 'en';
-  const med = task !== 'topic' && healthClaim(mat), rules = RULES(en) + (med ? HEALTH : ''), fixed = a => { if (med) for (const i of a) if (i.nature) i.nature = 'fact'; return a; };
+  const med = task !== 'topic' && healthClaim(mat), pray = !med && task !== 'topic' && faithClaim(mat, own), rules = RULES(en) + (med ? HEALTH : pray ? FAITH : ''), fixed = a => { if (med || pray) for (const i of a) if (i.nature || i.k === 'verdict' || i.lean) i.nature = med ? 'fact' : 'faith'; return a; };
   const prompt = rules + (task === 'quick' ? P.quick(m, topic) : task === 'verify' ? P.verify(m, own, !!b.find) : task === 'origin' ? P.origin(m, b.known ? '' : own) : P.topic(m));
   try {
     if (task === 'quick') { const r = await first(QUICK, prompt, { image, ms: 12000 }); return json(res, { items: fixed(objs(r.text).map(x => x.o).slice(0, 1)), sources: [], searched: false }); }
