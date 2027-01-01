@@ -328,7 +328,7 @@ async function run(input,o={}){
   if(rs[1]?.status==='rejected')full.noOrigin=true;
   if(page.ok&&page.text.length>120)Object.assign(full,{match:'exact',author:page.author,date:page.date});else if(url&&given)full.match='given';else if(url&&full.verdict&&got.some(s=>same(s.url)===same(url.href)))full.match='exact';
   if(topic&&!full.sources)full.sources=got.slice(0,8).map(s=>({text:'',title:s.title,url:s.url,ok:true}));
-  if(!topic&&got.length&&![...arr(full.for),...arr(full.against)].some(x=>x.ok))full.sources=got.slice(0,8).map(s=>({text:'',title:s.title,url:s.url,ok:null}));
+  if(!topic&&got.length&&!arr(full.sources).length&&![...arr(full.for),...arr(full.against)].some(x=>x.ok))full.sources=got.slice(0,8).map(s=>({text:'',title:s.title,url:s.url,ok:null}));
   if(sug.length)full.suggest=sug.slice(0,2);
   finish(full)
  }catch(e){note(e);if(!my.signal.aborted)finish(build([...a,...b],[]))}
