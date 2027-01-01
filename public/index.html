@@ -64,7 +64,7 @@ header nav a{white-space:nowrap}@media(max-width:800px){html.big header nav a{di
 #sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 html.big body{zoom:1.3;min-height:calc(100dvh / 1.3)}html.big .m,html.big .src,html.big #now{font-size:15px}@media(max-width:600px){html.big .bar{flex-wrap:wrap}html.big .bar .go{width:100%;min-height:52px;margin:0}html.big .box{padding-inline:18px}html.big #q{height:230px}html.big #paste{top:186px;left:16px}}
 html.read body{font-family:Verdana,"DejaVu Sans",system-ui,sans-serif;line-height:1.85}html.read body *{letter-spacing:.03em!important;word-spacing:.12em;text-wrap:wrap}html.read h1,html.read h2,html.read .v b,html.read #hxb b{line-height:1.4}html.read .v b{font-size:clamp(26px,6.4vw,46px)}html.read p,html.read li{max-width:66ch}html.read h1{font-size:clamp(27px,6vw,46px)}html.read #q{line-height:1.6}
-html.read #acc h2{font-size:clamp(16px,5.2vw,27px)}html.read #acc small{display:block;line-height:1.5}.logo{white-space:nowrap;flex:none}html.read .logo,html.read .logo *{letter-spacing:-.02em!important}@media(max-width:359px){html.big .logo{font-size:20px}html.big .logo svg{height:17px}.bar{flex-wrap:wrap}.bar .go{width:100%;margin:0}}
+html.read #acc h2{font-size:clamp(16px,5.2vw,27px)}html.read #acc small{display:block;line-height:1.5}.logo svg{overflow:visible}.logo{white-space:nowrap;flex:none}html.read .logo,html.read .logo *{letter-spacing:-.02em!important}@media(max-width:359px){html.big .logo{font-size:20px}html.big .logo svg{height:17px}.bar{flex-wrap:wrap}.bar .go{width:100%;margin:0}}
 @media(max-width:600px){#say{left:0;right:0;bottom:0;border-radius:0;box-shadow:0 -2px 0 var(--bg);padding-bottom:env(safe-area-inset-bottom)}}
 html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important}html.calm #hx,html.calm #recent,html.calm #replay,html.calm #steps{display:none}
 html.hc body::before{display:none}html.hc{color-scheme:dark;--hi:#ffe23d;--bg:#000;--ink:#fff;--mute:#fff;--line:#fff;--soft:#000;--bad:#ff9aa8;--ok:#7df0c2;--amb:#ffcf7a}html.hc a{color:#ffe23d}html.hc .logo{color:#fff}html.hc #q::placeholder,html.hc .seg button,html.hc .bar .go:disabled{color:#111}html.hc .bar .go:disabled{box-shadow:inset 0 0 0 2px #111}html.hc .v:not(.pre),html.hc .warn,html.hc #hx,html.hc #acc,html.hc #msg:not([hidden]),html.hc #s,html.hc #f,html.hc .ed select,html.hc .ed textarea,html.hc #mt,html.hc .pick button{border:2px solid #fff}html.big .item b,html.read .item b{display:block}html.hc .item{border:2px solid #fff;background:#000}html.hc .item em{border:1px solid #fff}html.hc :focus-visible{outline:4px solid #ffe23d;outline-offset:3px}html.hc .box :focus-visible,html.hc #menu :focus-visible,html.hc .all :focus-visible{outline-color:#111}html.hc #menu a{color:#111}html.hc #menu{background:#ffe23d}html.hc #q:focus-visible{outline:0}html.hc .box:focus-within{outline:4px solid #fff;outline-offset:3px}html.hc .lang button{opacity:1}
@@ -310,7 +310,7 @@ const seenBefore=u=>[...cases.values()].filter(c=>c.kind==='link'&&same(c.input)
 async function run(input,o={}){
  if(ctl)return;const pic=o.pic||(o.kind?null:img),k=o.kind||kindOf(input),{url,rest}=k==='link'?split(input):{url:null,rest:input},topic=k==='topic';
  if(url&&!rest&&!pic&&!o.old){const h=seenBefore(url);if(h&&stale(h))o={...o,old:h};else if(h){$('q').value='';open_(h.id);hint();return toast(tr('Το είχες ήδη ελέγξει. Πάτα Επανέλεγχος για νέο.'))}}
- const my=ctl=new AbortController,t0=Date.now(),est=+ls.get('est4-'+k)||16,named=!!(!url||slug(url)||rest||pic);let quick=null,fail='',a=[],b=[],did=false,page={},sug=[];
+ const my=ctl=new AbortController;logoGo();const t0=Date.now(),est=+ls.get('est4-'+k)||16,named=!!(!url||slug(url)||rest||pic);let quick=null,fail='',a=[],b=[],did=false,page={},sug=[];
  const steps={src:true,page:false,read:false,ver:false,org:false};
  const base={kind:k,title:url?slug(url)||(rest?rest.split('\n')[0].slice(0,160):local({kind:'link',input:url.href}).src.name):input||tr('Στιγμιότυπο'),input:url?url.href:input,extra:url?rest:'',ctx:o.ctx||''};
  guess='';askDraw();$('msg').hidden=true;$('mt').value='';live={...base,id:'live',updated:t0,searched:canSearch,result:{}};cur=live;
@@ -513,7 +513,20 @@ hot?.snapshot?.(()=>({q:live?live.input:$('q').value,m:mode,cur:live?null:cur}))
 if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
 // intro: once per device, always skippable, and on request from the home page
 const introUrl={};let introOn=0;
-function introEnd(){if(!introOn)return;introOn=0;ls.set('pm-intro4','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
+function introEnd(){if(!introOn)return;logoGo();introOn=0;ls.set('pm-intro4','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
+// The logo moves like an After Effects expression: an elastic opening, then a wiggle that fades out.
+// It breathes slowly for as long as a check is running, and stands still otherwise.
+const logo=document.querySelector('.logo'),lg={t0:0,on:0,env:0,last:0,parts:logo.querySelectorAll('path,circle')};lg.rest=lg.parts[0].getAttribute('d');
+const wig=(t,f,a)=>a*(Math.sin(t*f*6.283)+.5*Math.sin(t*f*11.3+1.7))/1.5,quiet=()=>still.matches||acc.has('calm');
+function logoSet(s,y,z){const[len,l,r]=lg.parts,R=8.6,a=[12.3-s,10+y],b=[21.7+s,10+z],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.max(.01,Math.hypot(dx,dy)),h=Math.sqrt(Math.max(0,R*R-d*d/4)),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,ux=-dy/d*h,uy=dx/d*h,n=v=>v.toFixed(2);
+ l.setAttribute('cx',n(a[0]));l.setAttribute('cy',n(a[1]));r.setAttribute('cx',n(b[0]));r.setAttribute('cy',n(b[1]));len.setAttribute('d',`M${n(mx-ux)} ${n(my-uy)}A${R} ${R} 0 0 1 ${n(mx+ux)} ${n(my+uy)}A${R} ${R} 0 0 1 ${n(mx-ux)} ${n(my-uy)}z`)}
+function logoEnd(){lg.on=0;lg.env=0;logoSet(0,0,0);lg.parts[0].setAttribute('d',lg.rest)}
+function logoTick(now){if(quiet())return logoEnd();const t=(now-lg.t0)/1000,dt=Math.min(.05,(now-lg.last)/1000);lg.last=now;lg.env+=((ctl?1:0)-lg.env)*Math.min(1,dt*2.5);
+ const elastic=-4.2*Math.exp(-2.6*t)*Math.cos(6.283*1.1*t),fade=Math.exp(-.75*t)*Math.min(1,t*2),breath=lg.env*(-1.5+1.5*Math.cos(now/1000*6.283*.42));
+ const open=elastic+wig(t,.7,.55*fade)+breath;logoSet(open>0?open*.5:open,wig(t,.8,.9*fade),wig(t+3,.65,.9*fade));
+ if(t>5.5&&!ctl&&lg.env<.01)return logoEnd();requestAnimationFrame(logoTick)}
+function logoGo(){if(quiet())return;const now=performance.now();if(lg.on&&now-lg.t0<900)return;lg.t0=lg.last=now;if(!lg.on){lg.on=1;requestAnimationFrame(logoTick)}}
+logo.addEventListener('pointerenter',logoGo);logo.addEventListener('click',logoGo);setTimeout(logoGo,0);
 async function intro(){if(introOn)return;const me=introOn=Date.now(),v=$('iv');$('intro').classList.remove('bye');$('intro').hidden=false;$('isound').hidden=true;document.querySelector('header').inert=document.querySelector('main').inert=true;$('iskip').focus({preventScroll:true});
  const late=setTimeout(()=>{if(introOn===me)introEnd()},7000);
  try{const f=EN?'intro-en.mp4':'intro.mp4';if(!introUrl[f]){const r=await fetch(f);if(!r.ok)throw 0;introUrl[f]=URL.createObjectURL(new Blob([await r.blob()],{type:'video/mp4'}))}
