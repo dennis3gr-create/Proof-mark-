@@ -617,7 +617,7 @@ async function runMsg(input,o={}){if(ctl)return;const old=o.old,pic=old?null:img
 let msgL=0;function drawMsg(c){const r=c.result,a=r.ph,on=c===live,l=a?.level,T0=performance.now();if(!on)ss.set('pm-cur',c.id);if(on)wasOn=1;
  if(!a){$('cb').innerHTML=`<h2>${tr('Διαβάζω το μήνυμα')}</h2><p class="m">${tr('Δεν ανοίγω κανέναν σύνδεσμο.')}</p>`;shownV='';return}
  const vd='m'+l;if((on||wasOn)&&vd!==shownV){shownV=vd;shownAt=T0}const fr=(on||wasOn)&&T0-shownAt<1500;if(!on&&wasOn){wasOn=0;$('sr').textContent=tr('Ο έλεγχος ολοκληρώθηκε.')+' '+PV[l]}
- const bad=a.links.filter(x=>!x.ok&&!x.known),site=a.brands[0]?.site,who=a.brands[0]?.name||r.ai?.pretends,why=r.ai?.why||(l>2?tr('Έχει τα σημάδια μιας συνηθισμένης απάτης.'):l>1?tr('Έχει σημάδια που χρειάζονται προσοχή.'):''),off=a.brands.map(b=>OFFICIAL[b.note]).filter(Boolean),hid=Object.keys(r.hid||{}).map(k=>HID[k]).filter(Boolean);
+ const bad=a.links.filter(x=>!x.ok&&!x.known),site=a.brands[0]?.site,who=a.brands[0]?.name||r.ai?.pretends,calm=l>1&&!['scam','suspicious'].includes(r.ai?.level),/* the rules stand: a milder sentence from the AI is not shown under a warning */why=!calm&&r.ai?.why||(l>2?tr('Έχει τα σημάδια μιας συνηθισμένης απάτης.'):l>1?tr('Έχει σημάδια που χρειάζονται προσοχή.'):''),off=a.brands.map(b=>OFFICIAL[b.note]).filter(Boolean),hid=Object.keys(r.hid||{}).map(k=>HID[k]).filter(Boolean);
  const go_=site?tr('Αν θέλεις να δεις αν ισχύει, άνοιξε μόνος σου το {s} ή την εφαρμογή.').replace('{s}',`<b>${esc(site)}</b>`):tr('Αν θέλεις να δεις αν ισχύει, βρες μόνος σου το επίσημο τηλέφωνο ή site.');
  const fam=a.signs.some(x=>x.k==='family'),todo=l>1?[fam?tr('Μην απαντήσεις και μη στείλεις χρήματα. Κάλεσε τον άνθρωπό σου στον αριθμό που ήδη έχεις.'):bad.length?tr('Μην πατήσεις τον σύνδεσμο και μην απαντήσεις.'):tr('Μην απαντήσεις και μη δώσεις κανένα στοιχείο.'),...(fam?[]:[go_]),tr('Μετά διάγραψε το μήνυμα και μπλόκαρε τον αποστολέα.')]:[tr('Αν δεν το περίμενες, μην πατήσεις τίποτα μέσα στο μήνυμα.'),go_,tr('Μη δώσεις ποτέ κωδικό ή στοιχεία κάρτας από σύνδεσμο που σου έστειλαν.')];
  const signs=[...a.signs.map(sayP),...(r.ai?.tricks||[])].filter(Boolean),sec_=(h,x,cl='')=>`<section class="sec ${cl}"><h3>${h}</h3>${x}</section>`;
@@ -751,7 +751,7 @@ hot?.snapshot?.(()=>({q:live?live.input:$('q').value,m:mode,cur:live?null:cur}))
 if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
 // intro: once per device, always skippable, and on request from the home page
 const introUrl={};let introOn=0;
-function introEnd(){if(!introOn)return;logoGo();introOn=0;ls.set('pm-intro4','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
+function introEnd(){if(!introOn)return;logoGo();introOn=0;ls.set('pm-intro5','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
 // The logo is always gently alive: the circles breathe, the yellow eye blinks now and then, and about every
 // nine seconds they turn half way round each other on a spring. During a check they only breathe, so that the loader leads.
 // It stands still for reduced motion and for the "no motion" choice in Accessibility.
@@ -829,6 +829,6 @@ async function intro(){if(introOn)return;const me=introOn=Date.now(),v=$('iv');$
   try{await v.play()}catch{if(introOn!==me)return;v.muted=true;await v.play();$('isound').hidden=false}clearTimeout(late)}catch{clearTimeout(late);if(introOn===me)introEnd()}}
 $('iv').onended=introEnd;$('iskip').onclick=introEnd;$('isound').onclick=()=>{const v=$('iv');v.muted=false;v.currentTime=0;v.play().catch(()=>{});$('isound').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')introEnd()});$('replay').onclick=intro;
-if(!$('q').value&&!acc.has('calm')&&!ls.get('pm-intro4')&&!location.hash.slice(1)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)intro();
+if(!$('q').value&&!acc.has('calm')&&!ls.get('pm-intro5')&&!location.hash.slice(1)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)intro();
 }
 </script></body></html>
