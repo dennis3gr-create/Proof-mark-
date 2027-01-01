@@ -12,6 +12,7 @@ export function guard(req, res, limit) {
   const list = (hits.get(key) || []).filter(t => now - t < 3600e3);
   if (list.length >= limit) return fail(429, 'visitor_limit');
   list.push(now); hits.set(key, list);
+  for (const [k, l] of hits) if (now - l[l.length - 1] > 3600e3) hits.delete(k); // an address is forgotten after an hour
   if (hits.size > 5000) hits.clear();
   return true;
 }

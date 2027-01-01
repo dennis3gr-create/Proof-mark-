@@ -87,7 +87,7 @@ function gather(mat, topic, image, own) {
     const clean = a => (Array.isArray(a) ? a : []).filter(x => typeof x === 'string').map(x => x.replace(/["<>]/g, ' ').trim().slice(0, 200)).filter(x => x.length > 2);
     return openSearch({ en: clean(q.en), el: clean(q.el), pages: clean(q.pages).map(x => x.replace(/[|#]/g, ' ')), claim: clean([String(q.claim || '').slice(0, 200)])[0] || '', science: q.science === true, news: topic || q.news === true, raw: !topic && mat.length < 140 && !/https?:|Διεύθυνση:/.test(mat) ? mat.replace(/["«»<>;?!]/g, ' ').trim() : '' }, { skip: own });
   })();
-  if (seen.size > 200) seen.clear(); seen.set(key, { at: Date.now(), job }); job.catch(() => seen.delete(key)); return job;
+  if (seen.size > 200) seen.clear(); seen.set(key, { at: Date.now(), job }); job.catch(() => seen.delete(key)); setTimeout(() => seen.delete(key), 120e3).unref?.(); return job;
 }
 const LINKED = ['for', 'against', 'factchecks', 'origin', 'timeline', 'sources'];
 // The model names a number; the address, title and outlet always come from the page that was really read.
