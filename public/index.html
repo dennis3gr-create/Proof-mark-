@@ -126,7 +126,7 @@ html.calm #gm{display:none}html.hc #gmc{border:2px solid #fff;background:#000}ht
 #s,#f{background:var(--soft);border-radius:14px;padding:0 16px;min-height:46px}#s{flex:1 1 200px}option{background:var(--bg)}#where{margin:14px 0}
 </style>
 <div class="w pg hs"><div class="ht"><h1>Ιστορικό</h1><p class="m" id="where"></p><input id="s" type="search" placeholder="Αναζήτηση" aria-label="Αναζήτηση στο ιστορικό"><div id="f" role="group" aria-label="Φίλτρο"></div><button class="t lk" data-signs="1">Τι σημαίνουν τα σήματα;</button><button class="t" id="wipe">Διαγραφή όλων</button></div><div id="list"></div></div>
-</section>
+<div class="w bnat" id="bn-cases"></div></section>
 <section id="v-case" hidden>
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px}
@@ -168,7 +168,7 @@ html.hc .gg u:not(.on){opacity:.3}html.hc :is(.gg>div,.rt){background:#000!impor
 @media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.time li{grid-template-columns:minmax(0,1fr);gap:4px}}
 </style>
 <div class="w"><div class="top"><button class="t" id="back">← Νέος έλεγχος</button><span id="clock"></span><button class="t" id="stop" hidden>Διακοπή</button></div><div id="prog" hidden><i></i></div><div id="steps" hidden></div><div id="ld" hidden aria-hidden="true"><svg viewBox="0 0 34 20" fill="none"><path fill="#ffdf2e"/><circle r="8.600" cy="10"/><circle r="8.600" cy="10"/></svg></div></div>
-<div class="w pg"><div id="more" hidden><h3>Τι γράφει η σελίδα;</h3><p class="m">Η σελίδα δεν διαβάστηκε αυτόματα. Επικόλλησε λίγα λόγια από το κείμενο ή βάλε ένα στιγμιότυπο.</p><textarea id="mt" aria-label="Τίτλος ή κείμενο της σελίδας"></textarea><div class="row"><button class="go" id="mg">Έλεγχος</button><label class="shotb" id="ms" hidden>Στιγμιότυπο<input type="file" id="mf" accept="image/*"></label></div></div><div id="cb"></div></div></section>
+<div class="w pg"><div id="more" hidden><h3>Τι γράφει η σελίδα;</h3><p class="m">Η σελίδα δεν διαβάστηκε αυτόματα. Επικόλλησε λίγα λόγια από το κείμενο ή βάλε ένα στιγμιότυπο.</p><textarea id="mt" aria-label="Τίτλος ή κείμενο της σελίδας"></textarea><div class="row"><button class="go" id="mg">Έλεγχος</button><label class="shotb" id="ms" hidden>Στιγμιότυπο<input type="file" id="mf" accept="image/*"></label></div></div><div id="cb"></div></div><div class="w bnat" id="bn-case"></div></section>
 <style>
 /* desktop: two columns, inline navigation, menu as a side panel */
 .nv{display:none}#recent h3{margin-bottom:10px}
@@ -334,6 +334,10 @@ html:not(.hc) .box #paste{left:26px;top:150px;bottom:auto;min-height:44px;backgr
 @media(min-width:600px){.box .seg{flex:none}.box .bar .go{flex:1;width:auto;min-width:220px}}
 @media(min-width:1000px){html:not(.hc) .box{padding:16px 16px 18px;border-radius:36px}.box #q{--qh:clamp(200px,27vh,250px);padding:24px 26px 84px;border-radius:24px}html:not(.hc) .box #paste{left:38px;top:calc(16px + clamp(200px,27vh,250px) - 62px)}.box #qx{top:24px;right:24px}}
 html.hc .box{padding:12px 12px 14px}html.hc .box #paste{left:26px;top:150px;bottom:auto}html.big .box{padding-inline:12px}html.big .box #q{--qh:250px}html.big .box #paste{top:188px;left:26px}html.big .box .bar .go{min-height:64px}.box:has(#paste[hidden]) #q{padding-bottom:20px}html.big .box #qx{top:16px}
+</style>
+<style>
+/* the same card, small, closes the other pages */
+.bnat{padding-bottom:64px}.bnat:empty,body:has(#ld:not([hidden])) #bn-case{display:none}#v-cases .pg,#v-case .pg{padding-bottom:44px}#bn.sl{height:118px;border-radius:26px}#bn.sl .pl{display:none}#bn.sl .ox{height:32px}#bn.sl .bz b{font-size:29px}#bn.sl .sb{margin-top:5px;font-size:15px;line-height:1.3}#bn.sl .rg{height:66px;width:112px;margin-top:-33px}#bn.sl .xx{width:34px;height:34px;margin-top:-17px}html:is(.big,.read) #bn.sl{height:210px}
 </style>
 <script src="host.js"></script><script src="scenes.js"></script><script src="photos.js"></script><script src="game.js"></script>
 <script>
@@ -565,7 +569,7 @@ let recN=6,pickF='';function list(){if(resume&&!cur&&!ctl&&location.hash==='#cas
  $('s').hidden=$('wipe').hidden=!n;
  const now=dayOf(Date.now()),ago=c=>Math.round((now-dayOf(c.updated))/864e5),era=c=>{const d=ago(c);return d<1?tr('Σήμερα'):d<2?tr('Χθες'):d<7?tr('Τελευταίες 7 ημέρες'):d<31?tr('Τελευταίος μήνας'):tr('Παλιότερα')};let last='';
  $('list').innerHTML=a.map(c=>{const e=era(c),h=e===last?'':`<h2>${e}</h2>`;last=e;return h+item(c,true)}).join('')||(dbState==='wait'?'':n?`<p class="no">${tr('Κανένας έλεγχος δεν ταιριάζει.')}<button data-clear="1">${tr('Δείξε τα όλα')}</button></p>`:`<div class="duo" aria-hidden="true">${[...document.querySelectorAll('#menu .us .two .fc span')].map(x=>x.innerHTML).join('')}</div><p class="no"><b>${tr('Δεν έχεις ελέγξει τίποτα ακόμα')}</b>${tr('Εδώ θα βρίσκεις όσα ελέγχεις.')} <a href="#check">${tr('Κάνε τον πρώτο έλεγχο.')}</a></p>`)}
-function show(){const h=location.hash.slice(1);view=h==='cases'?h:h==='case'&&cur?h:'check';for(const v of['check','cases','case'])$('v-'+v).hidden=view!==v;const n=document.querySelector('header nav a');view==='cases'?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current');document.querySelectorAll('[data-n]').forEach(b=>view==='check'&&b.dataset.n===mode?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(view==='case')draw(cur);else{wasOn=0;list()}}
+function show(){const h=location.hash.slice(1);view=h==='cases'?h:h==='case'&&cur?h:'check';for(const v of['check','cases','case'])$('v-'+v).hidden=view!==v;const at=view==='check'?$('zone'):$('bn-'+view);if($('bn').parentNode!==at){at.append($('bn'));$('bn').classList.toggle('sl',view!=='check');window.bnGo?.()}const n=document.querySelector('header nav a');view==='cases'?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current');document.querySelectorAll('[data-n]').forEach(b=>view==='check'&&b.dataset.n===mode?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(view==='case')draw(cur);else{wasOn=0;list()}}
 function go(v){if(view!==v){location.hash=v;show()}}
 function open_(id){const c=id==='demo'?demo_():cases.get(id);if(!c||ctl)return;cur=c;$('more').hidden=true;if(view==='case')draw(c);else go('case');scrollTo(0,0)}
 const put=p=>{if(!cur||cur.id==='demo'||cur===live)return;const c={...(cases.get(cur.id)||cur),...p};cur=c;cases.set(c.id,c);clearTimeout(wait.get(c.id));wait.set(c.id,setTimeout(()=>{wait.delete(c.id);save(c)},500))};
@@ -752,7 +756,7 @@ function bnMake(){const W=['Hoax','Fake news','Phishing',tr('Θεωρίες συ
  bn.w.innerHTML=`<span class="st">${W.map(a=>`<span class="bl"><span class="hf a">${a}</span><span class="hf b">${a}</span></span>`).join('')}<span class="ct"></span>${BRG('rg')}${mark4('false').replace('"s4"','"s4 xx"')}</span><span class="yl"></span><span class="bl bz"><span class="tt">${BRG('ox')}<b>${tr('Λέμε όχι.')}</b></span><span class="sb">${tr('Σε hoax, fake news, phishing και θεωρίες συνωμοσίας.')}</span><span class="pl">${tr('Πώς τα αναγνωρίζεις')}</span></span>`;
  bn.l=[...bn.w.querySelectorAll('.st .bl')];bn.z=bn.w.querySelector('.bz');[bn.ct,bn.rg,bn.x,bn.st,bn.y,bn.o]=['.ct','.rg','.xx','.st','.yl','.ox'].map(q=>bn.w.querySelector(q));ringTwo(bn.rg,9.4);ringTwo(bn.o,9.4);bnFit();if(!bn.on)bnAt(bn.n||quiet()?99:.4)}
 // one size for every word: the largest that lets the longest one fit, with its sign
-function bnFit(){const w=bn.e.clientWidth;if(!w)return;bn.W=w;for(const l of bn.l)l.style.fontSize='50px';const m=Math.max(...bn.l.map(l=>l.offsetWidth)),px=Math.min(w>600?76:58,(w-48-58)/m*50);for(const l of bn.l){l.style.fontSize=px.toFixed(1)+'px';l.w=l.offsetWidth;l.h=l.offsetHeight}}
+function bnFit(){const w=bn.e.clientWidth;if(!w)return;bn.W=w;for(const l of bn.l)l.style.fontSize='50px';const m=Math.max(...bn.l.map(l=>l.offsetWidth)),px=Math.min(bn.e.classList.contains('sl')?40:w>600?76:58,(w-48-58)/m*50);for(const l of bn.l){l.style.fontSize=px.toFixed(1)+'px';l.w=l.offsetWidth;l.h=l.offsetHeight}}
 function bnAt(t){const k=bn.l.length,i=Math.min(k,Math.floor(t/BN)),u=t-i*BN,end=i===k;bn.e.classList.toggle('yy',end&&u>.62);bn.l.forEach((l,j)=>{if(j!==i&&!(end&&j===k-1&&u<.5))l.style.opacity=0});
  if(end){const g=eio(u/.7);bn.y.style.clipPath=`circle(${(g*150).toFixed(1)}% at 50px 30%)`;bn.rg.style.opacity=0;if(u>.5)bn.ct.style.opacity=bn.x.style.opacity=0;const q=u-.35,[a,c,d]=[bn.z.querySelector('b'),...[...bn.z.children].slice(1)],f=(e,v)=>{e.style.opacity=cl(v/.25);e.style.transform=`translateX(${((1-eo(v/.45))*-12).toFixed(1)}px)`};bn.z.style.opacity=1;bn.o.style.opacity=cl(q/.12);f(a,q-.15);f(c,q-.4);f(d,q-.65);const b=x=>Math.exp(-(((u-x)/.075)**2));return ringTwo(bn.o,17-7.6*eo(q/.5),1-.92*Math.min(1,b(1.7)+b(1.98)))}
  bn.y.style.clipPath='circle(0 at 50px 30%)';bn.z.style.opacity=0;const l=bn.l[i],[a,b]=l.children,tilt=-Math.atan2(.28*l.h,1.2*l.w),out=i===k-1?0:eio((u-1.58)/.3);
@@ -763,11 +767,13 @@ function bnAt(t){const k=bn.l.length,i=Math.min(k,Math.floor(t/BN)),u=t-i*BN,end
  const c=cl((p-.25)/.7);bn.ct.style.opacity=c>0?1-out:0;bn.ct.style.width=(l.w+12)+'px';bn.ct.style.transform=`translateY(${(-Math.sin(tilt)*l.w/2+l.h*.02).toFixed(1)}px) rotate(${(tilt*57.3).toFixed(2)}deg) scaleX(${c.toFixed(3)})`;
  const s=eo((u-.98)/.3),d=s*5+out*26;a.style.clipPath=u<.98?'none':'';a.style.transform=`translate(${(-d*.8).toFixed(1)}px,${(-d*.7).toFixed(1)}px)`;b.style.transform=`translate(${(d*.8).toFixed(1)}px,${(d*.7).toFixed(1)}px)`;
  bn.x.style.opacity=cl((m+.14)/.08)*(1-out);bn.x.style.transform=`translateX(${(l.w+40).toFixed(1)}px) rotate(${(-10+40*(1-eo((m+.14)/.3))).toFixed(1)}deg) scale(${(m<0?1+.9*(1-eo((m+.14)/.14)):1).toFixed(3)})`}
-function bnTick(){if(!bn.on)return;const len=BN*bn.l.length+2.6,t=(performance.now()-bn.t0)/1000;if(quiet()||view!=='check'||t>len){bn.on=0;return bnAt(99)}bnAt(t);requestAnimationFrame(bnTick)}
-function bnPlay(){if(quiet()||bn.on||view!=='check'||introOn)return;bn.n++;bn.on=1;bn.t0=performance.now();bnTick()}
+function bnTick(){if(!bn.on)return;const len=BN*bn.l.length+2.6,t=(performance.now()-bn.t0)/1000;if(quiet()||t>len){bn.on=0;return bnAt(99)}bnAt(t);requestAnimationFrame(bnTick)}
+function bnPlay(){if(quiet()||bn.on||introOn)return;bn.n++;bn.on=1;bn.t0=performance.now();bnTick()}
 bn.e.onclick=()=>{$('mopen').click();const d=document.querySelector('#menu details.hx');d.open=true;d.scrollIntoView({block:'center'});d.querySelector('summary').focus({preventScroll:true})};
 // plays when most of it is on the screen, and again each time the reader comes back to it
-(document.fonts?.ready||Promise.resolve()).then(()=>{bnMake();let was=false;new IntersectionObserver(a=>{const r=a.at(-1).intersectionRatio;if(r>=.7&&!was){was=true;bnPlay()}else if(r<.05)was=false},{threshold:[0,.05,.7]}).observe(bn.e);let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;bnFit();if(!bn.on)bnAt(99)})});
+(document.fonts?.ready||Promise.resolve()).then(()=>{bnMake();let was=false;const io=new IntersectionObserver(a=>{const r=a.at(-1).intersectionRatio;if(r>=.7&&!was){was=true;bnPlay()}else if(r<.05)was=false},{threshold:[0,.05,.7]});io.observe(bn.e);
+ // the one card moves to the page that is open, small everywhere but on the first page
+ window.bnGo=()=>{bn.on=0;was=false;bnFit();bnAt(quiet()?99:.4);io.unobserve(bn.e);io.observe(bn.e)};let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;bnFit();if(!bn.on)bnAt(99)});if(location.hash==='#hoax')bn.e.click()});
 setInterval(logoStart,2000);
 logo.addEventListener('pointerenter',logoGo);logo.addEventListener('click',logoGo);setTimeout(logoGo,0);
 async function intro(){if(introOn)return;const me=introOn=Date.now(),v=$('iv');$('intro').classList.remove('bye');$('intro').hidden=false;$('isound').hidden=true;document.querySelector('header').inert=document.querySelector('main').inert=true;$('iskip').focus({preventScroll:true});
