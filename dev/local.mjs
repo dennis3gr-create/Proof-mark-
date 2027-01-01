@@ -6,7 +6,7 @@ import page from '../api/page.js';
 import hoax from '../api/hoax.js';
 import news from '../api/news.js';
 import photo from '../api/photo.js';
-const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript', png: 'image/png', mp4: 'video/mp4', webmanifest: 'application/manifest+json' };
+const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript', png: 'image/png', mp4: 'video/mp4', jpg: 'image/jpeg', webmanifest: 'application/manifest+json' };
 http.createServer(async (req, res) => {
   const path = req.url.split('?')[0]; if (path === '/api/hoax') return hoax(req, res); if (path === '/api/news') return news(req, res); if (path === '/api/photo') return photo(req, res);
   const api = { '/api/ask': ask, '/api/page': page }[path];
