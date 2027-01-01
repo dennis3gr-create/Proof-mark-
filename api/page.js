@@ -63,7 +63,7 @@ export function extract(html) {
 }
 const EMBED = [[/(^|\.)(youtube\.com|youtu\.be)$/, 'https://www.youtube.com/oembed?format=json&url='], [/(^|\.)tiktok\.com$/, 'https://www.tiktok.com/oembed?url='], [/(^|\.)(x|twitter)\.com$/, 'https://publish.twitter.com/oembed?omit_script=1&url=']];
 export async function read(href) {
-  const u = new URL(href), end = Date.now() + 2800, em = EMBED.find(([re]) => re.test(u.hostname));
+  const u = new URL(href), end = Date.now() + 1900, em = EMBED.find(([re]) => re.test(u.hostname));
   if (em) try {
     const d = JSON.parse((await get(em[1] + encodeURIComponent(href), end)).body), t = clean(d.title || d.html);
     if (t) return { ok: true, title: t.slice(0, 200), text: t.slice(0, 3000), author: clean(d.author_name).slice(0, 120), date: '', site: clean(d.provider_name) };

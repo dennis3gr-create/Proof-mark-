@@ -8,7 +8,8 @@ const list = (v, d) => (v || d).split(',').map(s => s.trim()).filter(Boolean);
 const SEARCH = list(process.env.GEMINI_SEARCH_MODELS, 'gemini-2.5-flash,gemini-2.5-flash-lite,gemini-flash-latest');
 // Google Search needs a paid Gemini key. Without GEMINI_GROUNDING=1 the app searches open sources itself.
 const GROUNDING = process.env.GEMINI_GROUNDING === '1';
-const JUDGE = list(process.env.GEMINI_JUDGE_MODELS, 'gemini-flash-latest,gemini-flash-lite-latest');
+// The fast model goes first: a check has five seconds. The slower ones are the reserve.
+const JUDGE = list(process.env.GEMINI_JUDGE_MODELS, 'gemini-flash-lite-latest,gemini-2.5-flash-lite,gemini-flash-latest');
 const QUICK = list(process.env.GEMINI_QUICK_MODELS, 'gemini-flash-lite-latest,gemini-2.5-flash-lite,gemini-flash-latest');
 
 // ---- prompts
@@ -60,7 +61,7 @@ const O={
 {"k":"missing","text":"πλαίσιο που λείπει"}
 {"k":"claims","text":"άλλος ελέγξιμος ισχυρισμός","why":"γιατί αξίζει έλεγχο"}
 {"k":"next","text":"βήμα επαλήθευσης"}
-"claim_is" λέει τι δείχνει η πηγή για τον ισχυρισμό όπως ακριβώς τον έγραψες στο "claim": "true" αν δείχνει ότι ισχύει, "false" αν τον διαψεύδει, τον λέει μύθο ή τον περιορίζει. "direct": true μόνο αν η πηγή μιλά για το ίδιο γεγονός ή την ίδια δήλωση με το "claim", false αν δίνει απλώς γενικές πληροφορίες για το θέμα. Μια πηγή για παρόμοιο θέμα δεν επιβεβαιώνει τον ισχυρισμό. Το verdict πρέπει να συμφωνεί με τα evidence. Μη γράφεις αριθμούς πηγών μέσα στα κείμενα. Έως 6 evidence, το καθένα από άλλη πηγή, 1 missing, 2 claims, 2 next. "unproven" όταν καμία πηγή δεν μιλά για τον ισχυρισμό. ${NATURE} "misleading" όταν τα στοιχεία είναι σωστά αλλά το συμπέρασμα παραπλανά. "high" μόνο με τουλάχιστον 2 ανεξάρτητες πηγές που συμφωνούν.\n${m}\n${src}`,
+"claim_is" λέει τι δείχνει η πηγή για τον ισχυρισμό όπως ακριβώς τον έγραψες στο "claim": "true" αν δείχνει ότι ισχύει, "false" αν τον διαψεύδει, τον λέει μύθο ή τον περιορίζει. "direct": true μόνο αν η πηγή μιλά για το ίδιο γεγονός ή την ίδια δήλωση με το "claim", false αν δίνει απλώς γενικές πληροφορίες για το θέμα. Μια πηγή για παρόμοιο θέμα δεν επιβεβαιώνει τον ισχυρισμό. Το verdict πρέπει να συμφωνεί με τα evidence. Μη γράφεις αριθμούς πηγών μέσα στα κείμενα. Έως 5 evidence, το καθένα από άλλη πηγή, 1 missing, 1 claims, 1 next. "unproven" όταν καμία πηγή δεν μιλά για τον ισχυρισμό. ${NATURE} "misleading" όταν τα στοιχεία είναι σωστά αλλά το συμπέρασμα παραπλανά. "high" μόνο με τουλάχιστον 2 ανεξάρτητες πηγές που συμφωνούν.\n${m}\n${src}`,
  origin:(m,src)=>`Κάνε έλεγχο προέλευσης και hoax. ${OPEN}${LINES} Με αυτή τη σειρά:
 {"k":"hoax","level":"known|signs|none","text":"αν κυκλοφορεί ως hoax ή μύθος και με ποια μορφή, μία πρόταση"}
 {"k":"tone","level":"neutral|loaded","text":"πώς είναι γραμμένο, ουδέτερα ή με φορτισμένες λέξεις, με 1-2 λέξεις του υλικού ως παράδειγμα, όχι των πηγών"}
@@ -83,9 +84,10 @@ const seen = new Map();
 function gather(mat, topic, image, own) {
   const key = JSON.stringify([mat, topic, own, image?.data?.length || 0]), hit = seen.get(key); if (hit && Date.now() - hit.at < 120e3) return hit.job;
   const job = (async () => {
-    const r = await first(QUICK, RULES(false) + (healthClaim(mat) ? 'Είναι ισχυρισμός υγείας, "science": true. Στα "pages" βάλε το λήμμα για το είδος της θεραπείας και την ασθένεια, π.χ. "Faith healing" ή "Alternative cancer treatments".\n' : '') + O.queries(`<υλικο>${mat.slice(0, 3000)}</υλικο>`, topic), { image, ms: 9000 }), q = objs(r.text)[0]?.o || {};
+    const t0 = Date.now(), r = await race(QUICK, RULES(false) + (healthClaim(mat) ? 'Είναι ισχυρισμός υγείας, "science": true. Στα "pages" βάλε το λήμμα για το είδος της θεραπείας και την ασθένεια, π.χ. "Faith healing" ή "Alternative cancer treatments".\n' : '') + O.queries(`<υλικο>${mat.slice(0, 3000)}</υλικο>`, topic), { image, ms: 7000, gap: 1300, good: r => objs(r.text).length > 0 }), q = objs(r.text)[0]?.o || {};
     const clean = a => (Array.isArray(a) ? a : []).filter(x => typeof x === 'string').map(x => x.replace(/["<>]/g, ' ').trim().slice(0, 200)).filter(x => x.length > 2);
-    return openSearch({ en: clean(q.en), el: clean(q.el), pages: clean(q.pages).map(x => x.replace(/[|#]/g, ' ')), claim: clean([String(q.claim || '').slice(0, 200)])[0] || '', science: q.science === true, news: topic || q.news === true, raw: !topic && mat.length < 140 && !/https?:|Διεύθυνση:/.test(mat) ? mat.replace(/["«»<>;?!]/g, ' ').trim() : '' }, { skip: own });
+    const t1 = Date.now(), found = await openSearch({ en: clean(q.en), el: clean(q.el), pages: clean(q.pages).map(x => x.replace(/[|#]/g, ' ')), claim: clean([String(q.claim || '').slice(0, 200)])[0] || '', science: q.science === true, news: topic || q.news === true, raw: !topic && mat.length < 140 && !/https?:|Διεύθυνση:/.test(mat) ? mat.replace(/["«»<>;?!]/g, ' ').trim() : '' }, { skip: own, ms: topic ? 4500 : 2800 });
+    return { ...found, ms: { words: t1 - t0, search: Date.now() - t1 } };
   })();
   if (seen.size > 200) seen.clear(); seen.set(key, { at: Date.now(), job }); job.catch(() => seen.delete(key)); setTimeout(() => seen.delete(key), 120e3).unref?.(); return job;
 }
@@ -156,6 +158,19 @@ async function first(models, prompt, o) {
   for (const m of models) { const left = end - Date.now(), ms = o.quickly && m !== models.at(-1) ? left * .6 : left; if (ms < 1500) break; try { return await call(m, prompt, { ...o, ms }); } catch (e) { err = e; if ([401, 403, 451].includes(e.status)) break; } }
   throw err || new Error('timeout');
 }
+// Does not wait for a slow model: when one has not answered after "gap" ms, the next starts beside it, and the first good answer wins.
+export function race(models, prompt, { gap = 2000, ms = 20000, good = () => true, ...o }, run = call) {
+  return new Promise((ok, no) => {
+    const end = Date.now() + ms; let i = 0, open = 0, done = false, err, timer;
+    const next = () => {
+      clearTimeout(timer); if (done) return; const left = end - Date.now();
+      if (i >= models.length || left < 1000) { if (!open) { done = true; no(err || new Error('timeout')); } return; }
+      const m = models[i++]; open++; if (i < models.length) timer = setTimeout(next, gap);
+      run(m, prompt, { ...o, ms: left }).then(r => { if (!good(r)) throw Object.assign(new Error('incomplete'), { status: 502 }); if (!done) { done = true; clearTimeout(timer); ok({ ...r, model: m }); } })
+        .catch(e => { open--; if (done) return; if (!err || e.status === 429) err = e; if ([401, 403, 451].includes(e.status)) { done = true; clearTimeout(timer); return no(e); } next(); });
+    }; next();
+  });
+}
 export function objs(t) { const out = []; let d = 0, a = 0, q = false, e = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (e) e = false; else if (c === '\\') e = true; else if (c === '"') q = false; } else if (c === '"') { if (d) q = true; } else if (c === '{') { if (!d++) a = i; } else if (c === '}' && d && !--d) { try { const raw = t.slice(a, i + 1); out.push({ raw, o: JSON.parse(raw) }); } catch {} } } return out; }
 
 // ---- sources: only pages that Google Search really returned
@@ -195,14 +210,14 @@ export default async function handler(req, res) {
   const med = task !== 'topic' && healthClaim(mat), pray = !med && task !== 'topic' && faithClaim(mat, own), rules = RULES(en) + (med ? HEALTH : pray ? FAITH : ''), fixed = a => { if (med || pray) for (const i of a) if (i.nature || i.k === 'verdict' || i.lean) i.nature = med ? 'fact' : 'faith'; return a; };
   const prompt = rules + (task === 'quick' ? P.quick(m, topic) : task === 'verify' ? P.verify(m, own, !!b.find) : task === 'origin' ? P.origin(m, b.known ? '' : own) : P.topic(m));
   try {
-    if (task === 'quick') { const r = await first(QUICK, prompt, { image, ms: 12000 }); return json(res, { items: fixed(objs(r.text).map(x => x.o).slice(0, 1)), sources: [], searched: false }); }
+    if (task === 'quick') { const r = await race(QUICK, prompt, { image, ms: 12000, gap: 1800, good: r => objs(r.text).length > 0 }); return json(res, { items: fixed(objs(r.text).map(x => x.o).slice(0, 1)), sources: [], searched: false }); }
     if (!GROUNDING) {
       let found = { list: [], ran: false }; try { found = await gather(mat, topic || task === 'topic', image, own); } catch (e) { if ([401, 403, 429, 451].includes(e.status)) throw e; }
       if (found.list.length) {
-        const tag = t => String(t || '').replace(/[<>]/g, ' '), src = `<πηγες>\n${found.list.map((s, i) => `[${i + 1}] ${tag(s.publisher)}${CHECKERS.test(hostOf(s.url)) ? ' (fact-checker)' : ''}, ${tag(s.title)}${s.date ? ', ' + tag(s.date) : ''}\n${tag(s.text)}`).join('\n\n')}\n</πηγες>`;
-        const r = await first(JUDGE, rules + (task === 'verify' ? O.verify(m, own, src) : task === 'origin' ? O.origin(m, src) : O.topic(m, src)), { image, ms: 30000, quickly: true });
+        const tag = t => String(t || '').replace(/[<>]/g, ' '), src = `<πηγες>\n${found.list.map((s, i) => `[${i + 1}] ${tag(s.publisher)}${CHECKERS.test(hostOf(s.url)) ? ' (fact-checker)' : ''}, ${tag(s.title)}${s.date ? ', ' + tag(s.date) : ''}\n${tag(s.text).slice(0, task === 'topic' ? 900 : 480)}`).join('\n\n')}\n</πηγες>`, t2 = Date.now();
+        const r = await race(JUDGE, rules + (task === 'verify' ? O.verify(m, own, src) : task === 'origin' ? O.origin(m, src) : O.topic(m, src)), { image, ms: 20000, gap: 2600, quickly: true, good: r => objs(r.text).some(x => ['verdict', 'hoax', 'summary'].includes(x.o.k)) });
         const items = resolve(fixed(objs(r.text).map(x => x.o)), found.list).map(i => !en && i.rating ? { ...i, rating: RATING[String(i.rating).toLowerCase()] || i.rating } : i), used = new Set(items.map(i => i.url).filter(Boolean));
-        return json(res, { items, sources: found.list.filter(s => used.has(s.url)).map(s => ({ url: s.url, title: s.title })), searched: true });
+        return json(res, { items, sources: found.list.filter(s => used.has(s.url)).map(s => ({ url: s.url, title: s.title })), searched: true, ms: { ...found.ms, judge: Date.now() - t2, model: r.model } });
       }
       const r = await first(QUICK, prompt, { image, ms: 15000 }), items = fixed(attach(objs(r.text), {}, []));
       demote(items, en); return json(res, { items: items.filter(i => !LINKED.includes(i.k)), sources: [], searched: found.ran });
