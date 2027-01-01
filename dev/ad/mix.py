@@ -53,8 +53,11 @@ add(piano(50,2.4),23.1,.16)
 def stamp():t=T(.3);return np.sin(2*np.pi*(70*t+4*(1-np.exp(-40*t))))*np.exp(-16*t)+.5*flt(rng.normal(size=len(t)),(300,2600),'band')*np.exp(-45*t)
 def tick(f):t=T(.07);return np.sin(2*np.pi*f*t)*np.exp(-70*t)+.3*flt(rng.normal(size=len(t)),3000,'high')*np.exp(-160*t)
 sfx(whoosh(1.5,.75),.8,.35);sfx(whoosh(.8,.5),4.1,.4);sfx(click(),5.7,.7);sfx(whoosh(.8,.5),6.2,.4,.3)
-for i in range(7):sfx(tick(740*2**(i/12*2)),7.35+i*.15,.16,(-.4,.4)[i%2])
-for i in range(7):sfx(tick(1180*2**(i/12)),14.55+i*.11,.14,(-.4,.4)[i%2])
+for i in range(4):sfx(tick(740*2**(i/12*3)),7.35+i*.25,.17,(-.4,.4)[i%2])
+sfx(whoosh(.55,.5),11.45,.28)
+for i in range(3):sfx(tick(980*2**(i/12*2)),12.14+i*.16,.1,(-.3,0,.3)[i])
+sfx(click(),13.4,.5)
+for i in range(4):sfx(tick(1180*2**(i/12*2)),14.6+i*.2,.14,(-.4,.4)[i%2])
 sfx(whoosh(.6,.85),15.5,.4);sfx(whoosh(.7,.5),17.7,.5);sfx(stamp(),18.34,.75,-.35);sfx(stamp(),18.62,.75,.35);sfx(whoosh(.7,.6),21.3,.3);sfx(stamp(),C-.06,.14)
 # the end is quiet: one soft click, and a breath of fine dust under the hint of glitch
 def dust(d):t=T(d);return flt(rng.normal(size=len(t)),6000,'high')*np.sin(np.pi*t/d)**2
