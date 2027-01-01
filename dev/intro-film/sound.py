@@ -18,14 +18,11 @@ for f,g in((73.42,.5),(146.83,1),(220,.7),(293.66,.5),(369.99,.38),(440,.24)):
 o+=pad*env[:,None]*.05
 def add(at,x,g,p=0):
     i=int(at*SR);x=x[:L-i];o[i:i+len(x),0]+=x*g*(1-p*.5);o[i:i+len(x),1]+=x*g*(1+p*.5)
-# a soft pop for the box, the paste bubble and each pasted word, a shimmer while it checks, and the parts of the answer
-for at,f,g in[(1.56,300,.11),(3.1,640,.1)]+[(4.06+i*.075,520+i*52,.085) for i in range(7)]+[(7.6+i*.045,700-i*30,.05) for i in range(6)]+[(8.4,620,.07),(8.9,880,.09)]:n=int(.1*SR);u=np.arange(n)/SR;add(at,np.sin(2*np.pi*(f*u+40*(1-np.exp(-u*40))/40))*np.exp(-u*45),g)
-for i in range(11):n=int(.12*SR);u=np.arange(n)/SR;add(6.25+i*.1,np.sin(2*np.pi*(880+i*70)*u)*np.exp(-u*40),.032,np.sin(i*1.3))
+# sound only where something happens: the paste, the verdict, the two stamps, the number, the two zooms, the way out
+for at,f,g in((4.06,560,.12),):n=int(.1*SR);u=np.arange(n)/SR;add(at,np.sin(2*np.pi*(f*u+40*(1-np.exp(-u*40))/40))*np.exp(-u*45),g)
 n=int(.55*SR);u=np.arange(n)/SR;add(7.5,np.sin(2*np.pi*(52*u+7*(1-np.exp(-u*22))))*np.exp(-u*7),.38)
-for i in range(48):
-    n=int(.06*SR);u=np.arange(n)/SR;z=rng.normal(size=n);z=z-np.convolve(z,np.ones(5)/5,'same');add(1.5+i*.25,z*np.exp(-u*80),.035 if i%2 else .018,.3)
 # the two pushes of the camera: air that rushes in and falls away
-for f0,g in((7.5,.28),(10.1,.16),(12.1,.2),(16.7,.3),(18,.2)):
+for f0,g in((7.5,.28),(16.7,.36),(18,.36)):
     n=int(.75*SR);u=np.arange(n)/SR-.14;z=rng.normal(size=(n));z=np.convolve(z,np.ones(14)/14,'same');add(f0-.14,z*np.where(u<0,np.exp(u*22),np.exp(-u*8)),g);add(f0,np.sin(2*np.pi*(46*(u+.14)+5*(1-np.exp(-(u+.14)*16))))*np.exp(-(u+.14)*9),g*.9)
 # the mouse: press and release
 for k in K:
@@ -36,14 +33,12 @@ for f0,g,f in((16.7,.15,587.33),(18,.11,880)):
     for d in(0,.17):
         n=int(.13*SR);u=np.arange(n)/SR;b=np.sign(np.sin(2*np.pi*100*u))*.5+rng.normal(size=n)*.5;add(f0+d,np.convolve(b,np.ones(5)/5,'same')*np.minimum(1,u/.004)*np.exp(-u*26),g)
     n=int(2.1*SR);u=np.arange(n)/SR;add(f0+.3,(np.sin(2*np.pi*f*u)+.35*np.sin(2*np.pi*f*2.01*u)*np.exp(-u*3))*np.minimum(1,u/.006)*np.exp(-u*2.4),.12)
-# phishing: a pop for each tile, a swipe as it is crossed out, and a stamp
-for at,f in((10.36,440),(10.52,587)):n=int(.14*SR);u=np.arange(n)/SR;add(at,np.sin(2*np.pi*(f*u+50*(1-np.exp(-u*40))/40))*np.exp(-u*34),.12)
+# phishing: a swipe as each one is crossed out, and a stamp
 for at in(11.08,11.22):
     n=int(.18*SR);u=np.arange(n)/SR;z=rng.normal(size=n);z=z-np.convolve(z,np.ones(9)/9,'same');add(at,z*np.sin(np.pi*u/.18)**2,.12);n=int(.25*SR);u=np.arange(n)/SR;add(at+.16,np.sin(2*np.pi*(70*u+5*(1-np.exp(-u*30))))*np.exp(-u*16),.3)
-# the number: a tick for each digit as the counter stops, and two short rings
-for i in range(5):
-    for k in range(4):n=int(.05*SR);u=np.arange(n)/SR;add(12.25+i*.07+k*.075,np.sin(2*np.pi*(900+i*60)*u)*np.exp(-u*110),.06,-.4+i*.2)
-for f0 in(13.25,14):n=int(.6*SR);u=np.arange(n)/SR;add(f0,(np.sin(2*np.pi*587.33*u)+np.sin(2*np.pi*739.99*u))*(.5+.5*np.sign(np.sin(2*np.pi*16*u)))*np.sin(np.pi*u/.6),.05)
+# the number: one low beat as the counter stops, and one short ring
+n=int(.3*SR);u=np.arange(n)/SR;add(12.95,np.sin(2*np.pi*(64*u+5*(1-np.exp(-u*26))))*np.exp(-u*12),.3)
+for f0 in(13.25,):n=int(.6*SR);u=np.arange(n)/SR;add(f0,(np.sin(2*np.pi*587.33*u)+np.sin(2*np.pi*739.99*u))*(.5+.5*np.sign(np.sin(2*np.pi*16*u)))*np.sin(np.pi*u/.6),.05)
 # the way out: air that is pulled in and lets go as the circles fly apart
 n=int(.62*SR);u=np.arange(n)/SR;z=rng.normal(size=n);z=np.convolve(z,np.ones(12)/12,'same');add(19.86,z*np.where(u<.34,(u/.34)**2,np.exp(-(u-.34)*9)),.3)
 o[-int(.05*SR):]*=np.linspace(1,0,int(.05*SR))[:,None];o*=.89/abs(o).max()
