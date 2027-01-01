@@ -795,7 +795,7 @@ hot?.snapshot?.(()=>({q:live?live.input:$('q').value,m:mode,cur:live?null:cur}))
 if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
 // intro: once per device, always skippable, and on request from the home page
 const introUrl={};let introOn=0;
-function introEnd(){if(!introOn)return;logoGo();introOn=0;ls.set('pm-intro9','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
+function introEnd(){if(!introOn)return;logoGo();introOn=0;ls.set('pm-intro10','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
 // The logo is always gently alive: the circles breathe, the yellow eye blinks now and then, and about every
 // nine seconds they turn half way round each other on a spring. During a check they only breathe, so that the loader leads.
 // It stands still for reduced motion and for the "no motion" choice in Accessibility.
@@ -880,11 +880,11 @@ const vc=(()=>{const c=$('vc'),v=$('vv'),b=$('vp'),s=$('vs');let auto=!matchMedi
  b.onclick=v.onclick=()=>{auto=false;v.paused?play():stop()};s.onclick=()=>{auto=false;const on=v.muted;if(on&&(v.paused||v.ended))v.currentTime=0;sound(on);if(on&&v.paused)play()};
  new IntersectionObserver(([e])=>{if(!e.isIntersecting)stop();else if(auto&&!introOn&&e.intersectionRatio>=.6)play()},{threshold:[0,.6]}).observe(c);lang();return{lang,stop}})();
 async function intro(){vc.stop();if(introOn)return;const me=introOn=Date.now(),v=$('iv');$('intro').classList.remove('bye');$('intro').hidden=false;$('isound').hidden=true;document.querySelector('header').inert=document.querySelector('main').inert=true;$('iskip').focus({preventScroll:true});
- const late=setTimeout(()=>{if(introOn===me)introEnd()},12000);
+ const late=setTimeout(()=>{if(introOn===me)introEnd()},14000);
  try{const u=await introSrc();if(introOn!==me)return;if(v.src!==u)v.src=u;v.currentTime=0;v.muted=false;
   try{await v.play()}catch{if(introOn!==me)return;v.muted=true;await v.play();$('isound').hidden=false}clearTimeout(late)}catch{clearTimeout(late);if(introOn===me)introEnd()}}
 $('iv').onended=introEnd;$('iskip').onclick=introEnd;$('isound').onclick=()=>{const v=$('iv');v.muted=false;v.currentTime=0;v.play().catch(()=>{});$('isound').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')introEnd()});$('replay').onclick=intro;
-if(!$('q').value&&!acc.has('calm')&&!ls.get('pm-intro9')&&!location.hash.slice(1)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)intro();
+if(!$('q').value&&!acc.has('calm')&&!ls.get('pm-intro10')&&!location.hash.slice(1)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)intro();
 }
 </script></body></html>

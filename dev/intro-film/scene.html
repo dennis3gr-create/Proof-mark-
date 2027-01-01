@@ -61,20 +61,20 @@ function prove(t){if(t<10||t>10.58)return;fill(Y,t);const n=fit(800,S.pr[0],170)
 // G. the ending: only the logo and its subtitle. A mouse pointer comes in and double-clicks the logo.
 // With each click the light fails, the camera pushes in and the logo glitches; the second click brings the subtitle. Then the pointer leaves.
 // At most three dips in any second, and only on the letters, so that it stays safe for eyes sensitive to light
-const OUT=17.1,FL=[19.35,20.25];
+const OUT=17.1,FL=[19.7,21];
 const dip=t=>{let v=1;for(const f of FL)for(const[d,k]of[[0,.12],[.17,.3]]){const u=t-f-d;if(u>=0&&u<.17)v=Math.min(v,mix(k,1,ei(u/.17)))}return v};
 const split=t=>{let v=0;FL.forEach((f,i)=>{const u=t-f;if(u>=0)v+=(i?16:28)*Math.exp(-6*u)*Math.cos(u*5)});return v};
 function twice(t,f){const d=split(t),a=dip(t);if(Math.abs(d)>.6){const g=cl(Math.abs(d)/16)*.62;X.save();X.globalCompositeOperation='lighter';X.globalAlpha=g;X.translate(-d,0);f('#ffe23d');X.translate(2*d,0);f('#8fb8a6');X.restore()}X.save();X.globalAlpha=a;f();X.restore()}
 function outro(t){if(t<FL[1])return;const n=fit(700,S.cta,104);twice(t,c2=>line(S.cta,M,1030,n,700,c2||Y,t,FL[1]+.06,99,.5))}
 // the pointer: an arc in, a short rest, two presses, and out again
 const ARROW=new Path2D('M0 0V78L18 61L31 91L46 85L33 55H57Z');
-function pointer(t,cx,cy){const a=out(P(t,18.1,19.1)),b=ei(P(t,20.6,21.1));if(t<18.1||b>=1)return;const x=mix(W+80,cx,a)+b*520,y=mix(1560,cy,a)-Math.sin(Math.PI*a)*-70+b*620;let pr=0;for(const f of FL){const u=t-f;if(u>-.09&&u<.2)pr=Math.max(pr,u<0?(u+.09)/.09:1-u/.2)}
+function pointer(t,cx,cy){const a=io(P(t,18.1,19.45)),b=ei(P(t,21.5,22.2));if(t<18.1||b>=1)return;const x=mix(W+80,cx,a)+b*520,y=mix(1560,cy,a)-Math.sin(Math.PI*a)*-70+b*620;let pr=0;for(const f of FL){const u=t-f;if(u>-.09&&u<.2)pr=Math.max(pr,u<0?(u+.09)/.09:1-u/.2)}
  X.save();X.translate(x,y);const z=2.05*(1-.2*pr);X.scale(z,z);X.shadowColor='#000b';X.shadowBlur=mix(34,12,pr);X.shadowOffsetY=mix(18,6,pr);X.lineJoin='round';X.strokeStyle='#111310';X.lineWidth=9;X.stroke(ARROW);X.shadowColor='transparent';X.fillStyle='#fff';X.fill(ARROW);X.restore()}
-const ADD=6,IC=['doc','mail','shot','find','scale','call','fire','game','card','time','globe','body'];
+const ADD=10,IC=['doc','mail','shot','find','scale','call','fire','game','card','time','globe','body'];
 // What the app does: twelve tiles on three pages of four, large enough to read on a phone. First what it checks, then how it answers, last what stays with you.
 // Each tile turns over in its own place, so that the eye keeps the grid
-const TURN=[15,18];
-function tiles(t){const w=378,h=321,g=24,y0=744,o=OUT+ADD;for(let i=0;i<4;i++){const q=t-12.02-i*.2;if(q<0)continue;const go=ei(P(t,o+(3-i)*.05,o+.28+(3-i)*.05));if(go>=1)continue;let pg=0,sy=1,lift=0;for(const a of TURN){const f=P(t,a+i*.1,a+.46+i*.1);if(f>.5)pg+=4;sy*=Math.abs(Math.cos(Math.PI*io(f)));lift+=Math.sin(Math.PI*f)}
+const TURN=[16.7,21.2];
+function tiles(t){const w=378,h=321,g=24,y0=744,o=OUT+ADD;for(let i=0;i<4;i++){const q=t-12.02-i*.32;if(q<0)continue;const go=ei(P(t,o+(3-i)*.05,o+.28+(3-i)*.05));if(go>=1)continue;let pg=0,sy=1,lift=0;for(const a of TURN){const f=P(t,a+i*.18,a+.8+i*.18);if(f>.5)pg+=4;sy*=Math.abs(Math.cos(Math.PI*io(f)));lift+=Math.sin(Math.PI*f)}
  const e=back(q/.45),x=M+(i%2)*(w+g),y=y0+(i>>1)*(h+g),k=i+pg,hot=[1,2,4,7,9,10].includes(k);
  X.save();X.globalAlpha=cl(q/.16)*(1-go);X.translate(x+w/2,y+h/2+(1-e)*80+go*46-lift*10);X.scale(mix(.9,1,e),mix(.9,1,e)*Math.max(.001,sy));X.translate(-w/2,-h/2);
  X.save();X.shadowColor='#0008';X.shadowBlur=44;X.shadowOffsetY=20;RR(0,0,w,h,48,'#1d2521');X.restore();RR(0,0,w,h,48,hot?lin(0,0,0,h,'#fff08c','#ffd62a'):lin(0,0,0,h,'#3a4c43','#222c27'));X.strokeStyle=hot?'#ffffff66':'#ffffff1f';X.lineWidth=2;X.beginPath();X.roundRect(1,1,w-2,h-2,47);X.stroke();
