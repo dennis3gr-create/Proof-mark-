@@ -64,9 +64,9 @@ const O={
  origin:(m,src)=>`Κάνε έλεγχο προέλευσης και hoax. ${OPEN}${LINES} Με αυτή τη σειρά:
 {"k":"hoax","level":"known|signs|none","text":"αν κυκλοφορεί ως hoax ή μύθος και με ποια μορφή, μία πρόταση"}
 {"k":"tone","level":"neutral|loaded","text":"πώς είναι γραμμένο, ουδέτερα ή με φορτισμένες λέξεις, με 1-2 λέξεις του υλικού ως παράδειγμα, όχι των πηγών"}
-{"k":"factchecks","rating":"το πόρισμά τους με μία λέξη, στη γλώσσα της απάντησης",${SRC}}
+{"k":"factchecks","checks":"ποιον ισχυρισμό έλεγξε ο fact-checker, με λίγα λόγια","same":true,"rating":"το πόρισμά τους με μία λέξη, στη γλώσσα της απάντησης",${SRC}}
 {"k":"origin","known":true,${SRC}}
-"factchecks" μόνο από πηγή που σημειώνεται ως fact-checker και μόνο για αυτόν τον ισχυρισμό. "origin" μόνο αν μια πηγή λέει από πού ξεκίνησε. "known" μόνο αν το λέει fact-checker. Παράλειψε ό,τι δεν υπάρχει στις πηγές. Μια θρησκευτική αφήγηση, ένας μύθος λαού ή μια γνώμη δεν είναι hoax: βάλε "none".\n${m}\n${src}`,
+"factchecks" μόνο από πηγή που σημειώνεται ως fact-checker και μόνο για αυτόν τον ισχυρισμό. "same": true μόνο αν το "checks" είναι ο ίδιος ισχυρισμός με του υλικού, έστω με άλλα λόγια, false αν μοιάζει απλώς το θέμα ή το πρόσωπο. "origin" μόνο αν μια πηγή λέει από πού ξεκίνησε. "known" μόνο αν το λέει fact-checker. Παράλειψε ό,τι δεν υπάρχει στις πηγές. Μια θρησκευτική αφήγηση, ένας μύθος λαού ή μια γνώμη δεν είναι hoax: βάλε "none".\n${m}\n${src}`,
  topic:(m,src)=>`Ετοίμασε φάκελο έρευνας. ${OPEN}${LINES} Με αυτή τη σειρά:
 {"k":"summary","text":"τι είναι γνωστό, 3 προτάσεις"}
 {"k":"timeline","date":"","text":"","src":1}
@@ -121,6 +121,8 @@ export function resolve(items, src) {
     if (!LINKED.includes(o.k)) { out.push(o); continue; }
     if (!s) { if (o.k === 'timeline') out.push(o); continue; }
     if (o.k === 'factchecks' && !CHECKERS.test(hostOf(s.url))) continue;
+    // A check of a similar story is not a check of this one: the model says so, or the page has too few of the claim's words.
+    if (o.k === 'factchecks' && (String(o.same) === 'false' || typeof s.fit === 'number' && s.fit < .5)) continue;
     // The model sometimes lists a check of another claim and says so itself.
     if (o.k === 'factchecks' && /irrelevant|unrelated|not related|not applicable|^(n\/a|none|-)?$|άσχετ|μη σχετικ|δεν (αναφέρ|αφορ|σχετίζ|ελέγχ|μιλ)|does not (address|mention|cover)|do not (address|mention|cover)/i.test(String(o.rating || '').trim()) || o.k === 'factchecks' && /δεν (αναφέρονται|αναφέρεται|αφορά|αφορούν|σχετίζ)|(does|do) not (address|mention|cover|refer)/i.test(o.text || '')) continue;
     out.push({ ...o, url: s.url, title: s.title, publisher: s.publisher, date: o.k === 'timeline' ? o.date : s.date, type: s.type });

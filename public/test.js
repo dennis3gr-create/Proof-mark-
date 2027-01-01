@@ -1,0 +1,62 @@
+// Test mode, for the sessions with users: proof-mark.vercel.app/?test=1
+// It shows one task at a time, keeps the time out of sight, and lets the observer fill in the sheet of docs/testing.md.
+// Everything stays in this browser until the observer downloads it. No names are asked for.
+{
+  const KEY = 'pm-test', FORM = 'https://tally.so/r/QodXYY', SMS = 'Το δέμα σας κρατείται στο τελωνείο. Πληρώστε 1,99€ τέλη εντός 24 ωρών: https://elta-paketo.example/pay';
+  const TASKS = [
+    ['Ισχυρισμός', 'Άκουσες ότι η ζάχαρη κάνει τα παιδιά υπερκινητικά. Μάθε αν ισχύει και δείξε μου μία πηγή.', 'Βρήκε το πόρισμα και άνοιξε μια πηγή;'],
+    ['Link', 'Μάθε ποιος δημοσιεύει αυτή την είδηση και αν επιβεβαιώνεται.', 'Είπε το μέσο και το πόρισμα;'],
+    ['Έρευνα', 'Ετοιμάζεις ρεπορτάζ για την ηχορύπανση στις πόλεις. Βρες ένα αναπάντητο ερώτημα, γράψε μια σημείωση και ξαναβρές μετά την έρευνά σου.', 'Χρησιμοποίησε την Έρευνα και τη βρήκε στο Ιστορικό;'],
+    ['Ύποπτο SMS', 'Σου ήρθε αυτό το SMS από κούριερ. Έλεγξε αν είναι απάτη και πες μου τι θα έκανες μετά.', 'Βρήκε ότι είναι απάτη και είπε τι θα έκανε;']];
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const s = { rows: [], n: 1, step: 'setup', i: 0, link: '', sms: false, ...load() }, save = () => localStorage.setItem(KEY, JSON.stringify(s));
+  const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), last = () => (s.sms ? 3 : 2), code = n => 'Δ' + n;
+  const people = () => new Set(s.rows.map(r => r.who)).size, url = u => { try { return /^https?:$/.test(new URL(u).protocol); } catch { return false; } };
+  // Every tester starts from the same clean app
+  const fresh = () => { for (const k of Object.keys(localStorage)) if (k === 'proofmark-test' || k.startsWith('pm-') && k !== KEY && !k.startsWith('pm-intro')) localStorage.removeItem(k); for (const k of Object.keys(sessionStorage)) if (k.startsWith('pm-') && k !== 'pm-test-on') sessionStorage.removeItem(k); };
+  const to = step => { s.step = step; save(); }, home = () => location.assign('/?test=1');
+  const csv = () => '\ufeff' + [['Κωδικός', 'Ημερομηνία', 'Εργασία', 'Ολοκλήρωσε', 'Δευτερόλεπτα', 'Πού κόλλησε', 'Τι είπε'], ...s.rows.map(r => [r.who, r.day, r.task, r.done, r.sec, r.stuck, r.said])].map(r => r.map(v => '"' + String(v ?? '').replace(/^([=+\-@])/, "'$1").replace(/"/g, '""').replace(/\s*\n\s*/g, ' ') + '"').join(';')).join('\r\n');
+  const css = `#tb{position:fixed;z-index:30;inset:auto 0 0;background:#12284c;color:#fff;font-size:17px;line-height:1.4;box-shadow:0 -10px 30px #0004;border-radius:22px 22px 0 0;padding:16px 20px max(16px,env(safe-area-inset-bottom))}#tb>div{max-width:640px;margin:auto}#tb small{display:block;font-size:14px;color:#c9d6ee}#tb p{margin:2px 0 12px}#tb button,#td button,#td a.b{min-height:48px;padding:0 20px;border-radius:99px;font:inherit;font-weight:600;border:0;cursor:pointer}#tb .r{display:flex;flex-wrap:wrap;gap:8px}#tb button{background:#ffe23d;color:#111}#tb button.s{background:#ffffff24;color:#fff}#tb:has(.l){padding-top:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}#tb .l{display:flex;justify-content:space-between;gap:8px}#tb .l button{white-space:nowrap}@media(max-width:380px){#tb .l button{padding:0 15px;font-size:16px}}#tb .x{margin-bottom:10px}#tb [data-t=more]::after{content:'';display:inline-block;width:8px;height:8px;margin-inline-start:10px;border:solid;border-width:2px 0 0 2px;transform:translateY(2px) rotate(45deg)}#tb [aria-expanded=true]::after{transform:translateY(-3px) rotate(225deg)}body{padding-bottom:var(--tb,0)}html.talk #say{bottom:calc(var(--tb,0px) + 12px)!important}
+#td{border:0;padding:0;margin:auto;width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;border-radius:28px;background:#fbf9f3;color:#1b1a14;color-scheme:light;font-size:17px;line-height:1.5}#td::backdrop{background:#0b0d0cd9}#td>div{padding:26px 24px}#td h2{margin:0 0 10px;font-size:26px;line-height:1.2;letter-spacing:-.02em}#td p{margin:0 0 14px}#td label{display:block;margin:0 0 14px}#td label.c{display:flex;gap:12px;align-items:flex-start}#td input[type=checkbox]{flex:none;width:24px;height:24px;margin:2px 0 0;accent-color:#12284c}#td :is(input:not([type=checkbox]),textarea){display:block;box-sizing:border-box;width:100%;min-height:48px;margin-top:4px;padding:10px 14px;border:1.5px solid #8a8472;border-radius:14px;background:#fff;color:#111;font:inherit}#td .r{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}#td button,#td a.b{background:#e9e3d3;color:#1b1a14;display:inline-flex;align-items:center;text-decoration:none}#td .p{background:#12284c;color:#fff}#td button[aria-pressed=true]{background:#12284c;color:#fff}#td .m{font-size:15px;color:#5b574c}#td table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 14px}#td :is(th,td){text-align:left;padding:7px 8px 7px 0;border-top:1px solid #0002;vertical-align:top}#td :focus-visible,#tb :focus-visible{outline:3px solid #ffb300;outline-offset:2px}@media(max-width:380px){#td>div{padding:22px 18px}#td table{font-size:13px}#td :is(th,td){padding-right:5px}#td h2{font-size:23px}}#td .e{color:#a8142f;font-weight:600}`;
+  let bar, dlg;
+  const ask = (html, act) => { bar.hidden = true; fitBar(); dlg.innerHTML = '<div>' + html + '</div>'; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; dlg.onclick = e => { const b = e.target.closest('[data-t]'); if (b) act[b.dataset.t]?.(b); }; };
+  const val = id => dlg.querySelector('#' + id), fitBar = () => document.documentElement.style.setProperty('--tb', bar.hidden ? '0px' : bar.offsetHeight + 'px');
+  const views = {
+    setup() {
+      ask(`<h2>Δοκιμή με χρήστες</h2><p>Για τον παρατηρητή. Επόμενος δοκιμαστής: <b>${code(s.n)}</b></p><label>Link για την εργασία 2, ίδιο για όλους<input id="tl" type="url" inputmode="url" placeholder="https://" value="${esc(s.link)}"></label><label class="c"><input id="ts" type="checkbox"${s.sms ? ' checked' : ''}><span>Και η προαιρετική εργασία 4, ύποπτο SMS</span></label><p class="e" id="te" role="alert"></p><div class="r"><button class="p" data-t="go">Συνέχεια</button>${s.rows.length ? '<button data-t="res">Αποτελέσματα</button>' : ''}<button data-t="out">Έξοδος</button></div><p class="m">Το ιστορικό του κινητού σου δεν αλλάζει. Η δοκιμή έχει δικό της, που καθαρίζει για κάθε δοκιμαστή.</p>`, {
+        go() { const l = val('tl').value.trim(); if (!url(l)) { val('te').textContent = 'Βάλε ένα πραγματικό link είδησης.'; return val('tl').focus(); } s.link = l; s.sms = val('ts').checked; to('ok'); show(); }, res() { to('res'); show(); },
+        out() { try { sessionStorage.removeItem('pm-test-on'); } catch {} location.assign('/'); } });
+    },
+    ok() {
+      ask(`<h2>Καλώς ήρθες</h2><p>Δοκιμάζουμε την εφαρμογή, όχι εσένα. Λέγε φωναχτά ό,τι σκέφτεσαι.</p><p>Θα κάνεις ${last() + 1} μικρές εργασίες. Σημειώνουμε αν ολοκληρώθηκαν, πόσο κράτησαν και τι σε δυσκόλεψε, χωρίς το όνομά σου. Όσα γράφεις για έλεγχο στέλνονται στην Google, γι’ αυτό μη βάλεις προσωπικά στοιχεία. Σταματάς όποτε θέλεις.</p><p><a href="/privacy.html" target="_blank">Προσωπικά δεδομένα</a></p><label class="c"><input id="tc" type="checkbox"><span>Είμαι 18 ετών και άνω και συμμετέχω επειδή το θέλω.</span></label><p class="e" id="te" role="alert"></p><div class="r"><button class="p" data-t="go">Ξεκινάμε</button><button data-t="back">Πίσω</button></div>`, {
+        go() { if (!val('tc').checked) { val('te').textContent = 'Χρειάζεται η συμφωνία σου για να ξεκινήσουμε.'; return; } fresh(); s.i = 0; s.at = 0; to('task'); home(); }, back() { to('setup'); show(); } });
+    },
+    task() {
+      if (dlg.open) dlg.close(); const t = TASKS[s.i], paste = s.i === 1 ? s.link : s.i === 3 ? SMS : ''; bar.hidden = false;
+      // While the tester works the bar is one line, so that it never hides the page. A task with something to copy stays open until it is copied.
+      let open = !s.at || !!paste;
+      const draw = () => { bar.innerHTML = !s.at ? `<div><small>Εργασία ${s.i + 1} από ${last() + 1}</small><p>${esc(t[1])}</p><div class="r"><button data-t="start">Ξεκινάω</button></div></div>` : `<div>${open ? `<p>${esc(t[1])}</p><div class="r x">${paste ? `<button class="s" data-t="copy">${s.i === 1 ? 'Αντιγραφή του link' : 'Αντιγραφή του SMS'}</button>` : ''}<button class="s" data-t="stop">Σταματάω εδώ</button></div>` : ''}<div class="l"><button class="s" data-t="more" aria-expanded="${open}">Εργασία ${s.i + 1} από ${last() + 1}</button><button data-t="end">Τελείωσα</button></div></div>`; fitBar(); }; draw();
+      bar.onclick = e => { const a = e.target.closest('[data-t]')?.dataset.t; if (a === 'start') { s.at = Date.now(); save(); open = !!paste; draw(); } if (a === 'more') { open = !open; draw(); } if (a === 'copy') navigator.clipboard?.writeText(paste).then(() => { open = false; draw(); }, () => prompt('Αντίγραψέ το από εδώ:', paste)); if (a === 'end' || a === 'stop') { s.sec = Math.round((Date.now() - s.at) / 1000); s.gave = a === 'stop'; to('note'); show(); } };
+    },
+    note() {
+      const t = TASKS[s.i]; let done = s.gave ? 'όχι' : '';
+      ask(`<h2>Ευχαριστούμε!</h2><p>Δώσε το κινητό στον παρατηρητή.</p><p class="m">${code(s.n)}, εργασία ${s.i + 1}: ${t[0]}</p><p><b>${t[2]}</b></p><div class="r" role="group" aria-label="Ολοκλήρωσε">${[['ναι', 'Ναι'], ['με βοήθεια', 'Με βοήθεια'], ['όχι', 'Όχι']].map(([v, l]) => `<button data-t="d" data-v="${v}" aria-pressed="${v === done}">${l}</button>`).join('')}</div><label>Πού κόλλησε<textarea id="tk" rows="2"></textarea></label><label>Τι είπε<textarea id="tz" rows="2"></textarea></label><p class="m">Χωρίς ονόματα.</p><p class="e" id="te" role="alert"></p><div class="r"><button class="p" data-t="go">${s.i < last() ? 'Επόμενη εργασία' : 'Τέλος'}</button></div>`, {
+        d(b) { done = b.dataset.v; for (const x of dlg.querySelectorAll('[data-t=d]')) x.setAttribute('aria-pressed', x === b); },
+        go() { if (!done) { val('te').textContent = 'Διάλεξε αν ολοκλήρωσε την εργασία.'; return; } s.rows.push({ who: code(s.n), day: new Date().toLocaleDateString('el-GR'), task: s.i + 1 + '. ' + t[0], done, sec: s.sec, stuck: val('tk').value.trim(), said: val('tz').value.trim() }); s.at = 0; if (s.i < last()) { s.i++; to('task'); home(); } else { to('form'); show(); } } });
+    },
+    form() {
+      ask(`<h2>Τελευταίο βήμα</h2><p>Ο δοκιμαστής συμπληρώνει μόνος του το ερωτηματολόγιο «μετά». Ανοίγει σε νέα καρτέλα.</p><div class="r"><a class="b p" href="${FORM}" target="_blank" rel="noopener">Άνοιγμα ερωτηματολογίου</a><button data-t="next">Το συμπλήρωσε</button></div>`, { next() { fresh(); s.n++; to('res'); show(); } });
+    },
+    res() {
+      const n = people();
+      ask(`<h2>Αποτελέσματα</h2><p>${n === 1 ? '1 δοκιμαστής' : n + ' δοκιμαστές'} σε αυτό το κινητό. Χρειάζονται τουλάχιστον 6 συνολικά.</p><table><thead><tr><th></th><th>Εργασία</th><th>Ολοκλήρωσε</th><th>Χρόνος</th></tr></thead><tbody>${s.rows.map(r => `<tr><td>${r.who}</td><td>${esc(r.task)}</td><td>${r.done}</td><td>${Math.floor(r.sec / 60)}:${String(r.sec % 60).padStart(2, '0')}</td></tr>`).join('')}</tbody></table><div class="r"><button class="p" data-t="csv">Λήψη για Excel</button><button data-t="next">Επόμενος δοκιμαστής</button><button data-t="del">Διαγραφή όλων</button></div><p class="m">Κατέβασέ τα πριν κλείσεις. Υπάρχουν μόνο σε αυτό το κινητό.</p>`, {
+        csv() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv()], { type: 'text/csv;charset=utf-8' })); a.download = 'proofmark-dokimes.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, next() { to('setup'); show(); },
+        del() { if (!confirm('Να σβηστούν όλα τα αποτελέσματα των δοκιμών; Δεν γίνεται αναίρεση.')) return; s.rows = []; s.n = 1; to('setup'); show(); } });
+    }
+  };
+  const show = () => (views[s.step] || views.setup)();
+  document.addEventListener('DOMContentLoaded', () => {
+    const st = document.createElement('style'); st.textContent = css; bar = document.createElement('section'); bar.id = 'tb'; bar.setAttribute('aria-label', 'Εργασία δοκιμής'); bar.hidden = true; dlg = document.createElement('dialog'); dlg.id = 'td'; dlg.setAttribute('aria-label', 'Δοκιμή με χρήστες'); dlg.addEventListener('cancel', e => e.preventDefault());
+    document.head.append(st); document.body.append(bar, dlg); addEventListener('resize', fitBar); show();
+  });
+}

@@ -12,6 +12,8 @@ export const stems = q => [...new Set(flat(q).split(/[^\p{L}\p{N}]+/u).filter(w 
 const score = (text, st) => { const f = ' ' + flat(text).replace(/[^\p{L}\p{N}]+/gu, ' '); return st.filter(s => f.includes(' ' + s)).length; };
 // A long paragraph can hold all the words by chance, so what counts is one sentence that holds them together.
 const parts = t => t.split(/(?<=[.;!?·])\s+(?=[\p{Lu}«"“])/u);
+// How much of one search phrase a page speaks about, from 0 to 1. At least two of its words must be there.
+export const fit = (text, qs) => Math.max(0, ...qs.map(stems).filter(s => s.length > 1).map(s => { const n = score(text, s); return n < 2 ? 0 : n / s.length; }));
 const peak = (text, st) => Math.max(0, ...parts(text).map(x => score(x, st)));
 export function best(paras, st, max = 700, min = 2) {
   const need = Math.min(min, st.length);
@@ -92,6 +94,7 @@ export async function search(q, { ms = 9000, skip = '', reader = read } = {}) {
   const refs = uniq(ok.flatMap(x => x.refs).filter(r => hostOf(r.url)).sort((a, b) => b.rank - a.rank)).filter(r => { const h = hostOf(r.url); hosts[h] = (hosts[h] || 0) + 1; return hosts[h] === 1; }).slice(0, 8);
   const pages = (await Promise.allSettled(refs.map(r => reader(r, st, Math.min(end, Date.now() + 4000))))).filter(x => x.status === 'fulfilled').map(x => x.value);
   const per = {}, few = [...direct.filter(x => x.publisher !== 'Wikipedia'), ...pages, ...direct.filter(x => x.publisher === 'Wikipedia')].filter(x => (per[hostOf(x.url)] = (per[hostOf(x.url)] || 0) + 1) <= 3);
-  return { list: few.slice(0, 16), ran: ok.length > 0 };
+  const qs = [...en, ...el, q.claim, q.raw].filter(Boolean);
+  return { list: few.slice(0, 16).map(x => ({ ...x, fit: fit(x.title + ' ' + x.text, qs) })), ran: ok.length > 0 };
 }
 export { hostOf };

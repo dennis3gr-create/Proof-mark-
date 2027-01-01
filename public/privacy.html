@@ -23,7 +23,8 @@ h1{font-size:clamp(32px,8vw,46px);font-weight:300;line-height:1.1;letter-spacing
 <ul>
 <li><b>Ό,τι βάζεις για έλεγχο:</b> κείμενο, link ή εικόνα. Χρειάζεται για να γίνει ο έλεγχος που ζητάς.</li>
 <li><b>Η διεύθυνση IP σου:</b> τη βλέπει ο server για να σου στείλει τη σελίδα και για να μπαίνει όριο στις πολλές κλήσεις. Την κρατάμε μόνο προσωρινά στη μνήμη και όχι σε βάση.</li>
-<li><b>Ιστορικό, σημειώσεις και ρυθμίσεις:</b> γράφονται μόνο στον browser σου, για να τα ξαναβρίσκεις.</li></ul>
+<li><b>Ιστορικό, σημειώσεις και ρυθμίσεις:</b> γράφονται μόνο στον browser σου, για να τα ξαναβρίσκεις.</li>
+<li><b>Αν μας στείλεις email,</b> π.χ. από το «Βρήκες λάθος;»: το email σου και ό,τι γράψεις, μόνο για να σου απαντήσουμε και να διορθώσουμε το λάθος.</li></ul>
 <p>Στον έλεγχο SMS και email η συσκευή σου προσπαθεί να κρύψει ονόματα, τηλέφωνα και κωδικούς πριν σταλεί το κείμενο. Μπορεί να της ξεφύγει κάτι. Στις εικόνες δεν κρύβεται τίποτα.</p>
 <h2>Νομική βάση</h2>
 <p>Το έννομο συμφέρον μας, άρθρο 6 παρ. 1 στοιχείο στ΄: να λειτουργεί ο έλεγχος που ξεκινάς εσύ και να προστατεύεται η εφαρμογή από κατάχρηση. Δεν είσαι υποχρεωμένος να δώσεις κάτι. Χωρίς κείμενο, link ή εικόνα απλώς δεν γίνεται έλεγχος.</p>
@@ -38,7 +39,7 @@ h1{font-size:clamp(32px,8vw,46px);font-weight:300;line-height:1.1;letter-spacing
 <h2>Πόσο μένουν</h2>
 <ul>
 <li><b>Στη συσκευή σου:</b> μέχρι να τα σβήσεις.</li>
-<li><b>Σε εμάς:</b> δεν αποθηκεύουμε όσα ελέγχεις. Μένουν για λίγα λεπτά στη μνήμη του server, για να μη γίνει δύο φορές η ίδια αναζήτηση.</li>
+<li><b>Σε εμάς:</b> δεν αποθηκεύουμε όσα ελέγχεις. Μένουν για λίγα λεπτά στη μνήμη του server, για να μη γίνει δύο φορές η ίδια αναζήτηση. Τα email τα σβήνουμε όταν τελειώσει η εργασία.</li>
 <li><b>Σε Google και Vercel:</b> όσο ορίζουν οι δικοί τους όροι.</li></ul>
 <h2>Cookies</h2>
 <p>Δεν χρησιμοποιούμε cookies. Χρησιμοποιούμε τον τοπικό χώρο του browser μόνο για το ιστορικό και τις επιλογές σου. Γι’ αυτό δεν βλέπεις παράθυρο συγκατάθεσης.</p>
@@ -68,7 +69,8 @@ h1{font-size:clamp(32px,8vw,46px);font-weight:300;line-height:1.1;letter-spacing
 <ul>
 <li><b>What you enter to be checked:</b> text, a link or an image. It is needed for the check you ask for.</li>
 <li><b>Your IP address:</b> the server sees it to send you the page and to limit too many requests. We keep it only for a short time in memory, not in a database.</li>
-<li><b>History, notes and settings:</b> written only in your browser, so that you can find them again.</li></ul>
+<li><b>History, notes and settings:</b> written only in your browser, so that you can find them again.</li>
+<li><b>If you send us an email,</b> for example from “Found a mistake?”: your address and what you write, only to answer you and correct the mistake.</li></ul>
 <p>In the SMS and email check, your device tries to hide names, phone numbers and codes before the text is sent. It may miss something. Nothing is hidden in images.</p>
 <h2>Legal basis</h2>
 <p>Our legitimate interest, Article 6(1)(f): to run the check that you start, and to protect the app from abuse. You do not have to give us anything. Without text, a link or an image there is simply no check.</p>
@@ -83,7 +85,7 @@ h1{font-size:clamp(32px,8vw,46px);font-weight:300;line-height:1.1;letter-spacing
 <h2>How long it is kept</h2>
 <ul>
 <li><b>On your device:</b> until you delete it.</li>
-<li><b>By us:</b> we do not store what you check. It stays for a few minutes in the server’s memory, so that the same search is not made twice.</li>
+<li><b>By us:</b> we do not store what you check. It stays for a few minutes in the server’s memory, so that the same search is not made twice. We delete emails when the project ends.</li>
 <li><b>By Google and Vercel:</b> as long as their own terms say.</li></ul>
 <h2>Cookies</h2>
 <p>We do not use cookies. We use your browser’s local storage only for your history and choices. That is why you see no consent window.</p>
@@ -100,7 +102,7 @@ h1{font-size:clamp(32px,8vw,46px);font-weight:300;line-height:1.1;letter-spacing
 <p>The questionnaires of the project are separate, on the Tally service. You answer only if you wish, and they have their own notice there.</p>
 </main>
 <script>
-const ours=k=>k==='proofmark-cases'||k.startsWith('pm-')||k.startsWith('est4-'),keys=s=>{try{return Object.keys(s).filter(ours)}catch{return[]}};
+const ours=k=>k.startsWith('proofmark-')||k.startsWith('pm-')||k.startsWith('est4-'),keys=s=>{try{return Object.keys(s).filter(ours)}catch{return[]}};
 let en=false;try{en=localStorage.getItem('pm-lang')==='en'}catch{}
 const all=q=>document.querySelectorAll(q);
 function count(done){let n=0;try{n=Object.keys(JSON.parse(localStorage.getItem('proofmark-cases'))||{}).length}catch{}const any=keys(localStorage).length;

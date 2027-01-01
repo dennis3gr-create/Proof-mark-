@@ -1,6 +1,6 @@
 // What the page needs from outside itself: our server, and this device's own storage.
 {
-  const KEY = 'proofmark-cases', load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const KEY = window.PMTEST ? 'proofmark-test' : 'proofmark-cases', /* a test never touches the history of the phone's owner */ load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   const post = async (path, data, signal) => {
     let r; try { r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal }); } catch { throw { code: signal?.aborted ? 'cancelled' : 'offline' }; }
     const d = await r.json().catch(() => ({})); if (!r.ok) throw { code: d.code || 'upstream_error' }; return d;
