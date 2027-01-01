@@ -1,0 +1,74 @@
+<!DOCTYPE html><meta charset="utf-8"><style>
+@font-face{font-family:G;font-weight:300;src:url(geologica-greek-300-normal.woff2);unicode-range:U+370-3FF}@font-face{font-family:G;font-weight:300;src:url(geologica-latin-300-normal.woff2);unicode-range:U+0-36F,U+2000-22FF}
+@font-face{font-family:G;font-weight:500;src:url(geologica-greek-500-normal.woff2);unicode-range:U+370-3FF}@font-face{font-family:G;font-weight:500;src:url(geologica-latin-500-normal.woff2);unicode-range:U+0-36F,U+2000-22FF}
+@font-face{font-family:G;font-weight:700;src:url(geologica-greek-700-normal.woff2);unicode-range:U+370-3FF}@font-face{font-family:G;font-weight:700;src:url(geologica-latin-700-normal.woff2);unicode-range:U+0-36F,U+2000-22FF}
+@font-face{font-family:G;font-weight:800;src:url(geologica-greek-800-normal.woff2);unicode-range:U+370-3FF}@font-face{font-family:G;font-weight:800;src:url(geologica-latin-800-normal.woff2);unicode-range:U+0-36F,U+2000-22FF}
+@font-face{font-family:G;font-weight:600;src:url(geologica-greek-600-normal.woff2);unicode-range:U+370-3FF}@font-face{font-family:G;font-weight:600;src:url(geologica-latin-600-normal.woff2);unicode-range:U+0-36F,U+2000-22FF}
+body{margin:0}</style><canvas id="c"></canvas><script src="seal.js"></script><script>
+// The advert of the mark. Every frame is a function of time, so any moment can be drawn alone. #el #en, and w for 16:9
+const EN=location.hash.includes('en'),WIDE=location.hash.includes('w'),W=WIDE?1920:1080,H=WIDE?1080:1920,cv=document.getElementById('c');cv.width=W;cv.height=H;const X=cv.getContext('2d'),PI=Math.PI,TAU=2*PI;
+const S=EN?{f:'The Great Wall can be seen from the Moon',t:'Hagia Sophia was built in the 6th century',q:['But is it','true?'],go:'Go',src:['What do the','sources say?'],own:['Every check has','a mark of its own.'],pt:['One point,','one outlet.'],join:['When they agree,','the circles meet.'],see:'You see the sources.',dec:'You decide.',sub:'Check it first.',F:'False',T:'True',d:'1 Jan 2027'}
+:{f:'Το Σινικό Τείχος φαίνεται από τη Σελήνη',t:'Η Αγία Σοφία χτίστηκε τον 6ο αιώνα',q:['Είναι όμως','αλήθεια;'],go:'Πάμε',src:['Τι λένε','οι πηγές;'],own:['Κάθε έλεγχος έχει','το δικό του σήμα.'],pt:['Ένα σημείο,','ένα μέσο.'],join:['Όταν συμφωνούν,','οι κύκλοι ενώνονται.'],see:'Εσύ βλέπεις τις πηγές.',dec:'Εσύ κρίνεις.',sub:'Έλεγξέ το πρώτα.',F:'Ψευδές',T:'Αληθές',d:'1 Ιαν 2027'};
+if(WIDE)Object.assign(S,EN?{own:['Every check','has a mark','of its own.'],join:['When they agree,','the circles','meet.']}:{own:['Κάθε έλεγχος','έχει το δικό','του σήμα.'],join:['Όταν συμφωνούν,','οι κύκλοι','ενώνονται.']});
+const K='#131714',I='#fffdf2',Y='#ffe23d',R='#c81e3e',G='#0b7f5a',cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),P=(t,a,b)=>cl((t-a)/(b-a)),mix=(a,b,p)=>a+(b-a)*p,out=x=>1-(1-cl(x))**4,io=x=>{x=cl(x);return x<.5?8*x**4:1-(-2*x+2)**4/2},ei=x=>cl(x)**3,back=x=>{x=cl(x);const c=1.9;return 1+(c+1)*(x-1)**3+c*(x-1)**2},spring=u=>u<=0?0:1-Math.exp(-7*u)*Math.cos(u*15),rnd=n=>{const v=Math.sin(n*127.1+3.7)*43758.5453;return v-Math.floor(v)};
+const F=(w,s,ls=-.035)=>{X.font=`${w} ${s}px G`;X.letterSpacing=(s*ls).toFixed(2)+'px'},RR=(x,y,w,h,r,f)=>{X.beginPath();X.roundRect(x,y,w,h,r);X.fillStyle=f;X.fill()},fit=(w,t,s,max)=>{F(w,s);while(X.measureText(t).width>max&&s>20)F(w,--s);return s};
+const lin=(x0,y0,x1,y1,...a)=>{const g=X.createLinearGradient(x0,y0,x1,y1);a.forEach((c,i)=>g.addColorStop(i/(a.length-1),c));return g};
+const grain=(()=>{const g=document.createElement('canvas');g.width=g.height=256;const q=g.getContext('2d'),d=q.createImageData(256,256);let s=7;for(let i=0;i<d.data.length;i+=4){s=(s*16807)%2147483647;d.data[i]=d.data[i+1]=d.data[i+2]=s%256;d.data[i+3]=8}q.putImageData(d,0,0);return g})();
+function bg(y,t){const g=X.createRadialGradient(W*.5,H*.42,60,W*.5,H*.5,Math.max(W,H)*.78);if(y){g.addColorStop(0,'#fff19a');g.addColorStop(.5,'#ffe23d');g.addColorStop(1,'#f9c81a')}else{g.addColorStop(0,'#2f4239');g.addColorStop(.45,'#19201c');g.addColorStop(1,'#0b0e0c')}X.fillStyle=g;X.fillRect(-9,-9,W+18,H+18);X.fillStyle=X.createPattern(grain,'repeat');X.fillRect(0,0,W,H)}
+// portrait: picture in the middle, words above it. 16:9: words on the left, picture on the right
+const PIC=WIDE?{x:1340,y:505}:{x:540,y:1030},TXT=WIDE?{x:130,y:530,w:760}:{x:540,y:430,w:850};
+// words come up letter by letter out of a mask and leave upwards
+function words(ls,a,b,t,{col=I,max=132,wt=800,x=TXT.x,y=TXT.y,w=TXT.w,al=WIDE?'left':'center',last}={}){if(t<a||t>b)return;const n=Math.min(...ls.map(l=>fit(wt,l,max,w))),lh=n*1.1,y0=y-lh*(ls.length-1)/2+n*.35;ls.forEach((l,j)=>{F(wt,n);const tw=X.measureText(l).width;let px=al==='left'?x:x-tw/2;X.save();X.beginPath();X.rect(0,y0+j*lh-n*1.0,W,n*1.36);X.clip();[...l].forEach((c,i)=>{const u=t-a-j*.14-i*.018,o=ei(P(t,b-.34+j*.05,b-.02)),e=out(u/.55);X.globalAlpha=cl(u/.1)*(1-o);X.fillStyle=last&&j===ls.length-1?last:col;X.fillText(c,px,y0+j*lh+(1-e)*n*1.1-o*n*.9);px+=X.measureText(c).width});X.restore()});X.globalAlpha=1;X.letterSpacing='0px'}
+// the post that everybody shares
+function post(x,y,z,a,o={}){if(a<=0||z<=0)return;X.save();X.translate(x,y);X.scale(z,z);X.globalAlpha*=a;const w=720,h=430;if(z>.34){X.shadowColor='#0009';X.shadowBlur=70;X.shadowOffsetY=34}RR(-w/2,-h/2,w,h,52,lin(0,-h/2,0,h/2,'#ffffff','#f2f4ee'));X.shadowColor='transparent';X.beginPath();X.arc(-w/2+84,-h/2+84,38,0,TAU);X.fillStyle=o.c||'#9db8a6';X.fill();RR(-w/2+142,-h/2+56,210,22,11,'#c9cdc3');RR(-w/2+142,-h/2+92,130,18,9,'#dfe2da');F(700,58);X.fillStyle=K;X.textAlign='left';const ln=[];let s='';for(const q of S.f.split(' ')){if(X.measureText(s+' '+q).width>w-96&&s){ln.push(s);s=q}else s=s?s+' '+q:q}ln.push(s);ln.forEach((l,i)=>X.fillText(l,-w/2+46,-h/2+198+i*68));
+ X.strokeStyle='#8b9086';X.lineWidth=7;X.lineCap=X.lineJoin='round';X.stroke(new Path2D('M238 168h46m-18-18l18 18-18 18'));X.restore()}
+const ZOOM=t=>mix(mix(1,.17,io(P(t,.75,2.5))),1,io(P(t,4.15,5)));
+function share(t){if(t>6.75)return;const z=ZOOM(t)*(1+.02*Math.sin(t*1.3)),dim=mix(1,.13,io(P(t,2.35,2.7)))*(1-io(P(t,4.15,4.7))),cx=mix(W/2,PIC.x,io(P(t,4.2,5))),cy=mix(H/2,PIC.y,io(P(t,4.2,5)));
+ const nx=WIDE?8:5,ny=WIDE?7:13;for(let j=-ny;j<=ny;j++)for(let i=-nx;i<=nx;i++){if(!i&&!j)continue;const d=Math.hypot(i,j*.62),u=t-.62-d*.155-rnd(i*31+j)*.12;if(u<0)continue;const x=cx+i*780*z+(j&1?390*z:0),y=cy+j*490*z;if(x<-420*z||x>W+420*z||y<-280*z||y>H+280*z)continue;post(x,y,z*back(u/.34),dim*cl(u/.1),{c:['#9db8a6','#e7b04c','#d98a95','#7ea4d6','#b49bd0'][Math.floor(rnd(i*7+j*13)*5)]})}
+ // the one in the middle stays: it goes into the yellow box of the app
+ const box=io(P(t,4.75,5.25)),e=back(t/.45),gone=io(P(t,6.3,6.75)),a=t>2.35&&t<4.2?Math.max(dim,.13):t<2.5?dim:1;if(gone>=1)return;const zz=z*e*(1-gone),yb=cy-(1-e)*60;
+ if(box>0){X.save();X.translate(cx,yb);X.scale(zz*(.9+.1*box),zz*(.9+.1*box));X.globalAlpha=box;X.shadowColor='#000a';X.shadowBlur=80;X.shadowOffsetY=36;RR(-400,-255,800,682,76,lin(0,-255,0,427,'#ffea75','#ffd824'));X.shadowColor='transparent';const pr=t>5.72&&t<5.9?.95:1;X.translate(0,322);X.scale(pr,pr);RR(-360,-66,720,132,44,t>5.72?'#0c0e0c':K);F(800,66);X.fillStyle=Y;X.textAlign='center';X.fillText(S.go,0,23);X.textAlign='left';X.restore()}
+ post(cx,yb,zz,a);
+ if(t>5.1&&t<6.3){const u=out(P(t,5.1,5.65)),px=mix(cx+520,cx+70,u),py=mix(cy+760,cy+332,u),pr=t>5.7&&t<5.88?.86:1;if(t>5.72){const q=P(t,5.72,6.15);X.save();X.globalAlpha=1-q;X.strokeStyle=I;X.lineWidth=9*(1-q);X.beginPath();X.arc(px,py,20+150*out(q),0,TAU);X.stroke();X.restore()}X.save();X.globalAlpha=1-P(t,6.02,6.25);X.translate(px,py);X.scale(3.5*pr,3.5*pr);X.shadowColor='#0009';X.shadowBlur=18;X.shadowOffsetY=7;const q=new Path2D('M0 0V27l6.500-6 4.400 10 4.600-2-4.400-9.800H20z');X.lineWidth=3.5;X.strokeStyle='#fff';X.lineJoin='round';X.stroke(q);X.shadowColor='transparent';X.fillStyle='#0c0e0c';X.fill(q);X.restore()}}
+// ---- the sources become the ring
+const SL=[1,4,5,10,14,17,20],M=(k,on)=>({all:SL.map(n=>({n,k})),n:7,pro:0,con:0,d:74}),ang=n=>(n/24-.25)*TAU,Z=WIDE?3.3:3.45;
+const LAND=i=>7.35+i*.15,FLIP=i=>14.55+i*.11;
+function page(x,y,z,r,a,i){if(a<=0||z<=.02)return;X.save();X.translate(x,y);X.rotate(r);X.scale(z,z);X.globalAlpha*=a;X.shadowColor='#0008';X.shadowBlur=40;X.shadowOffsetY=20;RR(-95,-122,190,244,26,lin(0,-122,0,122,'#fff','#eef1ea'));X.shadowColor='transparent';RR(-70,-96,140,74,14,['#bcd3c3','#f0d48a','#d9b7bd','#b9cbe4'][i%4]);RR(-70,-4,140,14,7,'#9aa096');for(let k=0;k<4;k++)RR(-70,26+k*22,[140,126,140,84][k],9,4.5,'#d3d7cd');X.restore()}
+function ringScene(t){if(t<6||t>18.35)return;const cx=PIC.x,cy=PIC.y,push=1+.05*io(P(t,11.4,12.4))-.05*io(P(t,14.1,14.9))+.02*Math.sin(t*.9),z=Z*push;
+ // pages orbit, then each one lands on its place
+ const inn=out(P(t,6.35,7.1));if(t<9){SL.forEach((n,i)=>{const L=LAND(i),u=P(t,L-.5,L),e=ei(u),a=ang(n)+(1-io(P(t,6.3,L)))*-1.5,r=mix(mix(900,430,inn),90*z,e),q=t-6.3-i*.04;if(q<0||u>=1)return;page(cx+Math.cos(a)*r*(WIDE?.95:.9),cy+(WIDE?0:105*(1-e))+Math.sin(a)*r*mix(WIDE?.9:.8,1,e),mix(1.05,.16,e)*cl(q/.2),(1-e)*.16*Math.sin(t*2+i),1,i)})}
+ const has=P(t,6.9,7.5);if(has<=0)return;X.save();X.translate(cx,cy);X.scale(z,z);X.globalAlpha=cl(has*2);
+ const green=t>14.5,join=t<15.9?0:spring((t-15.9)/1.5),open=P(t,6.95,7.7),d=mix(mix(150,74,back(open)),12,cl(join,0,1.08))-(t>15.55&&t<15.95?-10*Math.sin(PI*P(t,15.55,15.95)):0);
+ const all=SL.map((n,i)=>({n,k:t>=FLIP(i)?1:0}));
+ const on=i=>{const u=t-LAND(i);if(u<0)return 0;let e=.55+.45*spring(u/.5);const p=t-11.62-i*.26;if(p>0&&p<.5)e*=1+.42*Math.sin(PI*p/.5);const f=t-FLIP(i);if(f>-.08&&f<.32)e*=f<0?1+f*6:mix(.5,1,back(f/.32));return Math.max(.01,e)};
+ // light behind the mark
+ const g=X.createRadialGradient(0,0,20,0,0,210),hue=t>15.9?'255,226,61':'255,253,242';g.addColorStop(0,`rgba(${hue},${t>15.9?.30*Math.exp(-(t-15.9)*1.1)+.1:.10})`);g.addColorStop(1,`rgba(${hue},0)`);X.fillStyle=g;X.fillRect(-260,-260,520,520);
+ const wf=P(t,8.2,8.8);sealPaint(X,{all,d},{wash:green&&t>15.9?'#0b7f5a55':green?'#ffffff12':`rgba(200,30,62,${.28*P(t,7.6,8.4)})`,line:'#fffdf238',ok:'#35c793',bad:'#ff4a68',key:'#131714',eye:Y,ink:I,on,d,font:'G',top:t>8?'proofmark':'',low:t>16.15?S.T+', '+S.d:t>8.3&&t<14.5?S.F+', '+S.d:''});
+ // a ring of light runs out when the circles meet
+ const q=P(t,16.02,16.8);if(q>0&&q<1){X.globalAlpha=(1-q)*.8;X.strokeStyle=Y;X.lineWidth=10*(1-q);X.beginPath();X.arc(0,0,40+150*out(q),0,TAU);X.stroke()}
+ X.restore();
+ // what is being checked
+ const claim=(s,a,b)=>{if(t<a||t>b)return;const e=out(P(t,a,a+.5)),o=ei(P(t,b-.3,b)),y=WIDE?H-52:cy+124*z+96,n=fit(500,'«'+s+'»',46,WIDE?860:850);X.globalAlpha=e*(1-o)*.9;X.fillStyle=I;X.textAlign='center';X.fillText('«'+s+'»',cx,y+(1-e)*30);X.textAlign='left';X.globalAlpha=1};claim(S.f,8.1,14.45);claim(S.t,14.6,18.05)}
+// ---- yellow: the two marks side by side
+function seal2(t){if(t<17.72||t>21.9)return;const o=io(P(t,17.72,18.3));X.save();X.beginPath();X.arc(PIC.x,PIC.y,o*Math.hypot(W,H),0,TAU);X.clip();bg(1,t);
+ const sz=WIDE?2.3:1.62,Ym=WIDE?700:1110,dx=WIDE?390:232,C=W/2;[[0,-1,S.F,R,74,18.22],[1,1,S.T,G,12,18.5]].forEach(([k,s,w,c,d,a])=>{const u=t-a;if(u<0)return;const e=u<.13?mix(1.9,1,ei(u/.13)):1-.03*Math.sin(u*40)*Math.exp(-u*9);X.save();X.translate(C+s*dx,Ym);X.rotate(s*(u<.13?.1*(1-u/.13):0)+s*.05);X.scale(sz*e,sz*e);X.globalAlpha=cl(u/.08);X.fillStyle='#fffdf2';X.beginPath();X.arc(0,0,134,0,TAU);X.fill();sealPaint(X,{all:SL.map(n=>({n:(n*(k?1:1)+(k?0:3))%24,k})),d},{wash:c+'22',line:'#13171430',ok:G,bad:R,key:'#fffdf2',eye:Y,ink:K,d,font:'G',top:'proofmark',low:w+', '+S.d});X.restore();const q=P(t,a+.1,a+.5);if(q>0&&q<1){X.globalAlpha=(1-q)*.5;X.strokeStyle=K;X.lineWidth=6*(1-q);X.beginPath();X.arc(C+s*dx,Ym,sz*134*(1+.25*out(q)),0,TAU);X.stroke();X.globalAlpha=1}});
+ const o_={al:'center',x:W/2,w:WIDE?1500:850,col:K};words([S.see],18.3,21.75,t,{...o_,y:WIDE?118:610,max:WIDE?92:80,wt:500});words([S.dec],19.55,21.75,t,{...o_,y:WIDE?228:728,max:WIDE?140:136,wt:800});X.restore()}
+// ---- logo
+function two(x,y,r,d,lw,col,eye){const h=d<2*r?Math.sqrt(r*r-d*d/4):0;if(h){X.fillStyle=eye;X.fill(new Path2D(`M${x} ${y-h}A${r} ${r} 0 0 1 ${x} ${y+h}A${r} ${r} 0 0 1 ${x} ${y-h}z`))}X.strokeStyle=col;X.lineWidth=lw;for(const s of[-1,1]){X.beginPath();X.arc(x+s*d/2,y,r,0,TAU);X.stroke()}}
+const A=21.62,B=22.78,END=26;
+function logo(t){if(t<21.35)return;const o=io(P(t,21.35,21.85)),cy=H/2-(WIDE?20:30);X.save();X.beginPath();X.arc(W/2,cy,o*Math.hypot(W,H)*.6,0,TAU);X.clip();bg(0,t);
+ const bye=ei(P(t,END-.55,END-.08)),fs=WIDE?250:164,z=fs*.84/20;F(600,fs);const w1=X.measureText('pr').width,w2=X.measureText('fmark').width,tot=w1+w2+30*z+6,x0=W/2-tot/2,cx=x0+w1+3+15*z,y=cy-fs*.285,u=t-A;
+ // the double zoom, one for the name and one for the line
+ const hit=a=>{const q=t-a;return q<0?0:.16*Math.exp(-q*4.2)*cl(q/.05)},zo=1+hit(A+.42)+hit(B)+.018*P(t,A,END);X.translate(W/2,cy);X.scale(zo,zo);X.translate(-W/2,-cy);
+ const g=X.createRadialGradient(cx,y,10,cx,y,620);g.addColorStop(0,`rgba(255,226,61,${(.2*cl(u/.5)+.35*hit(A+.42)*6)*(1-bye)})`);g.addColorStop(1,'rgba(255,226,61,0)');X.fillStyle=g;X.fillRect(0,0,W,H);
+ const e=u<.42?ei(u/.42):1,d=mix(900,9.4*z,e)+bye*1100+(u>.42?Math.sin((u-.42)*30)*Math.exp(-(u-.42)*9)*40:0);if(u>0)two(cx,y,8.6*z,d,2.7*z,I,Y);
+ const lt=(s,x,dir)=>{let px=x;const cs=[...s];cs.forEach((c,i)=>{const k=dir<0?cs.length-1-i:i,q=u-.42-k*.035,v=back(q/.4);if(q>0){X.globalAlpha=cl(q/.08)*(1-bye);X.fillStyle=I;X.fillText(c,px-dir*(1-v)*120-dir*bye*90,cy)}px+=X.measureText(c).width});X.globalAlpha=1};F(600,fs);lt('pr',x0,-1);lt('fmark',x0+w1+30*z+6,1);
+ words([S.sub],B,END-.1,t,{al:'center',x:W/2,y:cy+(WIDE?150:118),w:WIDE?1100:800,max:WIDE?92:76,wt:300});X.restore()}
+function draw(t){X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.textAlign='left';bg(0,t);share(t);ringScene(t);
+ if(t>2.3&&t<4.5)words(S.q,2.5,4.42,t,{x:W/2,y:H/2,al:'center',w:WIDE?1300:880,max:WIDE?230:176,last:Y});
+ words(S.src,5.15,8.15,t,{max:128});words(S.own,8.62,11.45,t,{max:128});words(S.pt,11.62,14.35,t,{max:128});words(S.join,14.8,17.8,t,{max:128});seal2(t);logo(t)}
+// motion blur where things move fast: the mean of several moments inside the open shutter
+const acc=document.createElement('canvas');acc.width=W;acc.height=H;const Q=acc.getContext('2d'),FAST=[[.7,2.5],[4.1,5.1],[6.25,8.4],[15.5,16.4],[17.7,18.7],[21.3,22.3],[25.4,26]];
+window.shot=(n,q=.95,fps=30)=>{const t=n/fps,N=FAST.some(([a,b])=>t>=a&&t<=b)?7:1;if(N===1){draw(t);return cv.toDataURL('image/jpeg',q).split(',')[1]}for(let i=0;i<N;i++){draw(t+(i/N-.5)*.55/fps);Q.globalAlpha=1/(i+1);Q.drawImage(cv,0,0)}return acc.toDataURL('image/jpeg',q).split(',')[1]};
+const ready=Promise.all([300,500,600,700,800].flatMap(w=>[document.fonts.load(w+' 40px G','Αβ'),document.fonts.load(w+' 40px G','Ab')]));
+</script>

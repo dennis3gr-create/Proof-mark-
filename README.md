@@ -2,6 +2,8 @@
 
 **Άνοιξε την εφαρμογή:** https://proof-mark.vercel.app (χωρίς σύνδεση)
 
+**Τηλεοπτική διαφήμιση:** https://proof-mark.vercel.app/spot-tv.mp4 (26″, 16:9, συνθετική γυναικεία φωνή από το ανοιχτό μοντέλο Supertonic 3). Πηγή: `dev/ad/`
+
 **Διαφημιστικό spot:** https://proof-mark.vercel.app/spot-ufo.mp4 (26″, διάλογος με δύο συνθετικές φωνές). Πρώτη εκδοχή: https://proof-mark.vercel.app/spot.mp4
 
 ![Proofmark: Το ψέμα τρέχει. Εμείς το σταματάμε.](public/proofmark-cover.png)
