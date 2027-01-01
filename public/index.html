@@ -165,7 +165,7 @@ html.hc .gg u:not(.on){opacity:.3}html.hc :is(.gg>div,.rt){background:#000!impor
 #toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:4px 20px;border-radius:14px;display:flex;gap:16px;align-items:center;min-height:44px}#toast button{text-decoration:underline}
 @media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.time li{grid-template-columns:minmax(0,1fr);gap:4px}}
 </style>
-<div class="w"><div class="top"><button class="t" id="back">← Νέος έλεγχος</button><span id="clock"></span><button class="t" id="stop" hidden>Διακοπή</button></div><div id="prog" hidden><i></i></div><div id="steps" hidden></div></div>
+<div class="w"><div class="top"><button class="t" id="back">← Νέος έλεγχος</button><span id="clock"></span><button class="t" id="stop" hidden>Διακοπή</button></div><div id="prog" hidden><i></i></div><div id="steps" hidden></div><div id="ld" hidden aria-hidden="true"><svg viewBox="-5 -7 44 38" fill="none"><ellipse id="lds" cx="17" cy="26.500" rx="13" ry="1.700" fill="currentColor"/><g id="ldj"><use href="#ldr" y="1.700" class="eg"/><g id="ldr"><path fill="var(--le)"/><circle r="8.600" stroke="var(--ls)" stroke-width="2.900"/><circle r="8.600" stroke="var(--ls)" stroke-width="2.900"/></g></g></svg></div></div>
 <div class="w pg"><div id="more" hidden><h3>Τι γράφει η σελίδα;</h3><p class="m">Η σελίδα δεν διαβάστηκε αυτόματα. Επικόλλησε λίγα λόγια από το κείμενο ή βάλε ένα στιγμιότυπο.</p><textarea id="mt" aria-label="Τίτλος ή κείμενο της σελίδας"></textarea><div class="row"><button class="go" id="mg">Έλεγχος</button><label class="shotb" id="ms" hidden>Στιγμιότυπο<input type="file" id="mf" accept="image/*"></label></div></div><div id="cb"></div></div></section>
 <style>
 /* desktop: two columns, inline navigation, menu as a side panel */
@@ -229,6 +229,11 @@ html:not(.hc) .bar .go:not(:disabled){background:linear-gradient(180deg,#45423a,
 html:not(.hc) .box .pic{margin-inline-start:-4px;border-radius:14px;background:linear-gradient(180deg,#fffbe6,#fbe88f);box-shadow:inset 0 1px 0 #fff,0 1px 0 #b99a1e,0 2px 0 #b99a1e,0 3px 0 #b99a1e,0 4px 0 #b99a1e,0 8px 9px -3px #6b560055;transition:transform .08s,box-shadow .08s}
 html:not(.hc) #ex button{--e:light-dark(#dcc566,#2b2509);margin-bottom:6px;box-shadow:inset 0 1px 0 light-dark(#fff,#ffffff26),0 1px 0 var(--e),0 2px 0 var(--e),0 3px 0 var(--e),0 4px 0 var(--e),0 5px 0 var(--e),0 11px 12px -6px #0003;transition:transform .08s,box-shadow .08s}html:not(.hc) #ex .ar{--e:light-dark(#9dbbd3,#101e2a)}html:not(.hc) #ex .to{--e:light-dark(#c8bea4,#131210)}#ex>i{margin-bottom:6px}
 html:not(.hc) :is(#paste,.box .pic,.bar .go:not(:disabled)):active{transform:translateY(3px);box-shadow:inset 0 1px 0 #fff6,0 1px 0 var(--k,#b99a1e),0 3px 4px -1px #0004}html:not(.hc) .bar .go:active{--k:#000}html:not(.hc) #ex button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--e),0 3px 4px -1px #0003}
+</style>
+<style>
+/* while a check runs, the two circles of the logo are the loader: big until the first read arrives, then smaller */
+#ld{--ls:var(--ink);--le:#ffdf2e;height:128px;margin:18px 0 0;transition:height .5s cubic-bezier(.3,.8,.3,1)}#ld[hidden]{display:none}#ld svg{display:block;width:100%;height:100%;overflow:visible}#ld.sm{height:74px}#ld .eg{--ls:light-dark(#8f876f,#6d6858);--le:#c9a500}#lds{opacity:.16}
+html.calm #ld,html.hc #ld .eg{display:none}@media(prefers-reduced-motion:reduce){#ld{display:none}}
 </style>
 <script src="host.js"></script><script src="scenes.js"></script><script src="photos.js"></script><script src="game.js"></script>
 <script>
@@ -345,11 +350,11 @@ async function run(input,o={}){
  const steps={src:true,page:false,read:false,ver:false,org:false};
  const base={kind:k,title:url?slug(url)||(rest?rest.split('\n')[0].slice(0,160):local({kind:'link',input:url.href}).src.name):input||tr('Στιγμιότυπο'),input:url?url.href:input,extra:url?rest:'',ctx:o.ctx||''};
  guess='';askDraw();$('msg').hidden=true;$('mt').value='';live={...base,id:'live',updated:t0,searched:canSearch,result:{}};cur=live;
- $('more').hidden=true;$('stop').hidden=$('prog').hidden=$('steps').hidden=false;$('back').hidden=true;location.hash='case';show();scrollTo(0,0);
+ $('more').hidden=true;$('ld').className='';$('ld').hidden=false;$('stop').hidden=$('prog').hidden=$('steps').hidden=false;$('back').hidden=true;location.hash='case';show();scrollTo(0,0);
  const mark=()=>{$('steps').innerHTML=[...(url?[['src',tr('Μέσο')],['page',tr('Σελίδα')]]:[]),['read',tr('Πρώτη ανάγνωση')],['ver',tr('Πηγές')],...(topic?[]:[['org',tr('Hoax και προέλευση')]])].map(([i,t])=>`<span${steps[i]?' class="d"':''}>${t}</span>`).join('')};mark();
  const f=()=>{const e=(Date.now()-t0)/1000,first=steps.read||e>=5;$('clock').textContent=!first?`${tr('Αποτέλεσμα σε')} ${Math.ceil(5-e)}″`:e<est?`${tr('Πηγές σε περίπου')} ${Math.ceil(est-e)}″`:`${tr('Πηγές:')} ${Math.floor(e)}″, ${tr('σχεδόν έτοιμο')}`;$('prog').firstChild.style.width=Math.min(97,first?35+60*Math.min(1,e/est):e*7)+'%'};f();tick=setInterval(f,250);
  const paint=()=>{if(my.signal.aborted||!live)return;const r=build([...a,...b]);live.result={...r,pre:r.verdict||topic&&r.summary?null:quick};live.title=!page.ok&&str(quick?.title)&&k==='link'?quick.title:base.title;draw(live)};
- const step=i=>{if(!my.signal.aborted&&ctl===my){steps[i]=true;mark()}};
+ const step=i=>{if(!my.signal.aborted&&ctl===my){steps[i]=true;mark();if(i==='read')$('ld').className='sm'}};
  const five=setTimeout(()=>{if(live&&!quick)paint()},5000);
  const note=e=>{if(!my.signal.aborted&&!fail)fail=ERR[e?.code]||(e?.code?'':tr(e?.message))||tr('Ο έλεγχος με πηγές διακόπηκε. Πάτα Επανέλεγχος.')};
  try{await ready;
@@ -379,7 +384,7 @@ async function run(input,o={}){
   cur=c;$('more').hidden=!(url&&!pic&&!['given','exact'].includes(full.match)&&!(rest&&full.match==='story')&&!page.ok);
   if(!o.kind){$('q').value='';pick(null)}if(view==='case')draw(c);list()}
  clearTimeout(five)}
-function idle(){clearInterval(tick);ctl=null;$('stop').hidden=$('prog').hidden=$('steps').hidden=true;$('back').hidden=false;$('clock').textContent='';hint()}
+function idle(){clearInterval(tick);ctl=null;$('ld').hidden=$('stop').hidden=$('prog').hidden=$('steps').hidden=true;$('back').hidden=false;$('clock').textContent='';hint()}
 function cancel(){if(!ctl)return;ctl.abort();idle();live=null;cur=null;$('more').hidden=true;go('check')}
 function pick(f){if(imgUrl)URL.revokeObjectURL(imgUrl);img=f;imgUrl=f?URL.createObjectURL(f):'';if(f)$('si').src=imgUrl;$('file').value='';hint()}
 
@@ -553,7 +558,9 @@ function introEnd(){if(!introOn)return;logoGo();introOn=0;ls.set('pm-intro4','1'
 // overshoot a little and settle, then the yellow eye blinks. During a check the half turns go on.
 const logo=document.querySelector('.logo'),lg={t0:-1e9,on:0,a:0,v:0,to:0,last:0,next:0,blink:0,busy:false,parts:logo.querySelectorAll('path,circle')};lg.rest=lg.parts[0].getAttribute('d');
 const quiet=()=>still.matches||acc.has('calm');
-function logoSet(a,eye){const[len,l,r]=lg.parts,R=8.6,q=Math.sin(a)**2,d=4.7*(1-.3*q),c=Math.cos(a),k=Math.sin(a),h=Math.sqrt(R*R-d*d)*eye,w=R-d,n=v=>v.toFixed(2);
+const big=$('ldr').children;
+function logoSet(a,eye){ringSet(lg.parts,a,eye);if($('ld').hidden)return;ringSet(big,a,eye);const up=Math.sin(a)**2,sq=Math.max(-.12,Math.min(.12,lg.v*.012));$('ldj').setAttribute('transform',`translate(17 ${(10-up*4.5).toFixed(2)}) rotate(${(sq*50).toFixed(1)}) scale(${(1+Math.abs(sq)*.5).toFixed(3)} ${(1-Math.abs(sq)*.5).toFixed(3)}) translate(-17 -10)`);$('lds').setAttribute('rx',(13-up*5.5).toFixed(2))}
+function ringSet(parts,a,eye){const[len,l,r]=parts,R=8.6,q=Math.sin(a)**2,d=4.7*(1-.3*q),c=Math.cos(a),k=Math.sin(a),h=Math.sqrt(R*R-d*d)*eye,w=R-d,n=v=>v.toFixed(2);
  l.setAttribute('cx',n(17-d*c));l.setAttribute('cy',n(10-d*k));r.setAttribute('cx',n(17+d*c));r.setAttribute('cy',n(10+d*k));
  // the lens: two arcs between the crossing points, flattened when the eye closes
  const x=17-k*h,y=10+c*h,x2=17+k*h,y2=10-c*h,rx=Math.max(.3,eye>.99?R:(h*h+w*w)/(2*w)),deg=n(a*57.2958);
