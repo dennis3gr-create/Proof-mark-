@@ -32,9 +32,9 @@ Web εφαρμογή για κινητό και υπολογιστή που ελ
 - **«Πριν» (τελικό):** [φόρμα στο Tally](https://tally.so/r/2jLRWj), με τις ερωτήσεις στο [`docs/questionnaire-before.md`](docs/questionnaire-before.md).
 - **Ευρήματα και αλλαγές:** [`docs/findings-before.md`](docs/findings-before.md).
 - Προσχέδιο στο Google Forms, που δεν μοιράζεται: [`docs/questionnaire-google-form.md`](docs/questionnaire-google-form.md).
-- **«Μετά»:** οι ερωτήσεις Μ1-Μ15 είναι στο `forms/create-forms.gs`.
+- **«Μετά» (τελικό):** [φόρμα στο Tally](https://tally.so/r/QodXYY), με τις ερωτήσεις και την αρχή του Norman που ελέγχει η καθεμία στο [`docs/questionnaire-after.md`](docs/questionnaire-after.md).
 
-Εναλλακτικά, το ίδιο script φτιάχνει τις φόρμες στο Google Forms:
+Το `forms/create-forms.gs` είναι παλιότερο προσχέδιο και δεν χρησιμοποιείται. Φτιάχνει τις φόρμες στο Google Forms:
 
 1. Άνοιξε το https://script.google.com και φτιάξε νέο έργο.
 2. Επικόλλησε το `forms/create-forms.gs`, διάλεξε `createForms` και πάτησε εκτέλεση.
