@@ -5,7 +5,7 @@ import { json } from './_guard.js';
 
 const FEEDS = { el: [['www.in.gr', 'in.gr'], ['www.ertnews.gr', 'ΕΡΤ News']], en: [['globalvoices.org', 'Global Voices']] };
 // An example on the home page should not be a war report, a death or a crime.
-const DARK = /πολεμ|βομβαρδ|τραγωδ|εκρηξ|επιθεσ|τραυματ|πυρκαγ|φονο|συλληψ|ναρκωτικ|παιδι|ανηλικ|στρατιωτ|ουκραν|ιραν|\bwar\b|attack|abuse|violence|survivor|refuge|massacre|genocid|arrest|child/;
+const DARK = /ζωδι|ζωδια|εορτολογ|ποιοι γιορταζουν|φωτια|εφιαλτ|μεταναστ|κρατουμεν|συντριβ|\(pic|πολεμ|βομβαρδ|τραγωδ|εκρηξ|επιθεσ|τραυματ|πυρκαγ|φονο|συλληψ|ναρκωτικ|παιδι|ανηλικ|στρατιωτ|ουκραν|ιραν|\bwar\b|attack|abuse|violence|survivor|refuge|massacre|genocid|arrest|child/;
 export function items(xml, host, by) {
   return [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/g)].map(([, x]) => {
     const get = t => plain((new RegExp(`<${t}\\b[^>]*>([\\s\\S]*?)</${t}>`).exec(x)?.[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '')).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16)));
