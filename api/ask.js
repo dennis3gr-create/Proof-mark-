@@ -16,16 +16,22 @@ const RULES=en=>`Είσαι βοηθός έμπειρου δημοσιογράφ
 const LINES='Απάντησε ΜΟΝΟ με αντικείμενα JSON, ένα ανά γραμμή, χωρίς άλλο κείμενο. Πολύ σύντομες προτάσεις.';
 const EV='"text":"τι δείχνει, μία πρόταση","title":"","publisher":"","date":"","url":"από την αναζήτησή σου, αλλιώς κενό","type":"primary|secondary"';
 const FIND='Αν το υλικό είναι διεύθυνση, ψάξε τις λέξεις της μαζί με τον ιστότοπο, στα ελληνικά αν είναι greeklish. Αν δεν βρεις την ίδια τη σελίδα, βρες το ίδιο γεγονός αλλού. ';
+// Not everything can be true or false. A miracle or a taste is named as such and gets no verdict.
+const NATURE=`"nature": βάλε το πρώτα, πριν από κάθε πόρισμα. Κρίνε τι θέλει να πιστέψει ο αναγνώστης, όχι αν το κείμενο απλώς υπάρχει κάπου. Ποτέ μη γράφεις ως claim «περιγράφεται στη Βίβλο», «αναφέρεται στο άρθρο» ή «η παράδοση λέει ότι» για να βγει αληθές.
+- "faith": θαύματα, δόγματα, προφητείες, δαίμονες, μετά θάνατον ζωή, κηρύγματα, ζώδια, μυθολογία που παρουσιάζεται ως πίστη. Ισχύει το ίδιο για κάθε θρησκεία. Στο summary πες ουδέτερα από ποια παράδοση ή κείμενο προέρχεται και ότι δεν κρίνεται με πηγές, χωρίς να το πεις ούτε αληθινό ούτε ψεύτικο και χωρίς ειρωνεία.
+- "opinion": γνώμη, γούστο, ηθική κρίση, ευχή ή πρόβλεψη. Στο summary πες ποια είναι η άποψη και ότι δεν είναι γεγονός.
+- "fact": όλα τα άλλα, δηλαδή ό,τι μπορεί να ελεγχθεί με στοιχεία, ακόμη κι αν είναι λάθος ή μιλά για θρησκεία: ημερομηνίες, πρόσωπα, αριθμοί, δηλώσεις, ευρήματα, τι γράφει ένα κείμενο όταν αυτό ακριβώς ρωτά το υλικό. Υπόσχεση ότι κάτι θεραπεύει αρρώστια σήμερα, δίνει κέρδος ή προβλέπει καταστροφή σε ημερομηνία είναι πάντα "fact" και ελέγχεται κανονικά.
+Σε "faith" και "opinion" βάλε verdict "unproven", και στα claims βάλε μόνο ό,τι στο υλικό μπορεί πράγματι να ελεγχθεί.\n`;
 const P={
- quick:(m,topic)=>`${topic?'Δώσε μια πρώτη εικόνα του θέματος':'Δώσε μια πρώτη ανάγνωση'} από όσα ξέρεις. Αν το υλικό είναι διεύθυνση, βγάλε το θέμα από τις λέξεις της και γράψε τα greeklish κανονικά. Απάντησε ΜΟΝΟ με ένα JSON, χωρίς σκέψη πριν: {"title":"καθαρός τίτλος","claim":"ο κεντρικός ισχυρισμός σε μία πρόταση, ή κενό","lean":"true|mostly|misleading|false|pending","why":"μία σύντομη πρόταση"}. Το "lean" έχει τιμή μόνο για πάγια γεγονότα ή πασίγνωστα hoax. Για ειδήσεις, πρόσωπα, κατηγορίες, αριθμούς ή όποια αμφιβολία βάλε "pending" και στο why πες τι πρέπει να επιβεβαιωθεί.\n${m}`,
+ quick:(m,topic)=>`${topic?'Δώσε μια πρώτη εικόνα του θέματος':'Δώσε μια πρώτη ανάγνωση'} από όσα ξέρεις. Αν το υλικό είναι διεύθυνση, βγάλε το θέμα από τις λέξεις της και γράψε τα greeklish κανονικά. Απάντησε ΜΟΝΟ με ένα JSON, χωρίς σκέψη πριν: {"title":"καθαρός τίτλος","claim":"ο κεντρικός ισχυρισμός σε μία πρόταση, ή κενό","nature":"fact|faith|opinion","lean":"true|mostly|misleading|false|pending","why":"μία σύντομη πρόταση"}. "nature": "faith" για θαύματα, δόγματα, κηρύγματα και ό,τι ανήκει στην πίστη, "opinion" για γνώμες, αλλιώς "fact". Υπόσχεση θεραπείας είναι "fact". Σε faith και opinion το lean είναι "pending" και στο why δεν το λες ούτε αληθινό ούτε ψεύτικο. Το "lean" έχει τιμή μόνο για πάγια γεγονότα ή πασίγνωστα hoax. Για ειδήσεις, πρόσωπα, κατηγορίες, αριθμούς ή όποια αμφιβολία βάλε "pending" και στο why πες τι πρέπει να επιβεβαιωθεί.\n${m}`,
  verify:(m,own,page)=>`Επαλήθευσε το υλικό με αναζήτηση Google. ${page?FIND:''}Προτίμησε πρωτογενείς, ανεξάρτητες πηγές.${own?` Το ${own} δεν μετράει ως απόδειξη για τον εαυτό του.`:''} ${LINES} Με αυτή τη σειρά:
-{"k":"verdict","verdict":"true|mostly|misleading|false|unproven","confidence":"high|medium|low","claim":"ο κεντρικός ισχυρισμός, αυτοτελής","summary":"2 προτάσεις, η απάντηση πρώτη","match":"exact|story|none"}
+{"k":"verdict","nature":"fact|faith|opinion","verdict":"true|mostly|misleading|false|unproven","confidence":"high|medium|low","claim":"ο κεντρικός ισχυρισμός, αυτοτελής","summary":"2 προτάσεις, η απάντηση πρώτη","match":"exact|story|none"}
 {"k":"for",${EV}}
 {"k":"against",${EV}}
 {"k":"missing","text":"πλαίσιο που λείπει"}
 {"k":"claims","text":"άλλος ελέγξιμος ισχυρισμός","why":"γιατί αξίζει έλεγχο"}
 {"k":"next","text":"βήμα επαλήθευσης"}
-Έως 4 for και 4 against, το καθένα από διαφορετικό μέσο, 1 missing, 2 claims, 2 next. Παράλειψε ό,τι δεν υπάρχει. match: "exact" αν είδες την ίδια τη σελίδα, "story" το ίδιο γεγονός αλλού, "none" τίποτα. Αν none, μη μαντέψεις: verdict "unproven". "unproven" και για γνώμες, προβλέψεις ή ανεπαρκείς πηγές. "misleading" όταν τα στοιχεία είναι σωστά αλλά το συμπέρασμα παραπλανά.\n${m}`,
+Έως 4 for και 4 against, το καθένα από διαφορετικό μέσο, 1 missing, 2 claims, 2 next. Παράλειψε ό,τι δεν υπάρχει. match: "exact" αν είδες την ίδια τη σελίδα, "story" το ίδιο γεγονός αλλού, "none" τίποτα. Αν none, μη μαντέψεις: verdict "unproven". "unproven" και για ανεπαρκείς πηγές. ${NATURE} "misleading" όταν τα στοιχεία είναι σωστά αλλά το συμπέρασμα παραπλανά.\n${m}`,
  origin:(m,own)=>`Κάνε έλεγχο προέλευσης και hoax με αναζήτηση Google: ψάξε αν fact-checkers (Ελληνικά Hoaxes, AFP, Snopes, Reuters Fact Check κ.ά.) έχουν ελέγξει τον ισχυρισμό και από πού ξεκίνησε. ${LINES} Με αυτή τη σειρά:
 {"k":"hoax","level":"known|signs|none","text":"αν κυκλοφορεί ως hoax και με ποια μορφή, μία πρόταση"}
 {"k":"tone","level":"neutral|loaded","text":"πώς είναι γραμμένο, ουδέτερα ή με φορτισμένες λέξεις, με 1-2 λέξεις ως παράδειγμα"}
@@ -49,18 +55,18 @@ const OPEN='Στις <πηγες> είναι αποσπάσματα που βρ�
 const O={
  queries:(m,topic)=>`Φτιάξε λέξεις αναζήτησης για ${topic?'το θέμα':'τον κεντρικό ισχυρισμό του υλικού'}. Απάντησε ΜΟΝΟ με ένα JSON: {"claim":"ο ισχυρισμός στα αγγλικά, μία σύντομη πρόταση","pages":["",""],"en":["",""],"el":["",""],"science":false,"news":false}. "pages": τίτλοι λημμάτων της αγγλικής Wikipedia για το αντικείμενο του ισχυρισμού με την κυριολεκτική σημασία, π.χ. "Lightning". Κάθε αναζήτηση έχει 2 έως 4 λέξεις-κλειδιά, ουσιαστικά και ονόματα, χωρίς εισαγωγικά και χωρίς λέξεις όπως myth, μύθος, αλήθεια, ισχύει. Η πρώτη είναι η πιο ειδική, η δεύτερη πιο γενική. Στα ελληνικά βάλε τονισμένες λέξεις. "science": true για υγεία, διατροφή και επιστήμη. "news": true για πρόσφατα γεγονότα και πρόσωπα.\n${m}`,
  verify:(m,own,src)=>`Επαλήθευσε το υλικό. Αν το υλικό είναι άρθρο, ο κεντρικός ισχυρισμός είναι αυτό που υποστηρίζει το ίδιο το άρθρο, όχι ο μύθος που διαψεύδει ούτε μια ερώτηση του τίτλου. ${OPEN}${own?`Το ${own} δεν μετράει ως απόδειξη για τον εαυτό του. `:''}${LINES} Με αυτή τη σειρά:
-{"k":"verdict","verdict":"true|mostly|misleading|false|unproven","confidence":"high|medium|low","claim":"ο κεντρικός ισχυρισμός, αυτοτελής","summary":"2 προτάσεις, η απάντηση πρώτη","match":"story|none"}
+{"k":"verdict","nature":"fact|faith|opinion","verdict":"true|mostly|misleading|false|unproven","confidence":"high|medium|low","claim":"ο κεντρικός ισχυρισμός, αυτοτελής","summary":"2 προτάσεις, η απάντηση πρώτη","match":"story|none"}
 {"k":"evidence","direct":true,"claim_is":"true|false",${SRC}}
 {"k":"missing","text":"πλαίσιο που λείπει"}
 {"k":"claims","text":"άλλος ελέγξιμος ισχυρισμός","why":"γιατί αξίζει έλεγχο"}
 {"k":"next","text":"βήμα επαλήθευσης"}
-"claim_is" λέει τι δείχνει η πηγή για τον ισχυρισμό όπως ακριβώς τον έγραψες στο "claim": "true" αν δείχνει ότι ισχύει, "false" αν τον διαψεύδει, τον λέει μύθο ή τον περιορίζει. "direct": true μόνο αν η πηγή μιλά για το ίδιο γεγονός ή την ίδια δήλωση με το "claim", false αν δίνει απλώς γενικές πληροφορίες για το θέμα. Μια πηγή για παρόμοιο θέμα δεν επιβεβαιώνει τον ισχυρισμό. Το verdict πρέπει να συμφωνεί με τα evidence. Μη γράφεις αριθμούς πηγών μέσα στα κείμενα. Έως 6 evidence, το καθένα από άλλη πηγή, 1 missing, 2 claims, 2 next. "unproven" όταν καμία πηγή δεν μιλά για τον ισχυρισμό, και για γνώμες ή προβλέψεις. "misleading" όταν τα στοιχεία είναι σωστά αλλά το συμπέρασμα παραπλανά. "high" μόνο με τουλάχιστον 2 ανεξάρτητες πηγές που συμφωνούν.\n${m}\n${src}`,
+"claim_is" λέει τι δείχνει η πηγή για τον ισχυρισμό όπως ακριβώς τον έγραψες στο "claim": "true" αν δείχνει ότι ισχύει, "false" αν τον διαψεύδει, τον λέει μύθο ή τον περιορίζει. "direct": true μόνο αν η πηγή μιλά για το ίδιο γεγονός ή την ίδια δήλωση με το "claim", false αν δίνει απλώς γενικές πληροφορίες για το θέμα. Μια πηγή για παρόμοιο θέμα δεν επιβεβαιώνει τον ισχυρισμό. Το verdict πρέπει να συμφωνεί με τα evidence. Μη γράφεις αριθμούς πηγών μέσα στα κείμενα. Έως 6 evidence, το καθένα από άλλη πηγή, 1 missing, 2 claims, 2 next. "unproven" όταν καμία πηγή δεν μιλά για τον ισχυρισμό. ${NATURE} "misleading" όταν τα στοιχεία είναι σωστά αλλά το συμπέρασμα παραπλανά. "high" μόνο με τουλάχιστον 2 ανεξάρτητες πηγές που συμφωνούν.\n${m}\n${src}`,
  origin:(m,src)=>`Κάνε έλεγχο προέλευσης και hoax. ${OPEN}${LINES} Με αυτή τη σειρά:
 {"k":"hoax","level":"known|signs|none","text":"αν κυκλοφορεί ως hoax ή μύθος και με ποια μορφή, μία πρόταση"}
 {"k":"tone","level":"neutral|loaded","text":"πώς είναι γραμμένο, ουδέτερα ή με φορτισμένες λέξεις, με 1-2 λέξεις του υλικού ως παράδειγμα, όχι των πηγών"}
 {"k":"factchecks","rating":"το πόρισμά τους με μία λέξη, στη γλώσσα της απάντησης",${SRC}}
 {"k":"origin","known":true,${SRC}}
-"factchecks" μόνο από πηγή που σημειώνεται ως fact-checker και μόνο για αυτόν τον ισχυρισμό. "origin" μόνο αν μια πηγή λέει από πού ξεκίνησε. "known" μόνο αν το λέει fact-checker. Παράλειψε ό,τι δεν υπάρχει στις πηγές.\n${m}\n${src}`,
+"factchecks" μόνο από πηγή που σημειώνεται ως fact-checker και μόνο για αυτόν τον ισχυρισμό. "origin" μόνο αν μια πηγή λέει από πού ξεκίνησε. "known" μόνο αν το λέει fact-checker. Παράλειψε ό,τι δεν υπάρχει στις πηγές. Μια θρησκευτική αφήγηση, ένας μύθος λαού ή μια γνώμη δεν είναι hoax: βάλε "none".\n${m}\n${src}`,
  topic:(m,src)=>`Ετοίμασε φάκελο έρευνας. ${OPEN}${LINES} Με αυτή τη σειρά:
 {"k":"summary","text":"τι είναι γνωστό, 3 προτάσεις"}
 {"k":"timeline","date":"","text":"","src":1}
@@ -87,6 +93,8 @@ const LINKED = ['for', 'against', 'factchecks', 'origin', 'timeline', 'sources']
 // The model names a number; the address, title and outlet always come from the page that was really read.
 const RATING = { true: 'Αληθές', false: 'Ψευδές', misleading: 'Παραπλανητικό', mostly: 'Κυρίως αληθές', unproven: 'Αναπόδεικτο', unsupported: 'Ατεκμηρίωτο' };
 const tidy = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/\s*\[\d+(?:\s*,\s*\d+)*\]/g, '') : v]));
+// Faith and opinion are their own outcome, whatever verdict came with them.
+const beyond = v => { if (v.nature !== 'faith' && v.nature !== 'opinion') return false; v.verdict = v.nature; v.confidence = ''; return true; };
 export function resolve(items, src) {
   const out = [];
   for (const { src: n, url, claim_is: is, direct, ...raw } of items) {
@@ -100,6 +108,7 @@ export function resolve(items, src) {
   }
   // The verdict must agree with the evidence that is shown under it.
   const v = out.find(i => i.k === 'verdict'); if (!v) return out;
+  if (beyond(v)) { for (const i of out) if (i.k === 'for' || i.k === 'against') i.k = 'sources'; return out.filter(i => i.k !== 'factchecks' && i.k !== 'hoax'); }
   const pro = out.filter(i => i.k === 'for'), con = out.filter(i => i.k === 'against'), outlets = new Set([...pro, ...con].map(i => hostOf(i.url))).size;
   if (v.verdict === 'false' && pro.length && !con.length) for (const i of pro) i.k = 'against';
   else if (v.verdict === 'mostly' && con.length && !pro.length) v.verdict = 'misleading';
@@ -146,7 +155,7 @@ export function attach(found, meta, src) {
   });
 }
 
-function demote(items, en) { for (const i of items) if (i.k === 'verdict' && i.verdict !== 'unproven') { i.verdict = 'unproven'; i.confidence = 'low'; i.summary = (en ? 'No verified sources were found. The AI\'s guess, without sources: ' : 'Δεν βρέθηκαν επαληθευμένες πηγές. Ένδειξη του AI, χωρίς πηγές: ') + (i.summary || ''); } }
+function demote(items, en) { for (const i of items) if (i.k === 'verdict' && !beyond(i) && i.verdict !== 'unproven') { i.verdict = 'unproven'; i.confidence = 'low'; i.summary = (en ? 'No verified sources were found. The AI\'s guess, without sources: ' : 'Δεν βρέθηκαν επαληθευμένες πηγές. Ένδειξη του AI, χωρίς πηγές: ') + (i.summary || ''); } }
 const TASKS = { quick: 1, verify: 1, origin: 1, topic: 1 };
 export default async function handler(req, res) {
   if (!guard(req, res, 120)) return;
@@ -173,7 +182,7 @@ export default async function handler(req, res) {
     }
     let r; try { r = await first(SEARCH, prompt, { image, search: true, ms: 38000 }); } catch (e) { if ([401, 403, 451].includes(e.status)) throw e; r = await first(QUICK, prompt, { image, ms: 15000 }); }
     const all = await sourcesOf(r.meta), src = all.filter(s => s.url), items = attach(objs(r.text), r.meta, all);
-    if (!src.length) demote(items, en);
+    if (!src.length) demote(items, en); else items.filter(i => i.k === 'verdict').forEach(beyond);
     json(res, { items, sources: src, searched: src.length > 0, suggest: String(r.meta.searchEntryPoint?.renderedContent || '').slice(0, 20000) });
   } catch (e) { fail(e.status === 429 ? 429 : 502, { 429: 'rate_limited', 401: 'bad_key', 403: 'bad_key', 451: 'refused' }[e.status] || 'upstream_error'); }
 }
