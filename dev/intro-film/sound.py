@@ -1,8 +1,7 @@
 # The music of the film, and after it the sound of the ending. base = the sound of the earlier 17.5 s film
 import numpy as np,wave,sys
 EN=len(sys.argv)>1
-SR=48000;END=30.5;t=24.95;K=[]
-for i,c in enumerate('Check it first.' if EN else 'Έλεγξέ το πρώτα.'):K.append(t);t+=.17 if c==' ' else .07+.022*((i*7)%4)
+SR=48000;END=29;K=[25.35,26.25]
 w=wave.open('intro.base.wav');a=np.frombuffer(w.readframes(1<<30),'<i2').reshape(-1,2)/32768
 # six more seconds for the services: the bar from 12 to 14 s three times again, joined on the beat with short crossfades
 X_=int(.012*SR);cut=lambda p,q:a[int(p*SR)-X_:int(q*SR)].copy()
@@ -25,15 +24,16 @@ for i in range(4):
 for i in range(32):
     n=int(.06*SR);u=np.arange(n)/SR;z=rng.normal(size=n);z=z-np.convolve(z,np.ones(5)/5,'same');add(12+i*.25,z*np.exp(-u*80),.035 if i%2 else .018,.3)
 # the two pushes of the camera: air that rushes in and falls away
-for f0,g in((27.05,.3),(27.95,.2)):
+for f0,g in((25.35,.3),(26.25,.2)):
     n=int(.75*SR);u=np.arange(n)/SR-.14;z=rng.normal(size=(n));z=np.convolve(z,np.ones(14)/14,'same');add(f0-.14,z*np.where(u<0,np.exp(u*22),np.exp(-u*8)),g);add(f0,np.sin(2*np.pi*(46*(u+.14)+5*(1-np.exp(-(u+.14)*16))))*np.exp(-(u+.14)*9),g*.9)
-# one tick for each letter
-for i,k in enumerate(K):
-    n=int(.05*SR);u=np.arange(n)/SR;z=rng.normal(size=n);z=z-np.convolve(z,np.ones(9)/9,'same');add(k,z*np.exp(-u*190)+.5*np.sin(2*np.pi*(190+rng.integers(0,50))*u)*np.exp(-u*95),.14,-.4+.04*i)
+# the mouse: press and release
+for k in K:
+    for d,f,v in((-.02,2100,.3),(.075,2900,.17)):
+        n=int(.03*SR);u=np.arange(n)/SR;z=rng.normal(size=n);z=z-np.convolve(z,np.ones(7)/7,'same');add(k+d,(z*.7+np.sin(2*np.pi*f*u))*np.exp(-u*260),v)
 # the light that fails: a short buzz with each dip, and a bell as the two pictures meet
-for f0,g,f in((27.05,.15,587.33),(27.95,.11,880)):
+for f0,g,f in((25.35,.15,587.33),(26.25,.11,880)):
     for d in(0,.17):
         n=int(.13*SR);u=np.arange(n)/SR;b=np.sign(np.sin(2*np.pi*100*u))*.5+rng.normal(size=n)*.5;add(f0+d,np.convolve(b,np.ones(5)/5,'same')*np.minimum(1,u/.004)*np.exp(-u*26),g)
     n=int(2.1*SR);u=np.arange(n)/SR;add(f0+.3,(np.sin(2*np.pi*f*u)+.35*np.sin(2*np.pi*f*2.01*u)*np.exp(-u*3))*np.minimum(1,u/.006)*np.exp(-u*2.4),.12)
-o[-int(.15*SR):]*=np.linspace(1,0,int(.15*SR))[:,None];print('peak',abs(o).max(),'typed',round(t,2))
+o[-int(.15*SR):]*=np.linspace(1,0,int(.15*SR))[:,None];print('peak',abs(o).max())
 v=wave.open('music-en.wav' if EN else 'music.wav','w');v.setnchannels(2);v.setsampwidth(2);v.setframerate(SR);v.writeframes((np.clip(o,-1,1)*32767).astype('<i2').tobytes())
