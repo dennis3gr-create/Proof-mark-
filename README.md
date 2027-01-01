@@ -2,7 +2,7 @@
 
 **Άνοιξε την εφαρμογή:** https://proof-mark.vercel.app (χωρίς σύνδεση)
 
-**Τηλεοπτική διαφήμιση:** https://proof-mark.vercel.app/spot-tv.mp4 (26″, 16:9, μουσική και ήχοι, χωρίς φωνή). Πηγή: `dev/ad/`
+**Τηλεοπτική διαφήμιση:** https://proof-mark.vercel.app/spot-tv.mp4 (27″, 16:9, μουσική και ήχοι, χωρίς φωνή). Πηγή: `dev/ad/`
 
 **Διαφημιστικό spot:** https://proof-mark.vercel.app/spot-ufo.mp4 (26″, διάλογος με δύο συνθετικές φωνές). Πρώτη εκδοχή: https://proof-mark.vercel.app/spot.mp4
 

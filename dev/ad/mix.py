@@ -2,7 +2,7 @@
 import numpy as np,json,sys
 from scipy.signal import resample_poly
 import soundfile as sf
-src=open('/home/claude/proof-mark-/media/music.py').read();exec(src.split('# the lie runs')[0].replace('D=13.0','D=26.0'));END=26
+src=open('/home/claude/proof-mark-/media/music.py').read();exec(src.split('# the lie runs')[0].replace('D=13.0','D=27.0'));END=27
 fxd=src[src.index('fx=np.zeros'):src.index('for i,(a,d,g) in enumerate(GL)')];exec("hs=lambda x:(np.sin(x*127.1)*43758.5453)%1\n"+fxd)
 L=sys.argv[1];VO=dict(a1=.75,a2=2.5,b=5.0,c=8.6,d=11.65,e=14.85,f=18.35,g1=22.14,g2=22.98)
 if 'voice' not in sys.argv:VO={} # the advert plays with music and effects only. "mix.py el voice" brings the voice back
@@ -16,10 +16,10 @@ def pad(ch,t0,d,g,cut=1500):
     for i,m in enumerate(ch):add(strings(m,d,.5,.6,cut),t0,g,(-.5,.5,-.25,.25)[i%4])
 Bm,G_,D_,A_,Em=(47,54,59,62),(43,55,59,62),(50,57,62,66),(45,57,61,64),(40,52,59,67)
 # 0-2.35 the post spreads: a clock that runs faster and faster. Then silence for the question
-add(piano(47,2.4),.05,.5);add(piano(66,2),.05,.25)
+add(piano(47,2.4),.34,.5);add(piano(66,2),.34,.25)
 t=.7;g=.1
 while t<2.3:add(pluck((59,62,66,71)[int(t*8)%4]),t,g,(-.4,.4)[int(t*16)%2]);t+=max(.0625,.25-.11*(t-.7));g+=.008
-pad(Bm,.1,2.3,.07);add(swell(1.5),.85,.3)
+pad(Bm,.3,2.1,.07);add(swell(1.5),.85,.3)
 add(taiko(1.2,50),2.38,.7);add(sub(1.8),2.38,.45,send=.1);add(piano(66,2),3.25,.3);add(piano(59,2),3.3,.3)
 add(swell(.9),4.1,.25)
 # 5-17.7 the groove: two bars for each chord
@@ -67,7 +67,8 @@ for k,a in VO.items():
 t=T(1.9);ir=np.stack([flt(rng.normal(size=len(t)),5000)*np.exp(-3.6*t) for _ in'lr'],1);ir/=np.sqrt((ir**2).sum(0));conv=lambda b,h:np.stack([fftconvolve(flt(b[:,c],180,'high'),h[:,c])[:n] for c in(0,1)],1)
 mus=dry+.7*conv(wet,ir);mus/=np.percentile(abs(mus),99.7);lv=np.clip(np.sqrt(np.maximum(0,flt(vo.mean(1)**2,4)))/.10,0,1);duck=(1-.66*lv)[:,None]
 short=ir*np.exp(-9*T(1.9))[:,None];bgd=mus*.43*duck+fx*.75*(1-.45*lv)[:,None];gl=np.ones(n);q=int(21.9*sr);gl[q:]=.42;gl[q-int(.25*sr):q]=np.linspace(1,.42,int(.25*sr));bgd*=gl[:,None] # the end is softer than the film
-mix=bgd+vo*1.7+.07*conv(vo,short);mix=np.tanh(mix*(.95 if VO else 1.55));mix/=abs(mix).max()/.9;k=int(.4*sr);mix[-k:]*=(np.linspace(1,0,k)**1.5)[:,None]
+mix=bgd+vo*1.7+.07*conv(vo,short);mix=np.tanh(mix*(.95 if VO else 1.55));mix/=abs(mix).max()/.9;k=int(1.5*sr);z=int(.12*sr);mix[-k-z:-z]*=(np.cos(np.linspace(0,np.pi/2,k))**1.4)[:,None];mix[-z:]=0 # silence at both ends, so that the loop has no click
+z=int(.1*sr);mix[:z]=0;mix[z:z+800]*=np.linspace(0,1,800)[:,None]
 wavfile.write(f'mix_{L}.wav',sr,(mix*32767).astype(np.int16))
 d=json.load(open(f'dur_{L}.json'))
 for k,a in VO.items():i,j=int(a*sr),int((a+d[k])*sr);print(k,f'{a:.2f}-{a+d[k]:.2f}','φωνή πάνω από μουσική %.0f dB'%(20*np.log10(1.7*np.sqrt((vo[i:j]**2).mean())/np.sqrt((bgd[i:j]**2).mean()))))

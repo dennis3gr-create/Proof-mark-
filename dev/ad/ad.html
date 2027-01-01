@@ -26,9 +26,9 @@ const ZOOM=t=>mix(mix(1,.17,io(P(t,.75,2.5))),1,io(P(t,4.15,5)));
 function share(t){if(t>6.75)return;const z=ZOOM(t)*(1+.02*Math.sin(t*1.3)),dim=mix(1,.13,io(P(t,2.35,2.7)))*(1-io(P(t,4.15,4.7))),cx=mix(W/2,PIC.x,io(P(t,4.2,5))),cy=mix(H/2,PIC.y,io(P(t,4.2,5)));
  const nx=WIDE?8:5,ny=WIDE?7:13;for(let j=-ny;j<=ny;j++)for(let i=-nx;i<=nx;i++){if(!i&&!j)continue;const d=Math.hypot(i,j*.62),u=t-.62-d*.155-rnd(i*31+j)*.12;if(u<0)continue;const x=cx+i*780*z+(j&1?390*z:0),y=cy+j*490*z;if(x<-420*z||x>W+420*z||y<-280*z||y>H+280*z)continue;post(x,y,z*back(u/.34),dim*cl(u/.1),{c:['#9db8a6','#e7b04c','#d98a95','#7ea4d6','#b49bd0'][Math.floor(rnd(i*7+j*13)*5)]})}
  // the one in the middle stays: it goes into the yellow box of the app
- const box=io(P(t,4.75,5.25)),e=back(t/.45),gone=io(P(t,6.3,6.75)),a=t>2.35&&t<4.2?Math.max(dim,.13):t<2.5?dim:1;if(gone>=1)return;const zz=z*e*(1-gone),yb=cy-(1-e)*60;
+ const box=io(P(t,4.75,5.25)),e=back((t-REST)/.5),gone=io(P(t,6.3,6.75)),a=t>2.35&&t<4.2?Math.max(dim,.13):t<2.5?dim:1;if(gone>=1)return;const zz=z*e*(1-gone),yb=cy-(1-e)*60;
  if(box>0){X.save();X.translate(cx,yb);X.scale(zz*(.9+.1*box),zz*(.9+.1*box));X.globalAlpha=box;X.shadowColor='#000a';X.shadowBlur=80;X.shadowOffsetY=36;RR(-400,-255,800,682,76,lin(0,-255,0,427,'#ffea75','#ffd824'));X.shadowColor='transparent';const pr=t>5.72&&t<5.9?.95:1;X.translate(0,322);X.scale(pr,pr);RR(-360,-66,720,132,44,t>5.72?'#0c0e0c':K);F(800,66);X.fillStyle=Y;X.textAlign='center';X.fillText(S.go,0,23);X.textAlign='left';X.restore()}
- post(cx,yb,zz,a);
+ post(cx,yb,zz,a*cl((t-REST)/.14));
  if(t>5.1&&t<6.3){const u=out(P(t,5.1,5.65)),px=mix(cx+520,cx+70,u),py=mix(cy+760,cy+332,u),pr=t>5.7&&t<5.88?.86:1;if(t>5.72){const q=P(t,5.72,6.15);X.save();X.globalAlpha=1-q;X.strokeStyle=I;X.lineWidth=9*(1-q);X.beginPath();X.arc(px,py,20+150*out(q),0,TAU);X.stroke();X.restore()}X.save();X.globalAlpha=1-P(t,6.02,6.25);X.translate(px,py);X.scale(3.5*pr,3.5*pr);X.shadowColor='#0009';X.shadowBlur=18;X.shadowOffsetY=7;const q=new Path2D('M0 0V27l6.500-6 4.400 10 4.600-2-4.400-9.800H20z');X.lineWidth=3.5;X.strokeStyle='#fff';X.lineJoin='round';X.stroke(q);X.shadowColor='transparent';X.fillStyle='#0c0e0c';X.fill(q);X.restore()}}
 // ---- the sources become the ring
 const SL=[1,4,5,10,14,17,20],M=(k,on)=>({all:SL.map(n=>({n,k})),n:7,pro:0,con:0,d:74}),ang=n=>(n/24-.25)*TAU,Z=WIDE?3.3:3.45;
@@ -55,23 +55,25 @@ function seal2(t){if(t<17.72||t>21.9)return;const o=io(P(t,17.72,18.3));X.save()
  const o_={al:'center',x:W/2,w:WIDE?1500:850,col:K};words([S.see],18.3,21.75,t,{...o_,y:WIDE?118:610,max:WIDE?92:80,wt:500});words([S.dec],19.55,21.75,t,{...o_,y:WIDE?228:728,max:WIDE?140:136,wt:800});X.restore()}
 // ---- logo
 function two(x,y,r,d,lw,col,eye){const h=d<2*r?Math.sqrt(r*r-d*d/4):0;if(h){X.fillStyle=eye;X.fill(new Path2D(`M${x} ${y-h}A${r} ${r} 0 0 1 ${x} ${y+h}A${r} ${r} 0 0 1 ${x} ${y-h}z`))}X.strokeStyle=col;X.lineWidth=lw;for(const s of[-1,1]){X.beginPath();X.arc(x+s*d/2,y,r,0,TAU);X.stroke()}}
-const fsz=WIDE?250:164,A=21.62,B=23.86,END=26,C1=23.1;
+const fsz=WIDE?250:164,A=21.62,B=23.86,END=27,C1=23.1;
+// The loop: the film begins and ends with the same still, empty ground (REST), so that the jump back to the start cannot be seen
+const REST=.3;
 // The click switches the yellow on. LAMP is its light: two small dips like a lamp that starts, then steady with a breath (wiggle)
 const LAMP=u=>u<0?0:cl(u/.04)*(1-.62*Math.exp(-(((u-.11)/.028)**2))-.34*Math.exp(-(((u-.27)/.032)**2))-.14*Math.exp(-(((u-.52)/.04)**2)))*(1+.02*Math.sin(u*9)+.014*Math.sin(u*23));
 // inertial bounce, as the expression in After Effects: amplitude * sin(freq * time) / e^(decay * time)
 const inertia=(u,amp,freq,decay)=>u<=0?0:amp*Math.sin(u*freq*TAU)/Math.exp(decay*u);
 let EYE={x:W/2,y:H/2};
 function logo(t){if(t<21.35)return;const o=io(P(t,21.35,21.85)),cy=H/2-(WIDE?20:30);X.save();X.beginPath();X.arc(W/2,cy,o*Math.hypot(W,H)*.6,0,TAU);X.clip();bg(0,t);
- const bye=ei(P(t,END-.55,END-.08)),fs=WIDE?250:164,z=fs*.84/20;F(600,fs);const w1=X.measureText('pr').width,w2=X.measureText('fmark').width,tot=w1+w2+30*z+6,x0=W/2-tot/2,cx=x0+w1+3+15*z,y=cy-fs*.285,u=t-A;
+ const bye=io(P(t,END-1.15,END-REST-.1)),gone=io(P(t,END-.95,END-REST)),fs=WIDE?250:164,z=fs*.84/20;F(600,fs);const w1=X.measureText('pr').width,w2=X.measureText('fmark').width,tot=w1+w2+30*z+6,x0=W/2-tot/2,cx=x0+w1+3+15*z,y=cy-fs*.285,u=t-A;
  // the small zoom of the click is in strike()
  const hit=a=>{const q=t-a;return q<0?0:.16*Math.exp(-q*4.2)*cl(q/.05)},zo=1+hit(A+.42)*.5+.018*P(t,A,END);X.translate(W/2,cy);X.scale(zo,zo);X.translate(-W/2,-cy);
  EYE={x:cx,y};const k=t-C1,L=LAMP(k)*(1-bye);
  // warm light close to the eye, so that the dark green stays clean
  if(L>0){for(const[q,a]of[[fs*1.35,.36],[fs*3,.10]]){const g=X.createRadialGradient(cx,y,0,cx,y,q);g.addColorStop(0,`rgba(255,236,150,${a*L*(1+.7*Math.exp(-k*3))})`);for(const[v,f]of[[.25,.62],[.5,.27],[.75,.07]])g.addColorStop(v,`rgba(255,236,150,${a*L*(1+.7*Math.exp(-k*3))*f})`);g.addColorStop(1,'rgba(255,236,150,0)');X.fillStyle=g;X.fillRect(0,0,W,H)}}
- const e=u<.42?ei(u/.42):1,d=mix(900,9.4*z,e)+bye*1100+(u>.42?Math.sin((u-.42)*30)*Math.exp(-(u-.42)*9)*40:0)+inertia(k,z*2.3,2.6,5)-(k>-.09&&k<0?z*1.1*(1+k/.09):0);
- if(u>0){two(cx,y,8.6*z,d,2.7*z,I,'#fffdf21c');if(L>0){X.save();X.globalAlpha=cl(L);X.beginPath();two(cx,y,8.6*z,d,2.7*z,I,Y);X.restore();if(L<1)two(cx,y,8.6*z,d,2.7*z,I,'#0000')}}
- const lt=(s,x,dir)=>{let px=x;const cs=[...s];cs.forEach((c,i)=>{const k=dir<0?cs.length-1-i:i,q=u-.42-k*.035,v=back(q/.4);if(q>0){X.globalAlpha=cl(q/.08)*(1-bye);X.fillStyle=I;const w=k-.03-(dir<0?cs.length-1-i:i)*.035;X.fillText(c,px-dir*(1-v)*120-dir*bye*90+dir*inertia(w,fs*.05,2.6,5),cy+inertia(w,-fs*.055,2.6,5))}px+=X.measureText(c).width});X.globalAlpha=1};F(600,fs);lt('pr',x0,-1);lt('fmark',x0+w1+30*z+6,1);
- words([S.sub],B,END-.1,t,{al:'center',x:W/2,y:cy+(WIDE?150:118),w:WIDE?1100:800,max:WIDE?92:76,wt:300});X.restore()}
+ const e=u<.42?ei(u/.42):1,d=mix(900,9.4*z,e)*(1-gone)+(u>.42?Math.sin((u-.42)*30)*Math.exp(-(u-.42)*9)*40:0)+inertia(k,z*2.3,2.6,5)-(k>-.09&&k<0?z*1.1*(1+k/.09):0);
+ if(u>0&&gone<1){X.save();X.translate(cx,y);X.scale(1-.55*gone,1-.55*gone);X.translate(-cx,-y);X.globalAlpha=1-gone;two(cx,y,8.6*z,d,2.7*z,I,'#fffdf21c');if(L>0){X.save();X.globalAlpha=cl(L/(1-bye||1))*(1-gone);X.beginPath();two(cx,y,8.6*z,d,2.7*z,I,Y);X.restore();if(L<1)two(cx,y,8.6*z,d,2.7*z,I,'#0000')}X.restore()}
+ const lt=(s,x,dir)=>{let px=x;const cs=[...s];cs.forEach((c,i)=>{const k=dir<0?cs.length-1-i:i,q=u-.42-k*.035,v=back(q/.4);if(q>0){X.globalAlpha=cl(q/.08)*(1-io(P(t,END-1.15+i*.02,END-.7+i*.02)));X.fillStyle=I;const w=k-.03-(dir<0?cs.length-1-i:i)*.035;X.fillText(c,px-dir*(1-v)*120-dir*bye*16+dir*inertia(w,fs*.05,2.6,5),cy+inertia(w,-fs*.055,2.6,5))}px+=X.measureText(c).width});X.globalAlpha=1};F(600,fs);lt('pr',x0,-1);lt('fmark',x0+w1+30*z+6,1);
+ words([S.sub],B,END-.95,t,{al:'center',x:W/2,y:cy+(WIDE?150:118),w:WIDE?1100:800,max:WIDE?92:76,wt:300});X.restore()}
 // ---- one soft click on the logo: a small breath of the camera, a hint of glitch, and a light that passes over the letters
 const pic=document.createElement('canvas'),one=document.createElement('canvas');pic.width=one.width=W;pic.height=one.height=H;const ARW=new Path2D('M0 0V27l6.500-6 4.400 10 4.600-2-4.400-9.800H20z');
 const OUTRO=t=>t>=C1-.1&&t<24.75;
@@ -91,7 +93,7 @@ function draw(t){X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.textAlign='left';
  if(t>2.3&&t<4.5)words(S.q,2.5,4.42,t,{x:W/2,y:H/2,al:'center',w:WIDE?1300:880,max:WIDE?230:176,last:Y});
  words(S.src,5.15,8.15,t,{max:128});words(S.own,8.62,11.45,t,{max:128});words(S.pt,11.62,14.35,t,{max:128});words(S.join,14.8,17.8,t,{max:128});seal2(t);logo(t);strike(t)}
 // motion blur where things move fast: the mean of several moments inside the open shutter
-const acc=document.createElement('canvas');acc.width=W;acc.height=H;const Q=acc.getContext('2d'),FAST=[[.7,2.5],[4.1,5.1],[6.25,8.4],[15.5,16.4],[17.7,18.7],[21.3,22.3],[22.15,23],[25.4,26]];
+const acc=document.createElement('canvas');acc.width=W;acc.height=H;const Q=acc.getContext('2d'),FAST=[[REST,REST+.35],[.7,2.5],[4.1,5.1],[6.25,8.4],[15.5,16.4],[17.7,18.7],[21.3,22.3],[22.15,23]];
 window.shot=(n,q=.95,fps=30)=>{const t=n/fps,N=!OUTRO(t)&&FAST.some(([a,b])=>t>=a&&t<=b)?7:1;if(N===1){draw(t);return cv.toDataURL('image/jpeg',q).split(',')[1]}for(let i=0;i<N;i++){draw(t+(i/N-.5)*.55/fps);Q.globalAlpha=1/(i+1);Q.drawImage(cv,0,0)}return acc.toDataURL('image/jpeg',q).split(',')[1]};
 const ready=Promise.all([300,500,600,700,800].flatMap(w=>[document.fonts.load(w+' 40px G','Αβ'),document.fonts.load(w+' 40px G','Ab')]));
 </script>
