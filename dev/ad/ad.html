@@ -56,29 +56,35 @@ function seal2(t){if(t<17.72||t>21.9)return;const o=io(P(t,17.72,18.3));X.save()
 // ---- logo
 function two(x,y,r,d,lw,col,eye){const h=d<2*r?Math.sqrt(r*r-d*d/4):0;if(h){X.fillStyle=eye;X.fill(new Path2D(`M${x} ${y-h}A${r} ${r} 0 0 1 ${x} ${y+h}A${r} ${r} 0 0 1 ${x} ${y-h}z`))}X.strokeStyle=col;X.lineWidth=lw;for(const s of[-1,1]){X.beginPath();X.arc(x+s*d/2,y,r,0,TAU);X.stroke()}}
 const fsz=WIDE?250:164,A=21.62,B=23.86,END=26,C1=23.1;
+// The click switches the yellow on. LAMP is its light: two small dips like a lamp that starts, then steady with a breath (wiggle)
+const LAMP=u=>u<0?0:cl(u/.04)*(1-.62*Math.exp(-(((u-.11)/.028)**2))-.34*Math.exp(-(((u-.27)/.032)**2))-.14*Math.exp(-(((u-.52)/.04)**2)))*(1+.02*Math.sin(u*9)+.014*Math.sin(u*23));
+// inertial bounce, as the expression in After Effects: amplitude * sin(freq * time) / e^(decay * time)
+const inertia=(u,amp,freq,decay)=>u<=0?0:amp*Math.sin(u*freq*TAU)/Math.exp(decay*u);
+let EYE={x:W/2,y:H/2};
 function logo(t){if(t<21.35)return;const o=io(P(t,21.35,21.85)),cy=H/2-(WIDE?20:30);X.save();X.beginPath();X.arc(W/2,cy,o*Math.hypot(W,H)*.6,0,TAU);X.clip();bg(0,t);
  const bye=ei(P(t,END-.55,END-.08)),fs=WIDE?250:164,z=fs*.84/20;F(600,fs);const w1=X.measureText('pr').width,w2=X.measureText('fmark').width,tot=w1+w2+30*z+6,x0=W/2-tot/2,cx=x0+w1+3+15*z,y=cy-fs*.285,u=t-A;
  // the small zoom of the click is in strike()
  const hit=a=>{const q=t-a;return q<0?0:.16*Math.exp(-q*4.2)*cl(q/.05)},zo=1+hit(A+.42)*.5+.018*P(t,A,END);X.translate(W/2,cy);X.scale(zo,zo);X.translate(-W/2,-cy);
- const g=X.createRadialGradient(cx,y,10,cx,y,620);g.addColorStop(0,`rgba(255,226,61,${(.2*cl(u/.5)+.35*hit(A+.42)*6+.22*hit(C1)*6)*(1-bye)})`);g.addColorStop(1,'rgba(255,226,61,0)');X.fillStyle=g;X.fillRect(0,0,W,H);
- const e=u<.42?ei(u/.42):1,d=mix(900,9.4*z,e)+bye*1100+(u>.42?Math.sin((u-.42)*30)*Math.exp(-(u-.42)*9)*40:0);if(u>0)two(cx,y,8.6*z,d,2.7*z,I,Y);
- const lt=(s,x,dir)=>{let px=x;const cs=[...s];cs.forEach((c,i)=>{const k=dir<0?cs.length-1-i:i,q=u-.42-k*.035,v=back(q/.4);if(q>0){X.globalAlpha=cl(q/.08)*(1-bye);X.fillStyle=I;X.fillText(c,px-dir*(1-v)*120-dir*bye*90,cy)}px+=X.measureText(c).width});X.globalAlpha=1};F(600,fs);lt('pr',x0,-1);lt('fmark',x0+w1+30*z+6,1);
+ EYE={x:cx,y};const k=t-C1,L=LAMP(k)*(1-bye);
+ // warm light close to the eye, so that the dark green stays clean
+ if(L>0){for(const[q,a]of[[fs*1.35,.36],[fs*3,.10]]){const g=X.createRadialGradient(cx,y,0,cx,y,q);g.addColorStop(0,`rgba(255,236,150,${a*L*(1+.7*Math.exp(-k*3))})`);for(const[v,f]of[[.25,.62],[.5,.27],[.75,.07]])g.addColorStop(v,`rgba(255,236,150,${a*L*(1+.7*Math.exp(-k*3))*f})`);g.addColorStop(1,'rgba(255,236,150,0)');X.fillStyle=g;X.fillRect(0,0,W,H)}}
+ const e=u<.42?ei(u/.42):1,d=mix(900,9.4*z,e)+bye*1100+(u>.42?Math.sin((u-.42)*30)*Math.exp(-(u-.42)*9)*40:0)+inertia(k,z*2.3,2.6,5)-(k>-.09&&k<0?z*1.1*(1+k/.09):0);
+ if(u>0){two(cx,y,8.6*z,d,2.7*z,I,'#fffdf21c');if(L>0){X.save();X.globalAlpha=cl(L);X.beginPath();two(cx,y,8.6*z,d,2.7*z,I,Y);X.restore();if(L<1)two(cx,y,8.6*z,d,2.7*z,I,'#0000')}}
+ const lt=(s,x,dir)=>{let px=x;const cs=[...s];cs.forEach((c,i)=>{const k=dir<0?cs.length-1-i:i,q=u-.42-k*.035,v=back(q/.4);if(q>0){X.globalAlpha=cl(q/.08)*(1-bye);X.fillStyle=I;const w=k-.03-(dir<0?cs.length-1-i:i)*.035;X.fillText(c,px-dir*(1-v)*120-dir*bye*90+dir*inertia(w,fs*.05,2.6,5),cy+inertia(w,-fs*.055,2.6,5))}px+=X.measureText(c).width});X.globalAlpha=1};F(600,fs);lt('pr',x0,-1);lt('fmark',x0+w1+30*z+6,1);
  words([S.sub],B,END-.1,t,{al:'center',x:W/2,y:cy+(WIDE?150:118),w:WIDE?1100:800,max:WIDE?92:76,wt:300});X.restore()}
 // ---- one soft click on the logo: a small breath of the camera, a hint of glitch, and a light that passes over the letters
 const pic=document.createElement('canvas'),one=document.createElement('canvas');pic.width=one.width=W;pic.height=one.height=H;const ARW=new Path2D('M0 0V27l6.500-6 4.400 10 4.600-2-4.400-9.800H20z');
 const OUTRO=t=>t>=C1-.1&&t<24.75;
 function strike(t){const CX=W/2,CY=H/2-(WIDE?20:30),u=t-C1;
- if(u>=0&&t<24.75){const z=1+.035*out(u/.14)*(1-io(P(u,.14,1.1))),q=pic.getContext('2d');q.globalCompositeOperation='source-over';q.globalAlpha=1;X.setTransform(1,0,0,1,0,0);
+ if(u>=0&&t<24.75){const z=1+.04*out(u/.14)*(1-io(P(u,.14,1.2))),q=pic.getContext('2d');q.globalCompositeOperation='source-over';q.globalAlpha=1;X.setTransform(1,0,0,1,0,0);
   if(z>1.0005){q.drawImage(cv,0,0);X.drawImage(pic,CX-CX*z,CY-CY*z,W*z,H*z)}
   // the glitch is only a hint: two short moments, a few pixels wide, with thin strips
-  const g=u<.13?1-u/.13:u>.3&&u<.4?.55:0;if(g){const f=Math.floor(u*30),sp=(WIDE?2.6:2.2)*g,bh=WIDE?300:220,top=CY-fsz*.95;q.drawImage(cv,0,0);const o=one.getContext('2d');X.fillStyle='#000';X.fillRect(0,0,W,H);for(const[c,s]of[['#ff3030',1],['#00cfcf',-1]]){o.globalCompositeOperation='source-over';o.drawImage(pic,0,0);o.globalCompositeOperation='multiply';o.fillStyle=c;o.fillRect(0,0,W,H);X.globalCompositeOperation='lighter';X.drawImage(one,s*sp,0)}X.globalCompositeOperation='source-over';X.globalAlpha=.45;X.drawImage(pic,0,0);X.globalAlpha=1;
+  const g=u<.13?1-u/.13:u>.3&&u<.4?.55:0;if(g){const f=Math.floor(u*30),sp=(WIDE?2.2:1.9)*g,bh=WIDE?300:220,top=CY-fsz*.95;q.drawImage(cv,0,0);const o=one.getContext('2d');X.fillStyle='#000';X.fillRect(0,0,W,H);for(const[c,s]of[['#ff3030',1],['#00cfcf',-1]]){o.globalCompositeOperation='source-over';o.drawImage(pic,0,0);o.globalCompositeOperation='multiply';o.fillStyle=c;o.fillRect(0,0,W,H);X.globalCompositeOperation='lighter';X.drawImage(one,s*sp,0)}X.globalCompositeOperation='source-over';X.globalAlpha=.45;X.drawImage(pic,0,0);X.globalAlpha=1;
    q.drawImage(cv,0,0);for(let b=0;b<2;b++){const y=Math.round(top+rnd(f*7+b*13)*bh),h=WIDE?6:5;X.drawImage(pic,8,y,W-16,h,8+(rnd(f*5+b*3)-.5)*(WIDE?20:16)*g,y,W-16,h)}}
-  // a soft flicker around the logo, like a lamp that settles: three small dips, each weaker than the one before, spread over more than a second
-  const dip=[[.10,.34],[.43,.24],[.80,.13]].reduce((m,[a,k])=>Math.max(m,k*Math.exp(-(((u-a)/.035)**2))),0);if(dip>.01){const R0=WIDE?900:760,g=X.createRadialGradient(CX,CY,fsz,CX,CY,R0);g.addColorStop(0,`rgba(11,14,12,${dip})`);g.addColorStop(1,'rgba(11,14,12,0)');X.fillStyle=g;X.fillRect(0,0,W,H)}
   // the light runs through the letters once: white turns yellow where it passes
   const p=P(t,C1+.45,C1+1.35);if(p>0&&p<1){const x=mix(-W*.12,W*1.12,p),w=WIDE?230:170;X.save();X.globalCompositeOperation='darken';X.transform(1,0,-.35,1,CY*.35,0);X.fillStyle=lin(x-w,0,x+w,0,'#ffffff','#ffe58a','#ffffff');X.fillRect(x-w,CY-400,2*w,800);X.restore()}}
  // the pointer stays sharp on top: it comes slowly, clicks, rests and leaves
- if(t>22.15&&t<24.75){const a=io(P(t,22.15,23)),b=io(P(t,23.75,24.7)),pr=u<-.1?0:u<0?(u+.1)/.1:Math.max(0,1-u/.25),x=mix(CX+W*.36,CX+(WIDE?40:26),a)+b*W*.3,y=mix(CY+H*.3,CY-(WIDE?24:12),a)+b*H*.24+Math.sin(PI*a)*26;
+ if(t>22.15&&t<24.75){const a=io(P(t,22.15,23)),b=io(P(t,23.5,24.45)),pr=u<-.1?0:u<0?(u+.1)/.1:Math.max(0,1-u/.25),fl=1-pr,ox=EYE.x,oy=EYE.y+fsz*.06,x=mix(CX+W*.38,ox,a)+inertia(t-22.97,-9,2.2,9)*(1-b)+b*W*.42+(1-b)*fl*Math.sin(t*3.1)*1.6,y=mix(CY+H*.3,oy,a)+Math.sin(PI*a)*34+b*H*.3+(1-b)*fl*Math.sin(t*2.3+1)*1.6;
   if(u>0&&u<.7){const q=u/.7;X.save();X.globalAlpha=(1-q)*.7;X.strokeStyle=Y;X.lineWidth=4*(1-q)+1;X.beginPath();X.arc(x,y,12+(WIDE?120:96)*out(q),0,TAU);X.stroke();X.restore()}
   const z=(WIDE?3.2:3.3)*(1-.12*pr);X.save();X.globalAlpha=cl(P(t,22.15,22.5))*(1-P(t,24.35,24.7));X.translate(x,y);X.scale(z,z);X.shadowColor='#0008';X.shadowBlur=16;X.shadowOffsetY=7;X.lineJoin='round';X.lineWidth=2.6;X.strokeStyle='#0c0e0c';X.stroke(ARW);X.shadowColor='transparent';X.fillStyle='#fff';X.fill(ARW);X.restore()}}
 function draw(t){X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.textAlign='left';bg(0,t);share(t);ringScene(t);
