@@ -166,7 +166,7 @@ html.hc .gg u:not(.on){opacity:.3}html.hc :is(.gg>div,.rt){background:#000!impor
 #toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:4px 20px;border-radius:14px;display:flex;gap:16px;align-items:center;min-height:44px}#toast button{text-decoration:underline}
 @media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.time li{grid-template-columns:minmax(0,1fr);gap:4px}}
 </style>
-<div class="w"><div class="top"><button class="t" id="back">← Νέος έλεγχος</button><span id="clock"></span><button class="t" id="stop" hidden>Διακοπή</button></div><div id="prog" hidden><i></i></div><div id="steps" hidden></div><div id="ld" hidden aria-hidden="true"><svg viewBox="-5 -7 44 38" fill="none"><ellipse id="lds" cx="17" cy="26.500" rx="13" ry="1.700" fill="currentColor"/><g id="ldj"><use href="#ldr" y="1.700" class="eg"/><g id="ldr"><path fill="var(--le)"/><circle r="8.600" stroke="var(--ls)" stroke-width="2.900"/><circle r="8.600" stroke="var(--ls)" stroke-width="2.900"/></g></g></svg></div></div>
+<div class="w"><div class="top"><button class="t" id="back">← Νέος έλεγχος</button><span id="clock"></span><button class="t" id="stop" hidden>Διακοπή</button></div><div id="prog" hidden><i></i></div><div id="steps" hidden></div><div id="ld" hidden aria-hidden="true"><svg viewBox="0 0 34 20" fill="none"><path fill="#ffdf2e"/><circle r="8.600" cy="10"/><circle r="8.600" cy="10"/></svg></div></div>
 <div class="w pg"><div id="more" hidden><h3>Τι γράφει η σελίδα;</h3><p class="m">Η σελίδα δεν διαβάστηκε αυτόματα. Επικόλλησε λίγα λόγια από το κείμενο ή βάλε ένα στιγμιότυπο.</p><textarea id="mt" aria-label="Τίτλος ή κείμενο της σελίδας"></textarea><div class="row"><button class="go" id="mg">Έλεγχος</button><label class="shotb" id="ms" hidden>Στιγμιότυπο<input type="file" id="mf" accept="image/*"></label></div></div><div id="cb"></div></div></section>
 <style>
 /* desktop: two columns, inline navigation, menu as a side panel */
@@ -231,9 +231,9 @@ html:not(.hc) #ex button{--e:light-dark(#dcc566,#2b2509);margin-bottom:6px;box-s
 html:not(.hc) :is(#paste,.box .pic,.bar .go:not(:disabled)):active{transform:translateY(3px);box-shadow:inset 0 1px 0 #fff6,0 1px 0 var(--k,#b99a1e),0 3px 4px -1px #0004}html:not(.hc) .bar .go:active{--k:#000}html:not(.hc) #ex button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--e),0 3px 4px -1px #0003}
 </style>
 <style>
-/* while a check runs, the two circles of the logo are the loader: big until the first read arrives, then smaller */
-#ld{--ls:var(--ink);--le:#ffdf2e;height:128px;margin:18px 0 0;transition:height .5s cubic-bezier(.3,.8,.3,1)}#ld[hidden]{display:none}#ld svg{display:block;width:100%;height:100%;overflow:visible}#ld.sm{height:74px}#ld .eg{--ls:light-dark(#8f876f,#6d6858);--le:#c9a500}#lds{opacity:.16}
-html.calm #ld,html.hc #ld .eg{display:none}@media(prefers-reduced-motion:reduce){#ld{display:none}}
+/* loading: the two circles slide together and apart, nothing else moves */
+#ld{height:40px;margin:26px 0 2px}#ld[hidden]{display:none}#ld svg{display:block;height:100%;margin-inline:auto;overflow:visible}#ld circle{stroke:var(--ink);stroke-width:1.700}
+html.calm #ld{display:none}@media(prefers-reduced-motion:reduce){#ld{display:none}}
 </style>
 <style>
 /* flat, calm ground: the colour on the page now only means something */
@@ -381,15 +381,15 @@ const seenBefore=u=>[...cases.values()].filter(c=>c.kind==='link'&&same(c.input)
 async function run(input,o={}){
  if(ctl)return;const pic=o.pic||(o.kind?null:img),k=o.kind||kindOf(input),{url,rest}=k==='link'?split(input):{url:null,rest:input},topic=k==='topic';
  if(url&&!rest&&!pic&&!o.old){const h=seenBefore(url);if(h&&stale(h))o={...o,old:h};else if(h){$('q').value='';open_(h.id);hint();return toast(tr('Το είχες ήδη ελέγξει. Πάτα Επανέλεγχος για νέο.'))}}
- const my=ctl=new AbortController;logoGo();const t0=Date.now(),est=+ls.get('est4-'+k)||16,named=!!(!url||slug(url)||rest||pic);let quick=null,fail='',a=[],b=[],did=false,page={},sug=[];
+ const my=ctl=new AbortController;const t0=Date.now(),est=+ls.get('est4-'+k)||16,named=!!(!url||slug(url)||rest||pic);let quick=null,fail='',a=[],b=[],did=false,page={},sug=[];
  const steps={src:true,page:false,read:false,ver:false,org:false};
  const base={kind:k,title:url?slug(url)||(rest?rest.split('\n')[0].slice(0,160):local({kind:'link',input:url.href}).src.name):input||tr('Στιγμιότυπο'),input:url?url.href:input,extra:url?rest:'',ctx:o.ctx||''};
  guess='';askDraw();$('msg').hidden=true;$('mt').value='';live={...base,id:'live',updated:t0,searched:canSearch,result:{}};cur=live;
- $('more').hidden=true;$('ld').className='';$('ld').hidden=false;$('stop').hidden=$('prog').hidden=$('steps').hidden=false;$('back').hidden=true;location.hash='case';show();scrollTo(0,0);
+ $('more').hidden=true;$('ld').hidden=false;requestAnimationFrame(ldTick);$('stop').hidden=$('prog').hidden=$('steps').hidden=false;$('back').hidden=true;location.hash='case';show();scrollTo(0,0);
  const mark=()=>{$('steps').innerHTML=[...(url?[['src',tr('Μέσο')],['page',tr('Σελίδα')]]:[]),['read',tr('Πρώτη ανάγνωση')],['ver',tr('Πηγές')],...(topic?[]:[['org',tr('Hoax και προέλευση')]])].map(([i,t])=>`<span${steps[i]?' class="d"':''}>${t}</span>`).join('')};mark();
  const f=()=>{const e=(Date.now()-t0)/1000,first=steps.read||e>=5;$('clock').textContent=!first?`${tr('Αποτέλεσμα σε')} ${Math.ceil(5-e)}″`:e<est?`${tr('Πηγές σε περίπου')} ${Math.ceil(est-e)}″`:`${tr('Πηγές:')} ${Math.floor(e)}″, ${tr('σχεδόν έτοιμο')}`;$('prog').firstChild.style.width=Math.min(97,first?35+60*Math.min(1,e/est):e*7)+'%'};f();tick=setInterval(f,250);
  const paint=()=>{if(my.signal.aborted||!live)return;const r=build([...a,...b]);live.result={...r,pre:r.verdict||topic&&r.summary?null:quick};live.title=!page.ok&&str(quick?.title)&&k==='link'?quick.title:base.title;draw(live)};
- const step=i=>{if(!my.signal.aborted&&ctl===my){steps[i]=true;mark();if(i==='read')$('ld').className='sm'}};
+ const step=i=>{if(!my.signal.aborted&&ctl===my){steps[i]=true;mark()}};
  const five=setTimeout(()=>{if(live&&!quick)paint()},5000);
  const note=e=>{if(!my.signal.aborted&&!fail)fail=ERR[e?.code]||(e?.code?'':tr(e?.message))||tr('Ο έλεγχος με πηγές διακόπηκε. Πάτα Επανέλεγχος.')};
  try{await ready;
@@ -417,7 +417,7 @@ async function run(input,o={}){
   if(o.from)c.from=o.from;idle();live=null;cases.set(c.id,c);save(c);
   if(!fail)ls.set('est4-'+k,Math.round(Math.min(90,Math.max(6,(est+(now-t0)/1000)/2))));
   cur=c;$('more').hidden=!(url&&!pic&&!['given','exact'].includes(full.match)&&!(rest&&full.match==='story')&&!page.ok);
-  if(!o.kind){$('q').value='';pick(null)}if(view==='case')draw(c);list()}
+  logoGo();if(!o.kind){$('q').value='';pick(null)}if(view==='case')draw(c);list()}
  clearTimeout(five)}
 function idle(){clearInterval(tick);ctl=null;$('ld').hidden=$('stop').hidden=$('prog').hidden=$('steps').hidden=true;$('back').hidden=false;$('clock').textContent='';hint()}
 function cancel(){if(!ctl)return;ctl.abort();idle();live=null;cur=null;$('more').hidden=true;go('check')}
@@ -606,10 +606,13 @@ const introUrl={};let introOn=0;
 function introEnd(){if(!introOn)return;logoGo();introOn=0;ls.set('pm-intro4','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
 // The logo moves like an After Effects inertia expression: the circles turn half way round each other on a spring,
 // overshoot a little and settle, then the yellow eye blinks. During a check the half turns go on.
-const logo=document.querySelector('.logo'),lg={t0:-1e9,on:0,a:0,v:0,to:0,last:0,next:0,blink:0,busy:false,parts:logo.querySelectorAll('path,circle')};lg.rest=lg.parts[0].getAttribute('d');
+const logo=document.querySelector('.logo'),lg={t0:-1e9,on:0,a:0,v:0,to:0,last:0,blink:0,parts:logo.querySelectorAll('path,circle')};lg.rest=lg.parts[0].getAttribute('d');
 const quiet=()=>still.matches||acc.has('calm');
-const big=$('ldr').children;
-function logoSet(a,eye){ringSet(lg.parts,a,eye);if($('ld').hidden)return;ringSet(big,a,eye);const up=Math.sin(a)**2,sq=Math.max(-.12,Math.min(.12,lg.v*.012));$('ldj').setAttribute('transform',`translate(17 ${(10-up*4.5).toFixed(2)}) rotate(${(sq*50).toFixed(1)}) scale(${(1+Math.abs(sq)*.5).toFixed(3)} ${(1-Math.abs(sq)*.5).toFixed(3)}) translate(-17 -10)`);$('lds').setAttribute('rx',(13-up*5.5).toFixed(2))}
+// d is the distance of the two centres: 0 is one circle, 17 is two that only touch
+const ldp=$('ld').querySelectorAll('path,circle');
+function ldTick(now){if($('ld').hidden||quiet())return;const R=8.6,d=8.5+8.5*Math.cos(now/1000*6.283/2.4),h=Math.sqrt(Math.max(0,R*R-d*d/4)),n=v=>v.toFixed(2);
+ ldp[1].setAttribute('cx',n(17-d/2));ldp[2].setAttribute('cx',n(17+d/2));ldp[0].setAttribute('d',`M17 ${n(10-h)}A${R} ${R} 0 0 1 17 ${n(10+h)}A${R} ${R} 0 0 1 17 ${n(10-h)}z`);requestAnimationFrame(ldTick)}
+function logoSet(a,eye){ringSet(lg.parts,a,eye)}
 function ringSet(parts,a,eye){const[len,l,r]=parts,R=8.6,q=Math.sin(a)**2,d=4.7*(1-.3*q),c=Math.cos(a),k=Math.sin(a),h=Math.sqrt(R*R-d*d)*eye,w=R-d,n=v=>v.toFixed(2);
  l.setAttribute('cx',n(17-d*c));l.setAttribute('cy',n(10-d*k));r.setAttribute('cx',n(17+d*c));r.setAttribute('cy',n(10+d*k));
  // the lens: two arcs between the crossing points, flattened when the eye closes
@@ -617,11 +620,10 @@ function ringSet(parts,a,eye){const[len,l,r]=parts,R=8.6,q=Math.sin(a)**2,d=4.7*
  len.setAttribute('d',`M${n(x2)} ${n(y2)}A${n(rx)} ${n(rx)} ${deg} 0 1 ${n(x)} ${n(y)}A${n(rx)} ${n(rx)} ${deg} 0 1 ${n(x2)} ${n(y2)}z`)}
 function logoEnd(){lg.on=0;lg.a=lg.v=lg.to=0;logoSet(0,1);lg.parts[0].setAttribute('d',lg.rest)}
 function logoTick(now){if(quiet())return logoEnd();let dt=Math.min(.05,(now-lg.last)/1000);lg.last=now;
- if(ctl&&now>lg.next){lg.to+=Math.PI;lg.next=now+1900}if(lg.busy&&!ctl)lg.blink=now+500;lg.busy=!!ctl;
  for(;dt>0;dt-=.008){const h=Math.min(.008,dt);lg.v+=(-30*(lg.a-lg.to)-5.2*lg.v)*h;lg.a+=lg.v*h}
  const b=(now-lg.blink)/1000,shut=x=>Math.exp(-((x/.075)**2));logoSet(lg.a,1-.92*Math.min(1,shut(b)+shut(b-.34)));
- if(!ctl&&b>.8&&Math.abs(lg.a-lg.to)<.004&&Math.abs(lg.v)<.02)return logoEnd();requestAnimationFrame(logoTick)}
-function logoGo(){const now=performance.now();if(quiet()||ctl&&lg.on||now-lg.t0<900)return;lg.t0=now;lg.to+=Math.PI;lg.next=now+1900;lg.blink=now+1750;if(!lg.on){lg.on=1;lg.last=now;requestAnimationFrame(logoTick)}}
+ if(b>.8&&Math.abs(lg.a-lg.to)<.004&&Math.abs(lg.v)<.02)return logoEnd();requestAnimationFrame(logoTick)}
+function logoGo(){const now=performance.now();if(quiet()||now-lg.t0<900)return;lg.t0=now;lg.to+=Math.PI;lg.blink=now+1750;if(!lg.on){lg.on=1;lg.last=now;requestAnimationFrame(logoTick)}}
 logo.addEventListener('pointerenter',logoGo);logo.addEventListener('click',logoGo);setTimeout(logoGo,0);
 async function intro(){if(introOn)return;const me=introOn=Date.now(),v=$('iv');$('intro').classList.remove('bye');$('intro').hidden=false;$('isound').hidden=true;document.querySelector('header').inert=document.querySelector('main').inert=true;$('iskip').focus({preventScroll:true});
  const late=setTimeout(()=>{if(introOn===me)introEnd()},7000);
