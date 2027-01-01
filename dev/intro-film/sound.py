@@ -1,7 +1,7 @@
 # The music of the film, and after it the sound of the ending. base = the sound of the earlier 17.5 s film
 import numpy as np,wave,sys
 EN=len(sys.argv)>1
-SR=48000;END=30;K=[13.5,14.5,16.5,25.7,27]
+SR=48000;END=29;K=[13.5,14.5,16.5,25.7,27]
 w=wave.open('intro.base.wav');a=np.frombuffer(w.readframes(1<<30),'<i2').reshape(-1,2)/32768
 # six more seconds for the hoax: the bar from 12 to 14 s three times again, joined on the beat with short crossfades
 X_=int(.012*SR);cut=lambda p,q:a[int(p*SR)-X_:int(q*SR)].copy()
@@ -36,5 +36,9 @@ for f0,g,f in((25.7,.15,587.33),(27,.11,880)):
     for d in(0,.17):
         n=int(.13*SR);u=np.arange(n)/SR;b=np.sign(np.sin(2*np.pi*100*u))*.5+rng.normal(size=n)*.5;add(f0+d,np.convolve(b,np.ones(5)/5,'same')*np.minimum(1,u/.004)*np.exp(-u*26),g)
     n=int(2.1*SR);u=np.arange(n)/SR;add(f0+.3,(np.sin(2*np.pi*f*u)+.35*np.sin(2*np.pi*f*2.01*u)*np.exp(-u*3))*np.minimum(1,u/.006)*np.exp(-u*2.4),.12)
+# the same cuts as in the picture, joined on the beat
+x=int(.03*SR);q=lambda p,e:o[int(p*SR):int(e*SR)+x].copy();parts=[q(0,9),q(10.5,21),o[23*SR:].copy()];z=parts[0]
+for p_ in parts[1:]:f=np.linspace(0,1,x)[:,None];z[-x:]=z[-x:]*np.sqrt(1-f)+p_[:x]*np.sqrt(f);z=np.concatenate([z,p_[x:]])
+o=z
 o[-int(.15*SR):]*=np.linspace(1,0,int(.15*SR))[:,None];print('peak',abs(o).max())
 v=wave.open('music-en.wav' if EN else 'music.wav','w');v.setnchannels(2);v.setsampwidth(2);v.setframerate(SR);v.writeframes((np.clip(o,-1,1)*32767).astype('<i2').tobytes())
