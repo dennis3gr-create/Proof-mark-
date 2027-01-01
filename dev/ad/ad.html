@@ -55,43 +55,35 @@ function seal2(t){if(t<17.72||t>21.9)return;const o=io(P(t,17.72,18.3));X.save()
  const o_={al:'center',x:W/2,w:WIDE?1500:850,col:K};words([S.see],18.3,21.75,t,{...o_,y:WIDE?118:610,max:WIDE?92:80,wt:500});words([S.dec],19.55,21.75,t,{...o_,y:WIDE?228:728,max:WIDE?140:136,wt:800});X.restore()}
 // ---- logo
 function two(x,y,r,d,lw,col,eye){const h=d<2*r?Math.sqrt(r*r-d*d/4):0;if(h){X.fillStyle=eye;X.fill(new Path2D(`M${x} ${y-h}A${r} ${r} 0 0 1 ${x} ${y+h}A${r} ${r} 0 0 1 ${x} ${y-h}z`))}X.strokeStyle=col;X.lineWidth=lw;for(const s of[-1,1]){X.beginPath();X.arc(x+s*d/2,y,r,0,TAU);X.stroke()}}
-const A=21.62,B=23.86,END=26,C1=23,C2=23.5;
+const fsz=WIDE?250:164,A=21.62,B=23.86,END=26,C1=23.1;
 function logo(t){if(t<21.35)return;const o=io(P(t,21.35,21.85)),cy=H/2-(WIDE?20:30);X.save();X.beginPath();X.arc(W/2,cy,o*Math.hypot(W,H)*.6,0,TAU);X.clip();bg(0,t);
  const bye=ei(P(t,END-.55,END-.08)),fs=WIDE?250:164,z=fs*.84/20;F(600,fs);const w1=X.measureText('pr').width,w2=X.measureText('fmark').width,tot=w1+w2+30*z+6,x0=W/2-tot/2,cx=x0+w1+3+15*z,y=cy-fs*.285,u=t-A;
- // the two hard zooms come from the clicks, in strike()
+ // the small zoom of the click is in strike()
  const hit=a=>{const q=t-a;return q<0?0:.16*Math.exp(-q*4.2)*cl(q/.05)},zo=1+hit(A+.42)*.5+.018*P(t,A,END);X.translate(W/2,cy);X.scale(zo,zo);X.translate(-W/2,-cy);
- const g=X.createRadialGradient(cx,y,10,cx,y,620);g.addColorStop(0,`rgba(255,226,61,${(.2*cl(u/.5)+.35*hit(A+.42)*6+.5*hit(C1)*6+.6*hit(C2)*6)*(1-bye)})`);g.addColorStop(1,'rgba(255,226,61,0)');X.fillStyle=g;X.fillRect(0,0,W,H);
+ const g=X.createRadialGradient(cx,y,10,cx,y,620);g.addColorStop(0,`rgba(255,226,61,${(.2*cl(u/.5)+.35*hit(A+.42)*6+.22*hit(C1)*6)*(1-bye)})`);g.addColorStop(1,'rgba(255,226,61,0)');X.fillStyle=g;X.fillRect(0,0,W,H);
  const e=u<.42?ei(u/.42):1,d=mix(900,9.4*z,e)+bye*1100+(u>.42?Math.sin((u-.42)*30)*Math.exp(-(u-.42)*9)*40:0);if(u>0)two(cx,y,8.6*z,d,2.7*z,I,Y);
  const lt=(s,x,dir)=>{let px=x;const cs=[...s];cs.forEach((c,i)=>{const k=dir<0?cs.length-1-i:i,q=u-.42-k*.035,v=back(q/.4);if(q>0){X.globalAlpha=cl(q/.08)*(1-bye);X.fillStyle=I;X.fillText(c,px-dir*(1-v)*120-dir*bye*90,cy)}px+=X.measureText(c).width});X.globalAlpha=1};F(600,fs);lt('pr',x0,-1);lt('fmark',x0+w1+30*z+6,1);
  words([S.sub],B,END-.1,t,{al:'center',x:W/2,y:cy+(WIDE?150:118),w:WIDE?1100:800,max:WIDE?92:76,wt:300});X.restore()}
-// ---- the two clicks on the logo. Each one throws the camera in, tears the picture into strips, splits its light and makes it flicker
+// ---- one soft click on the logo: a small breath of the camera, a hint of glitch, and a light that passes over the letters
 const pic=document.createElement('canvas'),one=document.createElement('canvas');pic.width=one.width=W;pic.height=one.height=H;const ARW=new Path2D('M0 0V27l6.500-6 4.400 10 4.600-2-4.400-9.800H20z');
 const OUTRO=t=>t>=C1-.1&&t<24.75;
-function strike(t){const CX=W/2,CY=H/2-(WIDE?20:30),u1=t-C1,u2=t-C2,jab=(u,k,d)=>u<-.045?0:u<0?k*ei((u+.045)/.045)*.5:k*Math.exp(-u*d);
- if(t>=C1-.05&&t<24.75){const hold=.15*out(u1/.16)*(u2<0?1:Math.exp(-u2*3)),back2=u2>0?-.05*Math.sin(Math.min(1,u2/.75)*PI)*P(t,C2+.25,C2+.45):0,z=1+jab(u1,.62,11)*(u2<0?1:0)+jab(u2,1.05,9)+hold+back2,blur=jab(u1,.26,26)*(u2<0?1:0)+jab(u2,.4,22);
-  const q=pic.getContext('2d');q.globalCompositeOperation='source-over';q.globalAlpha=1;q.drawImage(cv,0,0);X.setTransform(1,0,0,1,0,0);const N=blur>.01?16:1;for(let i=0;i<N;i++){const k=z-blur*(N>1?i/(N-1):0);X.globalAlpha=1/(i+1);X.drawImage(pic,CX-CX*k,CY-CY*k,W*k,H*k)}X.globalAlpha=1;
-  const g=u2>=0?[u2,.46,1]:[u1,.36,.62];if(g[0]>=0&&g[0]<g[1]){const e=1-g[0]/g[1],f=Math.floor(g[0]*30),am=g[2]*W*(WIDE?.05:.085)*e,split=g[2]*W*(WIDE?.011:.02)*e+2*e,bh=WIDE?560:640,top=CY-bh/2,nb=17;
-   q.drawImage(cv,0,0);
-   // strips
-   for(let b=0;b<nb;b++){const v=rnd(f*17+b*5+(u2>=0?400:0));if(v<.38)continue;const dx=(v-.69)*3.2*am,y=top+b*bh/nb,h=bh/nb+1;X.drawImage(pic,0,y,W,h,dx,y,W,h)}
-   // the light comes apart into red and blue-green
-   q.drawImage(cv,0,0);const o=one.getContext('2d');X.globalCompositeOperation='source-over';X.fillStyle='#000';X.fillRect(0,0,W,H);for(const[c,s]of[['#ff3030',1],['#00cfcf',-1]]){o.globalCompositeOperation='source-over';o.drawImage(pic,0,0);o.globalCompositeOperation='multiply';o.fillStyle=c;o.fillRect(0,0,W,H);X.globalCompositeOperation='lighter';X.drawImage(one,s*split,0)}
-   X.globalCompositeOperation='source-over';
-   // flicker: short drops of light, strongest at the start
-   const fl=[0,.55,0,.42,0,.22][f]||0;if(fl){X.fillStyle=`rgba(11,14,12,${fl*g[2]})`;X.fillRect(0,0,W,H)}
-   // streaks of light across the picture
-   X.globalCompositeOperation='lighter';for(let k=0;k<3;k++){const y=CY+(rnd(f*3+k*11)-.5)*bh*.7,h=k?3:9,l=lin(0,0,W,0,'#ffe23d00',k?'#fff6c8aa':'#ffe23dcc','#ffe23d00');X.globalAlpha=e;X.fillStyle=l;X.fillRect(0,y,W,h);X.globalAlpha=e*.16;X.fillRect(0,y-34,W,68+h)}X.globalAlpha=1;X.globalCompositeOperation='source-over'}
-  // after the second click a beam of light runs through the letters: white turns yellow where it passes
-  const p=P(t,C2+.34,C2+1.02);if(p>0&&p<1){const x=mix(-W*.12,W*1.12,p),w=WIDE?230:170;X.save();X.globalCompositeOperation='lighter';X.globalAlpha=.55*Math.sin(PI*p);const g=X.createRadialGradient(x,CY-20,0,x,CY-20,w*1.5);g.addColorStop(0,'#ffe23d77');g.addColorStop(1,'#ffe23d00');X.fillStyle=g;X.fillRect(0,0,W,H);X.globalAlpha=1;X.globalCompositeOperation='darken';X.transform(1,0,-.35,1,CY*.35,0);X.fillStyle=lin(x-w,0,x+w,0,'#ffffff','#ffd84a','#ffffff');X.fillRect(x-w,CY-400,2*w,800);X.restore()}}
- // the pointer stays sharp on top
- if(t>22.3&&t<24.2){const a=out(P(t,22.3,22.9)),b=ei(P(t,23.74,24.16)),pr=Math.max(...[u1,u2].map(u=>u<-.07?0:u<0?(u+.07)/.07:Math.max(0,1-u/.17))),x=mix(CX+W*.42,CX+(WIDE?40:26),a)+b*W*.55,y=mix(CY+H*.4,CY-(WIDE?30:18),a)+b*H*.35+Math.sin(PI*a)*40;
-  for(const u of[u1,u2])if(u>0&&u<.42){const q=u/.42;X.save();X.globalAlpha=1-q;X.strokeStyle=Y;X.lineWidth=12*(1-q);X.beginPath();X.arc(x,y,16+(u===u2?240:160)*out(q),0,TAU);X.stroke();X.restore()}
-  const z=(WIDE?4.2:4.4)*(1-.24*pr);X.save();X.globalAlpha=cl(P(t,22.3,22.42));X.translate(x,y);X.rotate(-.06*pr);X.scale(z,z);X.shadowColor='#000c';X.shadowBlur=mix(26,8,pr);X.shadowOffsetY=mix(14,4,pr);X.lineJoin='round';X.lineWidth=3.4;X.strokeStyle='#0c0e0c';X.stroke(ARW);X.shadowColor='transparent';X.fillStyle='#fff';X.fill(ARW);X.restore()}}
+function strike(t){const CX=W/2,CY=H/2-(WIDE?20:30),u=t-C1;
+ if(u>=0&&t<24.75){const z=1+.035*out(u/.14)*(1-io(P(u,.14,1.1))),q=pic.getContext('2d');q.globalCompositeOperation='source-over';q.globalAlpha=1;X.setTransform(1,0,0,1,0,0);
+  if(z>1.0005){q.drawImage(cv,0,0);X.drawImage(pic,CX-CX*z,CY-CY*z,W*z,H*z)}
+  // the glitch is only a hint: two short moments, a few pixels wide, with thin strips and no flicker
+  const g=u<.13?1-u/.13:u>.3&&u<.4?.55:0;if(g){const f=Math.floor(u*30),sp=(WIDE?2.6:2.2)*g,bh=WIDE?300:220,top=CY-fsz*.95;q.drawImage(cv,0,0);const o=one.getContext('2d');X.fillStyle='#000';X.fillRect(0,0,W,H);for(const[c,s]of[['#ff3030',1],['#00cfcf',-1]]){o.globalCompositeOperation='source-over';o.drawImage(pic,0,0);o.globalCompositeOperation='multiply';o.fillStyle=c;o.fillRect(0,0,W,H);X.globalCompositeOperation='lighter';X.drawImage(one,s*sp,0)}X.globalCompositeOperation='source-over';X.globalAlpha=.45;X.drawImage(pic,0,0);X.globalAlpha=1;
+   q.drawImage(cv,0,0);for(let b=0;b<2;b++){const y=Math.round(top+rnd(f*7+b*13)*bh),h=WIDE?6:5;X.drawImage(pic,8,y,W-16,h,8+(rnd(f*5+b*3)-.5)*(WIDE?20:16)*g,y,W-16,h)}}
+  // the light runs through the letters once: white turns yellow where it passes
+  const p=P(t,C1+.45,C1+1.35);if(p>0&&p<1){const x=mix(-W*.12,W*1.12,p),w=WIDE?230:170;X.save();X.globalCompositeOperation='darken';X.transform(1,0,-.35,1,CY*.35,0);X.fillStyle=lin(x-w,0,x+w,0,'#ffffff','#ffe58a','#ffffff');X.fillRect(x-w,CY-400,2*w,800);X.restore()}}
+ // the pointer stays sharp on top: it comes slowly, clicks, rests and leaves
+ if(t>22.15&&t<24.75){const a=io(P(t,22.15,23)),b=io(P(t,23.75,24.7)),pr=u<-.1?0:u<0?(u+.1)/.1:Math.max(0,1-u/.25),x=mix(CX+W*.36,CX+(WIDE?40:26),a)+b*W*.3,y=mix(CY+H*.3,CY-(WIDE?24:12),a)+b*H*.24+Math.sin(PI*a)*26;
+  if(u>0&&u<.7){const q=u/.7;X.save();X.globalAlpha=(1-q)*.7;X.strokeStyle=Y;X.lineWidth=4*(1-q)+1;X.beginPath();X.arc(x,y,12+(WIDE?120:96)*out(q),0,TAU);X.stroke();X.restore()}
+  const z=(WIDE?3.2:3.3)*(1-.12*pr);X.save();X.globalAlpha=cl(P(t,22.15,22.5))*(1-P(t,24.35,24.7));X.translate(x,y);X.scale(z,z);X.shadowColor='#0008';X.shadowBlur=16;X.shadowOffsetY=7;X.lineJoin='round';X.lineWidth=2.6;X.strokeStyle='#0c0e0c';X.stroke(ARW);X.shadowColor='transparent';X.fillStyle='#fff';X.fill(ARW);X.restore()}}
 function draw(t){X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.textAlign='left';bg(0,t);share(t);ringScene(t);
  if(t>2.3&&t<4.5)words(S.q,2.5,4.42,t,{x:W/2,y:H/2,al:'center',w:WIDE?1300:880,max:WIDE?230:176,last:Y});
  words(S.src,5.15,8.15,t,{max:128});words(S.own,8.62,11.45,t,{max:128});words(S.pt,11.62,14.35,t,{max:128});words(S.join,14.8,17.8,t,{max:128});seal2(t);logo(t);strike(t)}
 // motion blur where things move fast: the mean of several moments inside the open shutter
-const acc=document.createElement('canvas');acc.width=W;acc.height=H;const Q=acc.getContext('2d'),FAST=[[.7,2.5],[4.1,5.1],[6.25,8.4],[15.5,16.4],[17.7,18.7],[21.3,22.3],[22.3,22.9],[25.4,26]];
+const acc=document.createElement('canvas');acc.width=W;acc.height=H;const Q=acc.getContext('2d'),FAST=[[.7,2.5],[4.1,5.1],[6.25,8.4],[15.5,16.4],[17.7,18.7],[21.3,22.3],[22.15,23],[25.4,26]];
 window.shot=(n,q=.95,fps=30)=>{const t=n/fps,N=!OUTRO(t)&&FAST.some(([a,b])=>t>=a&&t<=b)?7:1;if(N===1){draw(t);return cv.toDataURL('image/jpeg',q).split(',')[1]}for(let i=0;i<N;i++){draw(t+(i/N-.5)*.55/fps);Q.globalAlpha=1/(i+1);Q.drawImage(cv,0,0)}return acc.toDataURL('image/jpeg',q).split(',')[1]};
 const ready=Promise.all([300,500,600,700,800].flatMap(w=>[document.fonts.load(w+' 40px G','Αβ'),document.fonts.load(w+' 40px G','Ab')]));
 </script>

@@ -45,22 +45,20 @@ add(swell(1),20.65,.34)
 # 21.6 the name
 C=22.04
 for i,m in enumerate((38,50,57,62,66,69,74)):add(piano(m,3.6),C+i*.02,.34,(-.3,.3)[i%2])
-pad((50,57,62,66,69),C-.1,3.9,.085,2600);add(sub(2.2),C,.55,send=.1);add(taiko(1.2,54),C,.6);add(cym(2.6),C,.07);add(choir(62,3.6,.3,1.4),C,.12);add(choir(66,3.6,.3,1.4),C,.1)
+pad((50,57,62,66,69),C-.1,3.9,.085,2600);add(sub(2.2),C,.2,send=.1);add(taiko(1.2,54),C,.16);add(cym(2.6),C,.045);add(choir(62,3.6,.3,1.4),C,.12);add(choir(66,3.6,.3,1.4),C,.1)
 for i,(a,m) in enumerate(((23.5,78),(23.9,81),(24.25,78),(24.6,86))):add(piano(m,2.2),a,.24,(-.3,.3)[i%2])
-# the two clicks on the logo: an impact each, the second one deeper
-for a,g,f in((23,.5,58),(23.5,.8,46)):add(taiko(1.3,f),a,g);add(sub(1.7 if f<50 else .5),a,g*.8,send=.1);add(cym(1.6),a,.05+.05*(f<50))
-add(swell(.5),22.5,.3);add(piano(38,2.4),23.5,.45);add(piano(50,2.4),23.5,.4)
+# the click on the logo: one low, quiet note
+add(piano(50,2.4),23.1,.16)
 # effects, only where something happens
 def stamp():t=T(.3);return np.sin(2*np.pi*(70*t+4*(1-np.exp(-40*t))))*np.exp(-16*t)+.5*flt(rng.normal(size=len(t)),(300,2600),'band')*np.exp(-45*t)
 def tick(f):t=T(.07);return np.sin(2*np.pi*f*t)*np.exp(-70*t)+.3*flt(rng.normal(size=len(t)),3000,'high')*np.exp(-160*t)
 sfx(whoosh(1.5,.75),.8,.35);sfx(whoosh(.8,.5),4.1,.4);sfx(click(),5.7,.7);sfx(whoosh(.8,.5),6.2,.4,.3)
 for i in range(7):sfx(tick(740*2**(i/12*2)),7.35+i*.15,.16,(-.4,.4)[i%2])
 for i in range(7):sfx(tick(1180*2**(i/12)),14.55+i*.11,.14,(-.4,.4)[i%2])
-sfx(whoosh(.6,.85),15.5,.4);sfx(whoosh(.7,.5),17.7,.5);sfx(stamp(),18.34,.75,-.35);sfx(stamp(),18.62,.75,.35);sfx(whoosh(.7,.6),21.3,.55);sfx(stamp(),C-.06,.35)
-# glitch: torn noise and a broken tone, in steps of a 1/30 of a second like the picture
-def torn(d,g):t=T(d);s=np.floor(t*30);r=(np.sin(s*127.1+g)*43758.5453)%1;return(flt(rng.normal(size=len(t)),(900,7000),'band')*.8+np.sign(np.sin(2*np.pi*(180+900*r)*t))*.28)*(r>.35)*(1-t/d)**1.3
-for a,d,g in((23,.36,.42),(23.5,.46,.62)):sfx(click(),a-.005,.9);sfx(stamp(),a,.7);sfx(torn(d,a),a+.01,g,.15);sfx(whoosh(.3,.9),a-.26,.4)
-sfx(whoosh(.7,.5),23.84,.3,-.3)
+sfx(whoosh(.6,.85),15.5,.4);sfx(whoosh(.7,.5),17.7,.5);sfx(stamp(),18.34,.75,-.35);sfx(stamp(),18.62,.75,.35);sfx(whoosh(.7,.6),21.3,.3);sfx(stamp(),C-.06,.14)
+# the end is quiet: one soft click, and a breath of fine dust under the hint of glitch
+def dust(d):t=T(d);return flt(rng.normal(size=len(t)),6000,'high')*np.sin(np.pi*t/d)**2
+sfx(click(),23.1-.005,.34);sfx(dust(.14),23.1,.05,.1);sfx(dust(.1),23.1+.3,.03,-.1)
 # voice: clean low end, gentle compression, a little presence, a small dry room
 vo=np.zeros((n,2))
 for k,a in VO.items():
@@ -68,7 +66,8 @@ for k,a in VO.items():
     f=int(.008*sr);x[:f]*=np.linspace(0,1,f);x[-3*f:]*=np.linspace(1,0,3*f);i=int(a*sr);vo[i:i+len(x)]+=x[:n-i,None]
 t=T(1.9);ir=np.stack([flt(rng.normal(size=len(t)),5000)*np.exp(-3.6*t) for _ in'lr'],1);ir/=np.sqrt((ir**2).sum(0));conv=lambda b,h:np.stack([fftconvolve(flt(b[:,c],180,'high'),h[:,c])[:n] for c in(0,1)],1)
 mus=dry+.7*conv(wet,ir);mus/=np.percentile(abs(mus),99.7);lv=np.clip(np.sqrt(np.maximum(0,flt(vo.mean(1)**2,4)))/.10,0,1);duck=(1-.66*lv)[:,None]
-short=ir*np.exp(-9*T(1.9))[:,None];bgd=mus*.43*duck+fx*.75*(1-.45*lv)[:,None];mix=bgd+vo*1.7+.07*conv(vo,short);mix=np.tanh(mix*(.95 if VO else 1.55));mix/=abs(mix).max()/.9;k=int(.4*sr);mix[-k:]*=(np.linspace(1,0,k)**1.5)[:,None]
+short=ir*np.exp(-9*T(1.9))[:,None];bgd=mus*.43*duck+fx*.75*(1-.45*lv)[:,None];gl=np.ones(n);q=int(21.9*sr);gl[q:]=.42;gl[q-int(.25*sr):q]=np.linspace(1,.42,int(.25*sr));bgd*=gl[:,None] # the end is softer than the film
+mix=bgd+vo*1.7+.07*conv(vo,short);mix=np.tanh(mix*(.95 if VO else 1.55));mix/=abs(mix).max()/.9;k=int(.4*sr);mix[-k:]*=(np.linspace(1,0,k)**1.5)[:,None]
 wavfile.write(f'mix_{L}.wav',sr,(mix*32767).astype(np.int16))
 d=json.load(open(f'dur_{L}.json'))
 for k,a in VO.items():i,j=int(a*sr),int((a+d[k])*sr);print(k,f'{a:.2f}-{a+d[k]:.2f}','φωνή πάνω από μουσική %.0f dB'%(20*np.log10(1.7*np.sqrt((vo[i:j]**2).mean())/np.sqrt((bgd[i:j]**2).mean()))))
