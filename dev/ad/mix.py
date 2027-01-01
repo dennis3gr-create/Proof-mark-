@@ -1,10 +1,11 @@
-# Score, effects and voice of the advert. 120 bpm. Everything is synthesised; the voice comes from say.py
+# Score, effects and voice of the advert. 120 bpm. Everything is synthesised; the voice, when it is asked for, comes from say.py
 import numpy as np,json,sys
 from scipy.signal import resample_poly
 import soundfile as sf
 src=open('/home/claude/proof-mark-/media/music.py').read();exec(src.split('# the lie runs')[0].replace('D=13.0','D=26.0'));END=26
 fxd=src[src.index('fx=np.zeros'):src.index('for i,(a,d,g) in enumerate(GL)')];exec("hs=lambda x:(np.sin(x*127.1)*43758.5453)%1\n"+fxd)
 L=sys.argv[1];VO=dict(a1=.75,a2=2.5,b=5.0,c=8.6,d=11.65,e=14.85,f=18.35,g1=22.14,g2=22.98)
+if 'voice' not in sys.argv:VO={} # the advert plays with music and effects only. "mix.py el voice" brings the voice back
 def piano(m,d=1.6):t=T(d);f=hz(m);return sum(np.sin(2*np.pi*f*k*t*(1+.0004*k*k))*np.exp(-(2.2+k*1.5)*t)/k**1.3 for k in range(1,7))*np.minimum(1,t*300)
 def pluck(m,d=.4):t=T(d);return(np.sin(2*np.pi*hz(m)*t)+.35*np.sin(4*np.pi*hz(m)*t)*np.exp(-9*t))*np.exp(-9*t)
 def kick():t=T(.32);return np.sin(2*np.pi*(50*t+4.5*(1-np.exp(-34*t))))*np.exp(-10*t)
