@@ -96,7 +96,7 @@ const tidy = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeo
 // A promise to cure a real illness is always checked, even in religious words: believing it can cost a life.
 // This is decided here and not by the model.
 const ILL = /καρκιν|ογκο[σςυ]|λευχαιμι|διαβητ|κορον[αο]|covid|aids|hiv|αλτσχαιμερ|alzheimer|ανοια|αυτισμ|autis|επιληψ|epilep|καταθλιψ|depress|σκληρυνσ|εμφραγμ|εγκεφαλικ|ηπατιτ|hepatit|φυματι|tubercul|cancer|tumou?r|leuk|diabet|υπερτασ|πιεση|ασθενει|αρρωστι|νοσο|disease|illness/;
-const CURE = /θεραπευ|θεραπει|γιατρευ|γιατρει|ιαση|ιαται|εξαφανιζει|νικα|προστατευει|προλαμβανει|σταματα|\bcur(e|es|ed|ing)\b|\bheal(s|ed|ing)?\b|\btreat(s|ed|ment)?\b|prevent|protects?/;
+const CURE = /θεραπευ|θεραπει|γιατρε[υψ]|γιατρει|ιαση|ιαται|εξαφανιζει|νικα|προστατευει|προλαμβανει|σταματα|\bcur(e|es|ed|ing)\b|\bheal(s|ed|ing)?\b|\btreat(s|ed|ment)?\b|prevent|protects?/;
 export function healthClaim(mat) {
   const title = /^Τίτλος: (.*)$/m.exec(mat)?.[1], t = title || (mat.length < 500 ? mat : ''), f = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   return ILL.test(f) && CURE.test(f);
