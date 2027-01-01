@@ -1,7 +1,7 @@
 # The music of the film, and after it the sound of the ending. base = the sound of the earlier 17.5 s film
 import numpy as np,wave,sys
 EN=len(sys.argv)>1
-SR=48000;END=20;K=[3,4,6,16.7,18]
+SR=48000;END=20.5;K=[3,4,6,16.7,18]
 w=wave.open('intro.base.wav');a=np.frombuffer(w.readframes(1<<30),'<i2').reshape(-1,2)/32768
 # the picture is cut from two stretches: source 10.5 to 20.5 s is 0 to 10 s here, source 24 to 29 s is 15 to 20 s
 X_=int(.012*SR);cut=lambda p,q:a[int(p*SR)-X_:int(q*SR)].copy()
@@ -44,5 +44,7 @@ for at in(11.08,11.22):
 for i in range(5):
     for k in range(4):n=int(.05*SR);u=np.arange(n)/SR;add(12.25+i*.07+k*.075,np.sin(2*np.pi*(900+i*60)*u)*np.exp(-u*110),.06,-.4+i*.2)
 for f0 in(13.25,14):n=int(.6*SR);u=np.arange(n)/SR;add(f0,(np.sin(2*np.pi*587.33*u)+np.sin(2*np.pi*739.99*u))*(.5+.5*np.sign(np.sin(2*np.pi*16*u)))*np.sin(np.pi*u/.6),.05)
-o[-int(.15*SR):]*=np.linspace(1,0,int(.15*SR))[:,None];o*=.89/abs(o).max()
+# the way out: air that is pulled in and lets go as the circles fly apart
+n=int(.62*SR);u=np.arange(n)/SR;z=rng.normal(size=n);z=np.convolve(z,np.ones(12)/12,'same');add(19.86,z*np.where(u<.34,(u/.34)**2,np.exp(-(u-.34)*9)),.3)
+o[-int(.05*SR):]*=np.linspace(1,0,int(.05*SR))[:,None];o*=.89/abs(o).max()
 v=wave.open('music-en.wav' if EN else 'music.wav','w');v.setnchannels(2);v.setsampwidth(2);v.setframerate(SR);v.writeframes((np.clip(o,-1,1)*32767).astype('<i2').tobytes())
