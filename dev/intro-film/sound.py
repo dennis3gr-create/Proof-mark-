@@ -1,0 +1,23 @@
+# The music of the film, and after it the sound of the ending. base = the sound of the earlier 17.5 s film
+import numpy as np,wave
+SR=48000;END=24.5;t=18.95;K=[]
+for i,c in enumerate('proof-mark.vercel.app'):K.append(t);t+=.17 if c in'-.' else .052+.022*((i*7)%4)
+w=wave.open('intro.base.wav');a=np.frombuffer(w.readframes(1<<30),'<i2').reshape(-1,2)/32768
+L=int(END*SR);o=np.zeros((L,2));o[:min(len(a),L)]=a[:L];rng=np.random.default_rng(4);tt=np.arange(L)/SR
+# a soft pad on the D chord of the music takes over as it fades
+env=np.clip((tt-16.4)/1.2,0,1)*np.clip((END-.05-tt)/1.5,0,1);pad=np.zeros((L,2))
+for f,g in((73.42,.5),(146.83,1),(220,.7),(293.66,.5),(369.99,.38),(440,.24)):
+    for ch,d in((0,-.0016),(1,.0016)):pad[:,ch]+=g*np.sin(2*np.pi*f*(1+d)*tt)*(1+.18*np.sin(2*np.pi*.23*tt+f))
+o+=pad*env[:,None]*.05
+def add(at,x,g,p=0):
+    i=int(at*SR);x=x[:L-i];o[i:i+len(x),0]+=x*g*(1-p*.5);o[i:i+len(x),1]+=x*g*(1+p*.5)
+# one tick for each letter
+for i,k in enumerate(K):
+    n=int(.05*SR);u=np.arange(n)/SR;z=rng.normal(size=n);z=z-np.convolve(z,np.ones(9)/9,'same');add(k,z*np.exp(-u*190)+.5*np.sin(2*np.pi*(190+rng.integers(0,50))*u)*np.exp(-u*95),.14,-.4+.04*i)
+# the light that fails: a short buzz with each dip, and a bell as the two pictures meet
+for f0,g,f in((21.05,.15,587.33),(21.95,.11,880)):
+    for d in(0,.17):
+        n=int(.13*SR);u=np.arange(n)/SR;b=np.sign(np.sin(2*np.pi*100*u))*.5+rng.normal(size=n)*.5;add(f0+d,np.convolve(b,np.ones(5)/5,'same')*np.minimum(1,u/.004)*np.exp(-u*26),g)
+    n=int(2.1*SR);u=np.arange(n)/SR;add(f0+.3,(np.sin(2*np.pi*f*u)+.35*np.sin(2*np.pi*f*2.01*u)*np.exp(-u*3))*np.minimum(1,u/.006)*np.exp(-u*2.4),.12)
+o[-int(.15*SR):]*=np.linspace(1,0,int(.15*SR))[:,None];print('peak',abs(o).max(),'typed',round(t,2))
+v=wave.open('music.wav','w');v.setnchannels(2);v.setsampwidth(2);v.setframerate(SR);v.writeframes((np.clip(o,-1,1)*32767).astype('<i2').tobytes())
