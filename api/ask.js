@@ -121,6 +121,8 @@ export function resolve(items, src) {
     if (!LINKED.includes(o.k)) { out.push(o); continue; }
     if (!s) { if (o.k === 'timeline') out.push(o); continue; }
     if (o.k === 'factchecks' && !CHECKERS.test(hostOf(s.url))) continue;
+    // The model sometimes lists a check of another claim and says so itself.
+    if (o.k === 'factchecks' && /irrelevant|unrelated|not related|not applicable|^(n\/a|none|-)?$|άσχετ|μη σχετικ|δεν (αναφέρ|αφορ|σχετίζ|ελέγχ|μιλ)|does not (address|mention|cover)|do not (address|mention|cover)/i.test(String(o.rating || '').trim()) || o.k === 'factchecks' && /δεν (αναφέρονται|αναφέρεται|αφορά|αφορούν|σχετίζ)|(does|do) not (address|mention|cover|refer)/i.test(o.text || '')) continue;
     out.push({ ...o, url: s.url, title: s.title, publisher: s.publisher, date: o.k === 'timeline' ? o.date : s.date, type: s.type });
   }
   // The verdict must agree with the evidence that is shown under it.
