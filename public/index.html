@@ -785,7 +785,7 @@ hot?.snapshot?.(()=>({q:live?live.input:$('q').value,m:mode,cur:live?null:cur}))
 if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
 // intro: once per device, always skippable, and on request from the home page
 const introUrl={};let introOn=0;
-function introEnd(){if(!introOn)return;logoGo();introOn=0;ls.set('pm-intro5','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
+function introEnd(){if(!introOn)return;logoGo();introOn=0;ls.set('pm-intro6','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
 // The logo is always gently alive: the circles breathe, the yellow eye blinks now and then, and about every
 // nine seconds they turn half way round each other on a spring. During a check they only breathe, so that the loader leads.
 // It stands still for reduced motion and for the "no motion" choice in Accessibility.
@@ -860,12 +860,12 @@ $('nwx').onclick=()=>{newsDone();$('q').focus({preventScroll:true})};$('nwg').on
 setInterval(logoStart,2000);
 logo.addEventListener('pointerenter',logoGo);logo.addEventListener('click',logoGo);setTimeout(logoGo,0);
 async function intro(){if(introOn)return;const me=introOn=Date.now(),v=$('iv');$('intro').classList.remove('bye');$('intro').hidden=false;$('isound').hidden=true;document.querySelector('header').inert=document.querySelector('main').inert=true;$('iskip').focus({preventScroll:true});
- const late=setTimeout(()=>{if(introOn===me)introEnd()},7000);
+ const late=setTimeout(()=>{if(introOn===me)introEnd()},10000);
  try{const f=EN?'intro-en.mp4':'intro.mp4';if(!introUrl[f]){const r=await fetch(f);if(!r.ok)throw 0;introUrl[f]=URL.createObjectURL(new Blob([await r.blob()],{type:'video/mp4'}))}
   if(introOn!==me)return;if(v.src!==introUrl[f])v.src=introUrl[f];v.currentTime=0;v.muted=false;
   try{await v.play()}catch{if(introOn!==me)return;v.muted=true;await v.play();$('isound').hidden=false}clearTimeout(late)}catch{clearTimeout(late);if(introOn===me)introEnd()}}
 $('iv').onended=introEnd;$('iskip').onclick=introEnd;$('isound').onclick=()=>{const v=$('iv');v.muted=false;v.currentTime=0;v.play().catch(()=>{});$('isound').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')introEnd()});$('replay').onclick=intro;
-if(!$('q').value&&!acc.has('calm')&&!ls.get('pm-intro5')&&!location.hash.slice(1)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)intro();
+if(!$('q').value&&!acc.has('calm')&&!ls.get('pm-intro6')&&!location.hash.slice(1)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)intro();
 }
 </script></body></html>
