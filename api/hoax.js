@@ -8,11 +8,11 @@ const SPARE = {
   el: [{ title: 'Τα καρότα δεν σε κάνουν να βλέπεις στο σκοτάδι: ήταν προπαγάνδα του Β΄ Παγκοσμίου Πολέμου', url: 'https://www.smithsonianmag.com/history/carrots-cant-help-you-see-in-the-dark-heres-how-world-war-ii-propaganda-campaign-popularized-the-myth-28812484/', by: 'Smithsonian Magazine', date: '' }, { title: 'Ο κεραυνός χτυπά συχνά δύο φορές στο ίδιο σημείο', url: 'https://www.weather.gov/safety/lightning-myths', by: 'National Weather Service', date: '' }],
   en: [{ title: 'Carrots do not help you see in the dark: it was World War II propaganda', url: 'https://www.smithsonianmag.com/history/carrots-cant-help-you-see-in-the-dark-heres-how-world-war-ii-propaganda-campaign-popularized-the-myth-28812484/', by: 'Smithsonian Magazine', date: '' }, { title: 'Lightning often strikes the same place twice', url: 'https://www.weather.gov/safety/lightning-myths', by: 'National Weather Service', date: '' }]
 };
-const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ');
+export const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ');
 // The headline itself must say that the claim does not hold. Questions, explainers and reports stay out.
 const NO = { el: /(^|[^α-ω])(δεν|οχι|ουτε|ψευδ|ψευτικ|ανυποστατ|ανυπαρκτ|ατεκμηριωτ|κατασκευασμεν|παραπλανητικ|παραποιημεν|αβασιμ|hoax|προιον αι|ai (η|το|τα|οι) |παρουσιαζεται ωσ)/, en: /\b(no|not|never|false|falsely|fake|fabricated|misleading|supposedly|unsupported|hoax|ai-generated)\b/ };
 // A light home page item is no place for deaths, assaults or children.
-const HEAVY = /σκοτω|(^|[^α-ω])νεκρ|θανατ|δολοφον|βιασ|κακοποι|αυτοκτον|παιδοφιλ|παιδεραστ|χρονοσ |epstein|επσταιν|ναζι|εβραι|ισραηλιτ|δυστυχημα|γαζα|gaza|crash|funeral|cocaine|κοκαιν|βασανισ|αυτισμ|death|dead|kill|murder|rape|suicide|nazi|jew|year-old|tortur/;
+export const HEAVY = /σκοτω|(^|[^α-ω])νεκρ|θανατ|δολοφον|βιασ|κακοποι|αυτοκτον|παιδοφιλ|παιδεραστ|χρονοσ |epstein|επσταιν|ναζι|εβραι|ισραηλιτ|δυστυχημα|γαζα|gaza|crash|funeral|cocaine|κοκαιν|βασανισ|αυτισμ|death|dead|kill|murder|rape|suicide|nazi|jew|year-old|tortur/;
 export const fits = (title, lang) => { const f = flat(title); return title.length > 25 && title.length < 170 && !/[;?;]\s*$/.test(title) && NO[lang].test(f) && !HEAVY.test(f) && (lang === 'el') === /[α-ω]{4}/.test(f); };
 export const day = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens' }).format(d);
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ h >>> 13) >>> 0; };
