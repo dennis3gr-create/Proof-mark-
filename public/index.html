@@ -608,26 +608,29 @@ if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
 // intro: once per device, always skippable, and on request from the home page
 const introUrl={};let introOn=0;
 function introEnd(){if(!introOn)return;logoGo();introOn=0;ls.set('pm-intro4','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
-// The logo moves like an After Effects inertia expression: the circles turn half way round each other on a spring,
-// overshoot a little and settle, then the yellow eye blinks. During a check the half turns go on.
-const logo=document.querySelector('.logo'),lg={t0:-1e9,on:0,a:0,v:0,to:0,last:0,blink:0,parts:logo.querySelectorAll('path,circle')};lg.rest=lg.parts[0].getAttribute('d');
+// The logo is always gently alive: the circles breathe, the yellow eye blinks now and then, and about every
+// nine seconds they turn half way round each other on a spring. During a check they only breathe, so that the loader leads.
+// It stands still for reduced motion and for the "no motion" choice in Accessibility.
+const logo=document.querySelector('.logo'),lg={t0:-1e9,on:0,a:0,v:0,to:0,last:0,blink:0,wink:0,turn:0,parts:logo.querySelectorAll('path,circle')};lg.rest=lg.parts[0].getAttribute('d');
 const quiet=()=>still.matches||acc.has('calm');
 // d is the distance of the two centres: 0 is one circle, 17 is two that only touch
 const ldp=$('ld').querySelectorAll('path,circle');
 function ldTick(now){if($('ld').hidden||quiet())return;const R=8.6,d=8.5+8.5*Math.cos(now/1000*6.283/2.4),h=Math.sqrt(Math.max(0,R*R-d*d/4)),n=v=>v.toFixed(2);
  ldp[1].setAttribute('cx',n(17-d/2));ldp[2].setAttribute('cx',n(17+d/2));ldp[0].setAttribute('d',`M17 ${n(10-h)}A${R} ${R} 0 0 1 17 ${n(10+h)}A${R} ${R} 0 0 1 17 ${n(10-h)}z`);requestAnimationFrame(ldTick)}
-function logoSet(a,eye){ringSet(lg.parts,a,eye)}
-function ringSet(parts,a,eye){const[len,l,r]=parts,R=8.6,q=Math.sin(a)**2,d=4.7*(1-.3*q),c=Math.cos(a),k=Math.sin(a),h=Math.sqrt(R*R-d*d)*eye,w=R-d,n=v=>v.toFixed(2);
+function logoSet(a,eye,gap=1){ringSet(lg.parts,a,eye,gap)}
+function ringSet(parts,a,eye,gap=1){const[len,l,r]=parts,R=8.6,q=Math.sin(a)**2,d=4.7*(1-.3*q)*gap,c=Math.cos(a),k=Math.sin(a),h=Math.sqrt(R*R-d*d)*eye,w=R-d,n=v=>v.toFixed(2);
  l.setAttribute('cx',n(17-d*c));l.setAttribute('cy',n(10-d*k));r.setAttribute('cx',n(17+d*c));r.setAttribute('cy',n(10+d*k));
  // the lens: two arcs between the crossing points, flattened when the eye closes
  const x=17-k*h,y=10+c*h,x2=17+k*h,y2=10-c*h,rx=Math.max(.3,eye>.99?R:(h*h+w*w)/(2*w)),deg=n(a*57.2958);
  len.setAttribute('d',`M${n(x2)} ${n(y2)}A${n(rx)} ${n(rx)} ${deg} 0 1 ${n(x)} ${n(y)}A${n(rx)} ${n(rx)} ${deg} 0 1 ${n(x2)} ${n(y2)}z`)}
 function logoEnd(){lg.on=0;lg.a=lg.v=lg.to=0;logoSet(0,1);lg.parts[0].setAttribute('d',lg.rest)}
-function logoTick(now){if(quiet())return logoEnd();let dt=Math.min(.05,(now-lg.last)/1000);lg.last=now;
+function logoTick(now){if(quiet())return logoEnd();requestAnimationFrame(logoTick);if(now-lg.last<30)return;let dt=Math.min(.05,(now-lg.last)/1000);lg.last=now;
+ if(now>lg.turn&&!ctl)logoGo();if(now-lg.blink>900&&now>lg.wink){lg.blink=now+150;lg.wink=now+3800+Math.random()*3200}
  for(;dt>0;dt-=.008){const h=Math.min(.008,dt);lg.v+=(-30*(lg.a-lg.to)-5.2*lg.v)*h;lg.a+=lg.v*h}
- const b=(now-lg.blink)/1000,shut=x=>Math.exp(-((x/.075)**2));logoSet(lg.a,1-.92*Math.min(1,shut(b)+shut(b-.34)));
- if(b>.8&&Math.abs(lg.a-lg.to)<.004&&Math.abs(lg.v)<.02)return logoEnd();requestAnimationFrame(logoTick)}
-function logoGo(){const now=performance.now();if(quiet()||now-lg.t0<900)return;lg.t0=now;lg.to+=Math.PI;lg.blink=now+1750;if(!lg.on){lg.on=1;lg.last=now;requestAnimationFrame(logoTick)}}
+ const t=now/1000,b=(now-lg.blink)/1000,shut=x=>Math.exp(-((x/.075)**2)),breath=1-.17*(1-Math.cos(t*6.283/4.2))/2;logoSet(lg.a+.07*Math.sin(t*6.283/6.1),1-.92*Math.min(1,shut(b)),breath)}
+function logoStart(){if(lg.on||quiet())return;lg.on=1;lg.last=performance.now();lg.wink=lg.last+2600;requestAnimationFrame(logoTick)}
+function logoGo(){const now=performance.now();if(quiet()||now-lg.t0<900)return;lg.t0=now;lg.to+=Math.PI;lg.turn=now+9000;logoStart()}
+setInterval(logoStart,2000);
 logo.addEventListener('pointerenter',logoGo);logo.addEventListener('click',logoGo);setTimeout(logoGo,0);
 async function intro(){if(introOn)return;const me=introOn=Date.now(),v=$('iv');$('intro').classList.remove('bye');$('intro').hidden=false;$('isound').hidden=true;document.querySelector('header').inert=document.querySelector('main').inert=true;$('iskip').focus({preventScroll:true});
  const late=setTimeout(()=>{if(introOn===me)introEnd()},7000);
