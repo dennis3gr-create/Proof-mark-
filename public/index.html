@@ -383,7 +383,6 @@ html:is(.big,.read) #menu section:first-of-type{grid-template-columns:1fr}html:i
 <style>
 .bad{margin:28px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.bad summary{min-height:52px;display:flex;align-items:center;cursor:pointer;font-weight:600;list-style:none}.bad summary::-webkit-details-marker{display:none}.bad summary::after{content:"";width:9px;height:9px;margin-inline:auto 6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}.bad[open] summary::after{transform:translateY(2px) rotate(225deg)}.bad p{margin:0 0 10px;font-size:16px;color:var(--mute)}.bad div{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:18px}.bad .t{min-height:46px;margin:0;padding:0 18px;border-radius:99px;background:var(--soft);color:var(--ink);text-decoration:none}html.hc .bad .t{border:2px solid #fff}
 </style>
-<script>{let t=0;try{t=/[?&]test=1/.test(location.search)||sessionStorage.getItem('pm-test-on');if(t)sessionStorage.setItem('pm-test-on','1')}catch{}window.PMTEST=!!t;if(t)document.write('<script src="test.js"><\/script>')}</script>
 <script src="host.js"></script><script src="phish.js"></script><script src="scenes.js"></script><script src="photos.js"></script><script src="game.js"></script>
 <script>
 {
@@ -882,6 +881,6 @@ async function intro(){if(introOn)return;const me=introOn=Date.now(),v=$('iv');$
   try{await v.play()}catch{if(introOn!==me)return;v.muted=true;await v.play();$('isound').hidden=false}clearTimeout(late)}catch{clearTimeout(late);if(introOn===me)introEnd()}}
 $('iskip').onclick=introEnd;$('isound').onclick=()=>{const v=$('iv');v.muted=false;v.currentTime=0;v.play().catch(()=>{});$('isound').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')introEnd()});$('replay').onclick=intro;
-if(!window.PMTEST&&!$('q').value&&!acc.has('calm')&&!ls.get('pm-intro17')&&!location.hash.slice(1)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)intro();
+if(!$('q').value&&!acc.has('calm')&&!ls.get('pm-intro17')&&!location.hash.slice(1)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)intro();
 }
 </script></body></html>
