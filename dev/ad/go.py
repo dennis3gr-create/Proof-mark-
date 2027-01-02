@@ -2,12 +2,12 @@
 import sys,base64,io,subprocess,os
 from playwright.sync_api import sync_playwright
 from PIL import Image
-N=645
+N=789
 def page(p,k):
     g=p.chromium.launch(args=['--allow-file-access-from-files']).new_page();g.on('pageerror',lambda e:print('ERR',e));g.goto('file://'+os.path.abspath('ad.html')+'#'+k);g.evaluate('ready.then(()=>1)');return g
 with sync_playwright() as p:
     if sys.argv[1]=='test':
-        ts=[.8,1.3,1.6,1.8,2.1,2.35,2.6,2.7,2.9,3.35,3.8,4.7,6,7.2,7.7,8.3,8.9,9.3,10.1,10.7,11.2,11.95,12.85,14.4,15.5,18]
+        ts=[.9,1.6,2.1,2.9,3.3,3.8,4.6,6.2,7.8,10,11.4,13.8,16,18,19.3,20.3,20.9,21.5,21.72,21.77,21.9,22.13,22.17,22.3,22.9,23.3,23.8,24.5,25.3,25.6,26.2]
         for k in sys.argv[2:] or ['el','elw']:
             g=page(p,k);im=[Image.open(io.BytesIO(base64.b64decode(g.evaluate(f'shot({round(t*30)})')))) for t in ts];w,h=(180,320) if 'w' not in k else (320,180);c=13 if 'w' not in k else 7;o=Image.new('RGB',(c*(w+4),-(-len(ts)//c)*(h+4)),'#777')
             for i,f in enumerate(im):o.paste(f.resize((w,h),Image.LANCZOS),(i%c*(w+4),i//c*(h+4)))
