@@ -17,10 +17,10 @@
 | Signifiers | Μ3 |
 | Mapping | Μ4 |
 | Feedback | Μ5 |
-| Constraints | Μ6, Μ7 |
-| Conceptual model | Μ8 |
-| Gulf of Execution / Evaluation | Μ9 / Μ10 |
-| Σύγκριση με το «πριν» | Μ11 (Π8, Π11), Μ12 (Π6, Π8) |
+| Constraints | Μ6 |
+| Conceptual model | Μ7 |
+| Gulf of Execution / Evaluation | Μ8 / Μ9 |
+| Σύγκριση με το «πριν» | Μ10 (Π8, Π11), Μ11 (Π6, Π8) |
 
 ```mermaid
 flowchart LR
