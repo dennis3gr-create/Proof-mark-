@@ -113,4 +113,5 @@ document.getElementById('lg').onclick=()=>{en=!en;if(keys(localStorage).length)t
 all('.dl').forEach(b=>b.onclick=()=>{const d={};for(const k of keys(localStorage)){const v=localStorage.getItem(k);try{d[k]=JSON.parse(v)}catch{d[k]=v}}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='proofmark-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
 all('.del').forEach(b=>b.onclick=()=>{if(!confirm(en?'Delete your history and settings from this device?':'Να σβηστούν το ιστορικό και οι ρυθμίσεις σου από αυτή τη συσκευή;'))return;for(const s of[localStorage,sessionStorage])for(const k of keys(s))s.removeItem(k);count(true)});
 lang();
-</script></body></html>
+</script><script src="up.js"></script>
+</body></html>

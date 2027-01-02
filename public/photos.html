@@ -8,4 +8,5 @@ for (const p of new Map(Object.values(PHOTOS).flat().map(p => [p[0], p])).values
   im.alt = ''; Q.push([im, i.src]); a.href = i.page; a.textContent = i.by; l.textContent = i.lic; if (i.licUrl) l.href = i.licUrl; c.append(a, ', ', l); f.append(im, c); document.getElementById('g').append(f); }
 // one after the other, so that the source is not asked for all of them at once
 (async () => { for (const [im, src] of Q) await new Promise(k => { im.onload = im.onerror = k; im.src = src; }); })();
-</script></body></html>
+</script><script src="up.js"></script>
+</body></html>
