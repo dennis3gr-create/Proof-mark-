@@ -2,12 +2,12 @@
 import sys,base64,io,subprocess,os
 from playwright.sync_api import sync_playwright
 from PIL import Image
-N=1106
+N=1119
 def page(p,k):
     g=p.chromium.launch(args=['--allow-file-access-from-files']).new_page();g.on('pageerror',lambda e:print('ERR',e));g.goto('file://'+os.path.abspath('ad.html')+'#'+k);g.evaluate('ready.then(()=>1)');return g
 with sync_playwright() as p:
     if sys.argv[1]=='test':
-        ts=[21.6,21.64,21.7,21.74,21.77,21.8,21.84,21.9,21.97,22.07,22.1,22.14,22.17,22.2,22.24,22.3,22.37,22.44,22.5,22.6]
+        ts=[float(x) for x in os.environ["TS"].split(",")]
         for k in sys.argv[2:] or ['el','elw']:
             g=page(p,k);im=[Image.open(io.BytesIO(base64.b64decode(g.evaluate(f'shot({round(t*30)})')))) for t in ts];w,h=(180,320) if 'w' not in k else (320,180);c=13 if 'w' not in k else 7;o=Image.new('RGB',(c*(w+4),-(-len(ts)//c)*(h+4)),'#777')
             for i,f in enumerate(im):o.paste(f.resize((w,h),Image.LANCZOS),(i%c*(w+4),i//c*(h+4)))
