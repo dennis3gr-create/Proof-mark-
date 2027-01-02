@@ -1,9 +1,9 @@
-# Score, effects and voice of the advert. Written at 120 bpm and played at 100 by the clock W, the same as film() in ad.html. Everything is synthesised; the voice, when it is asked for, comes from say.py
+# Score, effects and voice of the advert. Written at 120 bpm and played at 80 by the clock W, the same as film() in ad.html. Everything is synthesised; the voice, when it is asked for, comes from say.py
 import numpy as np,json,sys
 from scipy.signal import resample_poly
 import soundfile as sf
-src=open('/home/claude/proof-mark-/media/music.py').read();exec(src.split('# the lie runs')[0].replace('D=13.0','D=26.3'));END=26.3
-W=lambda t:t*1.2 if t<2.55 else 3.06+(t-2.55)*4.2 if t<2.75 else 3.9+(t-2.75)*1.2 if t<16 else t+3.8
+src=open('/home/claude/proof-mark-/media/music.py').read();exec(src.split('# the lie runs')[0].replace('D=13.0','D=32.17'));END=32.17
+W=lambda t:t*1.5 if t<2.55 else 3.825+(t-2.55)*5 if t<2.75 else 4.825+(t-2.75)*1.5 if t<16 else 24.7+(t-16)*1.15
 add_=add
 def add(x,t,g=1,pan=0,send=.35):add_(x,W(t),g,pan,send)
 def rise(d,end,g):add_(swell(d),W(end)-d,g) # a swell always ends on its hit
@@ -19,7 +19,7 @@ def clap():t=T(.2);return flt(rng.normal(size=len(t)),(1100,4200),'band')*(np.ex
 def hat():t=T(.05);return flt(rng.normal(size=len(t)),7500,'high')*np.exp(-90*t)
 def bass(m,d):t=T(d);return(np.sin(2*np.pi*hz(m)*t)+.25*np.sin(4*np.pi*hz(m)*t))*env(t,d,.01,.08)
 def pad(ch,t0,d,g,cut=1500):
-    for i,m in enumerate(ch):add(strings(m,d*1.2,.5,.6,cut),t0,g,(-.5,.5,-.25,.25)[i%4])
+    for i,m in enumerate(ch):add(strings(m,d*(1.45 if t0<16 else 1.3),.5,.6,cut),t0,g,(-.5,.5,-.25,.25)[i%4])
 Bm,G_,D_,A_,Em=(47,54,59,62),(43,55,59,62),(50,57,62,66),(45,57,61,64),(40,52,59,67)
 
 # ---- harder and faster, led by the drums. The type lands on the beat, so the music itself does the work of the effects
@@ -36,7 +36,7 @@ def groove(a,b,root,g=1,hats=1,clapg=.3):
         if k%4==0:add(kick(),t,.72*g,send=.03)
         if k%8==4:add(snare(),t,clapg*g,.08,.25)
         if hats and k%2==1:add(hat(),t,.07*g,.3,.1)
-        if k%4:add(drive(root+(12 if k%8==7 else 0),.138),t,.19*g,send=.03)
+        if k%4:add(drive(root+(12 if k%8==7 else 0),.172),t,.19*g,send=.03)
         k+=1
 # 0.5 the claim: five hits, one for each word
 for t,m in((.5,35),(1,35),(1.5,38),(2,40),(2.25,42)):boom(t,.62);add(drive(m,.2),t,.3);stab((m+24,m+31),t,.07)
