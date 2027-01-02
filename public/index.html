@@ -413,6 +413,8 @@ html:is(.big,.read) #menu section:first-of-type{grid-template-columns:1fr}html:i
 .logo{position:relative}.beta{position:absolute;white-space:nowrap;word-break:normal;overflow-wrap:normal;inset-inline-start:calc(100% + 3px);top:3px;font-size:12px;font-weight:600;line-height:1;letter-spacing:0;color:currentColor;opacity:.4}html.hc .beta{color:#ffe23d;opacity:1}html:is(.big,.read) .beta{inset-inline:auto 0;top:auto;bottom:-5px;font-size:13px!important;letter-spacing:0!important}
 .nv1{font-weight:700}
 #menu .ml sup{align-self:flex-start;margin-inline-start:4px;font-size:13px;font-weight:600;line-height:1;letter-spacing:0;opacity:.4}html.hc #menu .ml sup{opacity:1}
+/* minimal expression of the logo, as at the end of the intro: two small steps closer, each one out of focus for a moment */
+.logo.zm{transform-origin:33% 50%;animation:lzm 1.5s linear both}@keyframes lzm{0%{transform:none;filter:none;animation-timing-function:cubic-bezier(.2,.9,.3,1)}5%{filter:blur(1.8px)}16%{transform:scale(1.04);filter:blur(0)}28%{transform:scale(1.035);filter:blur(0);animation-timing-function:cubic-bezier(.2,.9,.3,1)}33%{filter:blur(2.4px)}46%{transform:scale(1.085);filter:blur(0)}62%{transform:scale(1.08);filter:blur(0);animation-timing-function:cubic-bezier(.45,0,.2,1)}100%{transform:none;filter:none}}html.calm .logo.zm{animation:none}@media(prefers-reduced-motion:reduce){.logo.zm{animation:none}}
 /* the police number in the menu */
 #menu .tel{display:inline-flex;flex:none;align-items:center;gap:7px;margin-inline:auto 8px;padding:0 13px 0 10px;height:32px;border-radius:99px;background:#16264d;color:#fff;font-size:16px;font-weight:700;line-height:32px;letter-spacing:.02em;font-variant-numeric:tabular-nums}#menu .tel svg{flex:none;width:17px;height:17px;fill:#ffe23d!important;stroke:none}#menu i.nd{margin-inline:auto 8px;padding:0 12px;border-radius:99px;font-style:normal;font-size:14px;font-weight:700;line-height:28px}html.hc #menu .tel{background:#000}html:is(.big,.read) #menu .tel{height:auto;padding-block:3px}
 /* minimal expression of the yellow frame. It answers a touch with the inertial bounce of After Effects, and now and then a light runs once round its rim */
@@ -908,7 +910,7 @@ hot?.snapshot?.(()=>({q:live?live.input:$('q').value,m:mode,cur:live?null:cur}))
 if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
 // intro: once per device, always skippable, and on request from the home page
 const introUrl={};let introOn=0;
-function introEnd(){if(!introOn)return;logoGo();introOn=0;ls.set('pm-intro29','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
+function introEnd(){if(!introOn)return;logoGo();introOn=0;setTimeout(()=>logoZoom(),350);ls.set('pm-intro29','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
 // The logo is always gently alive: the circles breathe, the yellow eye blinks now and then, and about every
 // nine seconds they turn half way round each other on a spring. During a check they only breathe, so that the loader leads.
 // It stands still for reduced motion and for the "no motion" choice in Accessibility.
@@ -981,7 +983,8 @@ bn.e.onclick=()=>{$('mopen').click();const d=document.querySelector('#menu detai
 const NEWS='sms-2027';document.querySelector('#news .nd').hidden=ls.get('pm-newsm')===NEWS;
 $('news').addEventListener('toggle',()=>{if($('news').open)ls.set('pm-newsm',NEWS)});$('menu').addEventListener('close',()=>{document.querySelector('#news .nd').hidden=ls.get('pm-newsm')===NEWS});
 setInterval(logoStart,2000);
-logo.addEventListener('pointerenter',logoGo);logo.addEventListener('click',logoGo);setTimeout(logoGo,0);
+const logoZoom=()=>{if(quiet())return;logo.classList.remove('zm');void logo.offsetWidth;logo.classList.add('zm')};logo.addEventListener('animationend',e=>{if(e.target===logo)logo.classList.remove('zm')});
+logo.addEventListener('pointerenter',logoGo);logo.addEventListener('click',()=>{logoGo();logoZoom()});setTimeout(logoGo,0);setTimeout(()=>{if(!introOn)logoZoom()},700);
 // one download, kept for the next time
 async function introSrc(){const f=EN?'intro-en.mp4':'intro.mp4';if(!introUrl[f]){const r=await fetch(f);if(!r.ok)throw 0;introUrl[f]=URL.createObjectURL(new Blob([await r.blob()],{type:'video/mp4'}))}return introUrl[f]}
 async function intro(){if(introOn)return;const me=introOn=Date.now(),v=$('iv');$('intro').classList.remove('bye');$('intro').hidden=false;$('isound').hidden=true;document.querySelector('header').inert=document.querySelector('main').inert=true;$('iskip').focus({preventScroll:true});
