@@ -905,8 +905,10 @@ gameDraw();start();{const u=new URLSearchParams(location.search),t=[u.get('q')||
 hoax();const hot=window.host?.hot;
 hot?.snapshot?.(()=>({q:live?live.input:$('q').value,m:mode,cur:live?null:cur}));
 if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
-// intro: once per device, always skippable, and on request from the home page
+// intro: each time somebody opens the link, always skippable, and on request from the home page.
+// Not on a refresh, not on the way back from our own pages, and only once in the installed app
 const introUrl={};let introOn=0;
+const opened=()=>(performance.getEntriesByType('navigation')[0]?.type||'navigate')==='navigate'&&!document.referrer.startsWith(location.origin+'/');
 function introEnd(){if(!introOn)return;logoGo();introOn=0;boxGo('pop');setTimeout(()=>logoZoom(),350);ls.set('pm-intro29','1');$('iv').pause();$('intro').classList.add('bye');document.querySelector('header').inert=document.querySelector('main').inert=false;setTimeout(()=>{if(!introOn)$('intro').hidden=true},400)}
 // The logo moves only when it is touched: the circles turn half way round each other on a spring, the eye blinks once, and it rests again.
 // The one thing that moves by itself on the first page is the yellow frame.
@@ -984,14 +986,14 @@ logo.addEventListener('pointerenter',logoGo);logo.addEventListener('click',()=>{
 // one download, kept for the next time
 async function introSrc(){const f=EN?'intro-en.mp4':'intro.mp4';if(!introUrl[f]){const r=await fetch(f);if(!r.ok)throw 0;introUrl[f]=URL.createObjectURL(new Blob([await r.blob()],{type:'video/mp4'}))}return introUrl[f]}
 async function intro(){if(introOn)return;const me=introOn=Date.now(),v=$('iv');$('intro').classList.remove('bye');$('intro').hidden=false;$('isound').hidden=true;document.querySelector('header').inert=document.querySelector('main').inert=true;$('iskip').focus({preventScroll:true});
- const late=setTimeout(()=>{if(introOn===me)introEnd()},14000);
+ const late=setTimeout(()=>{if(introOn===me)introEnd()},ls.get('pm-intro29')?8000:14000);
  try{const u=await introSrc();if(introOn!==me)return;if(v.src!==u)v.src=u;v.currentTime=0;v.muted=false;
   try{await v.play()}catch{if(introOn!==me)return;v.muted=true;await v.play();$('isound').hidden=false}clearTimeout(late)}catch{clearTimeout(late);if(introOn===me)introEnd()}}
 // the film plays until the reader goes on: if the phone stops it (a call, another app, a loop that stalls), it starts again
 {const v=$('iv'),go=()=>{if(introOn&&!document.hidden&&v.src&&v.paused)v.play().catch(()=>{if(introOn){v.muted=true;v.play().then(()=>$('isound').hidden=false,()=>{})}})};v.addEventListener('pause',()=>setTimeout(go,120));v.addEventListener('ended',()=>{v.currentTime=0;go()});document.addEventListener('visibilitychange',()=>setTimeout(go,150));addEventListener('pageshow',go)}
 $('iskip').onclick=introEnd;$('isound').onclick=()=>{const v=$('iv');v.muted=false;v.currentTime=0;v.play().catch(()=>{});$('isound').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')introEnd()});$('replay').onclick=intro;
-if(!$('q').value&&!acc.has('calm')&&!ls.get('pm-intro29')&&!location.hash.slice(1)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)intro();
+if(!$('q').value&&!acc.has('calm')&&(matchMedia('(display-mode:standalone)').matches?!ls.get('pm-intro29'):opened())&&['','#check'].includes(location.hash)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)intro();
 }
 </script><script src="up.js"></script>
 </body></html>
