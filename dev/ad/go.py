@@ -2,7 +2,7 @@
 import sys,base64,io,subprocess,os
 from playwright.sync_api import sync_playwright
 from PIL import Image
-N=965
+N=1106
 def page(p,k):
     g=p.chromium.launch(args=['--allow-file-access-from-files']).new_page();g.on('pageerror',lambda e:print('ERR',e));g.goto('file://'+os.path.abspath('ad.html')+'#'+k);g.evaluate('ready.then(()=>1)');return g
 with sync_playwright() as p:

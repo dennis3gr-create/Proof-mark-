@@ -1,9 +1,18 @@
-# Score, effects and voice of the advert. Written at 120 bpm and played at 80 by the clock W, the same as film() in ad.html. Everything is synthesised; the voice, when it is asked for, comes from say.py
-import numpy as np,json,sys
+# Score and effects of the intro: slow and heavy, half time at 75 bpm. The clock is the table CELLS of ad.html, so every drum falls on its word. Everything is synthesised; the voice, when it is asked for, comes from say.py
+import numpy as np,json,sys,re
 from scipy.signal import resample_poly
 import soundfile as sf
-src=open('/home/claude/proof-mark-/media/music.py').read();exec(src.split('# the lie runs')[0].replace('D=13.0','D=32.17'));END=32.17
-W=lambda t:t*1.5 if t<2.55 else 3.825+(t-2.55)*5 if t<2.75 else 4.825+(t-2.75)*1.5 if t<16 else 24.7+(t-16)*1.15
+BEAT,LEAD,TAILK=.8,.4,1.15
+CELLS=json.loads(re.search(r'const CELLS=(\[\[.*?\]\]);',open('ad.html').read()).group(1));SEG=[(0,.5,0,LEAD)];T_=LEAD
+for a,b,nb,h,k in CELLS:
+    c=.9;f=(nb*BEAT-c*(b-a-(k-h)))/(k-h)
+    for p,q,v in((a,a+h,c),(a+h,a+k,f),(a+k,b,c)):
+        if q-p>1e-9:SEG.append((p,q,T_,T_+(q-p)*v));T_+=(q-p)*v
+SEG.append((15.84,99,T_,T_+(99-15.84)*TAILK))
+def W(t):
+    a,b,x,y=next(g for g in SEG if t<g[1]);return x+(t-a)/(b-a)*(y-x)
+END=W(22.5);R=lambda b:LEAD+b*BEAT
+src=open('/home/claude/proof-mark-/media/music.py').read();exec(src.split('# the lie runs')[0].replace('D=13.0',f'D={END}'))
 add_=add
 def add(x,t,g=1,pan=0,send=.35):add_(x,W(t),g,pan,send)
 def rise(d,end,g):add_(swell(d),W(end)-d,g) # a swell always ends on its hit
@@ -22,45 +31,51 @@ def pad(ch,t0,d,g,cut=1500):
     for i,m in enumerate(ch):add(strings(m,d*(1.45 if t0<16 else 1.3),.5,.6,cut),t0,g,(-.5,.5,-.25,.25)[i%4])
 Bm,G_,D_,A_,Em=(47,54,59,62),(43,55,59,62),(50,57,62,66),(45,57,61,64),(40,52,59,67)
 
-# ---- harder and faster, led by the drums. The type lands on the beat, so the music itself does the work of the effects
-def drive(m,d):t=T(d);f=hz(m);x=sum(np.sin(2*np.pi*f*k*t)/k for k in range(1,9));return flt(np.tanh(2.6*x),900)*env(t,d,.004,.03)
-def snare():t=T(.22);return (flt(rng.normal(size=len(t)),(900,6500),'band')*np.exp(-22*t)+.5*np.sin(2*np.pi*190*t)*np.exp(-26*t))
-def stab(ch,t0,g,d=.42):
+# ---- slow and heavy. Beats (b) count the table of the film; hits are placed on the film itself
+def drive(m,d):t=T(d);f=hz(m);x=sum(np.sin(2*np.pi*f*k*t)/k for k in range(1,11))+.5*np.sin(np.pi*f*t);return flt(np.tanh(5*x),750)*env(t,d,.004,.05)
+def snare():t=T(.34);return flt(rng.normal(size=len(t)),(700,7000),'band')*np.exp(-15*t)+.8*np.sin(2*np.pi*(170*t+1.2*(1-np.exp(-40*t))))*np.exp(-18*t)
+def heavy():t=T(1.5);return np.tanh(2.4*np.sin(2*np.pi*(36*t+7*(1-np.exp(-26*t))))*np.exp(-2.6*t))+.4*flt(rng.normal(size=len(t)),(900,5000),'band')*np.exp(-60*t) # a kick with a long, bent, distorted tail
+def brass(ch,t0,g,d=1.5): # a low chord that opens and growls
     for i,m in enumerate(ch):
-        t=T(d);f=hz(m);x=sum(np.sin(2*np.pi*f*k*t+(.4*i))/k for k in range(1,12));add(flt(np.tanh(1.4*x),2600)*env(t,d,.004,.12)*np.exp(-3.2*t),t0,g,(-.5,.5,-.2,.2)[i%4])
-def boom(t0,g):add(taiko(1.2,50),t0,g);add(sub(1.3),t0,g*.55,send=.08);add(kick(),t0,g)
-def groove(a,b,root,g=1,hats=1,clapg=.3):
-    k=0
-    while a+k*.125<b-1e-6:
-        t=a+k*.125
-        if k%4==0:add(kick(),t,.72*g,send=.03)
-        if k%8==4:add(snare(),t,clapg*g,.08,.25)
-        if hats and k%2==1:add(hat(),t,.07*g,.3,.1)
-        if k%4:add(drive(root+(12 if k%8==7 else 0),.172),t,.19*g,send=.03)
-        k+=1
-# 0.5 the claim: five hits, one for each word
-for t,m in((.5,35),(1,35),(1.5,38),(2,40),(2.25,42)):boom(t,.62);add(drive(m,.2),t,.3);stab((m+24,m+31),t,.07)
-rise(1.3,2.75,.3)
-# 2.75 everybody says it
-groove(2.75,4,35,.95);stab(Bm,2.75,.12);stab(Bm,3.25,.16);boom(3.25,.5)
-# 4 silence, and the question
-add(piano(66,2),4,.3);boom(4.5,.55);add(piano(59,2.2),4.5,.34);add(piano(71,2),4.52,.24);rise(1.3,6.5,.34)
-# 6.5 the outlets answer, one on each beat
-groove(6.5,8.5,35,1)
-for t,c in((7,Bm),(7.5,G_),(8,A_)):stab(c,t,.17);boom(t,.42)
-for k in range(8):add(snare(),8.5+k*.0625,.06+.02*k,0,.2)
-# 9 the verdict: the heaviest moment, then the beat comes back
-boom(9,1);stab((35,47,54,59),9,.26,1.1);add(choir(59,1.3,.02,.6),9,.10)
-groove(9.5,10.5,35,.9)
-# 10.5 the box
-for a,c,rt in((10.5,G_,31),(11.5,A_,33)):
-    groove(a,a+1,rt,.8);pad(c,a-.05,1.1,.05,2000);stab(c,a,.1)
-    for k in range(8):add(pluck((c[1],c[2],c[3],c[2]+12)[k%4]+12),a+k*.125,.12,(-.45,.45)[k%2],.5)
-# 12.5 three cuts and a no
-for i,(t,rt) in enumerate(((12.5,35),(13,35),(13.5,38))):boom(t,.6);stab((rt+12,rt+19,rt+24),t,.2);add(snare(),t+.25,.34,0,.3);add(drive(rt,.2),t+.25,.2)
-add(piano(62,1.5),14,.3);boom(14.25,.95);stab((31,43,55,62),14.25,.24,.8)
-# 15 you decide: the same beat, now bright
-groove(15,16.3,38,.85);stab(D_,15,.16);stab((50,57,66,74),15.25,.16);pad(D_,14.95,1.6,.06,2600);rise(1.1,16.54,.28)
+        t=T(d);f=hz(m)*(1-.012*np.exp(-9*t));p=2*np.pi*np.cumsum(f)/sr;x=sum(np.sin(p*k+.4*i)/k for k in range(1,14));y=np.tanh(2.2*x);add(.55*flt(y,500)*env(t,d,.01,.3)+flt(y,(500,2400),'band')*np.exp(-3.5*t)*env(t,d,.006,.2),t0,g,(-.5,.5,-.2,.2)[i%4])
+def boom(t0,g):add(heavy(),t0,g*.95,send=.16);add(taiko(1.2,50),t0,g*.7)
+def groove(b0,b1,root,g=1,hats=1,snares=1): # sixteenths; the snare falls once every two beats
+    for k in range(int(round((b1-b0)*4))):
+        t=R(b0)+k*BEAT/4;q=k%8
+        if q in(0,3):add_(kick(),t,(.9 if q==0 else .6)*g,send=.03)
+        if q==4 and snares:add_(snare(),t,.5*g,.05,.45)
+        if q in(0,1,3,6):add_(drive(root+(12 if q==6 else 0),.3 if q==1 else .19),t,.24*g,send=.03)
+        if hats and q not in(0,4):add_(hat(),t,.07*g,.3,.1)
+        if hats and q==7:
+            for z in(1/3,2/3):add_(hat(),t+z*BEAT/4,.055*g,.3,.1)
+def roll(t1,d,g): # a snare roll that ends on a hit
+    k=0;t=W(t1)-d
+    while t<W(t1)-.03:u=1-(W(t1)-t)/d;add_(snare(),t,g*(.12+.5*u*u),.1,.2);t+=BEAT/(4 if u<.5 else 8);k+=1
+# the claim: a blow for each word, with silence between them
+for t,m,g in((.5,23,.8),(1,23,.8),(1.5,26,.75),(2,28,.5),(2.25,23,1)):boom(t,g);add(drive(m+12,.34),t,.3,send=.05)
+brass((35,42,47,54),2.25,.15,1.9);rise(1.3,2.75,.36)
+# everybody says it
+groove(6,9,23+12,1);brass(Bm,2.75,.10,.7);boom(3.25,.9);brass((35,47,54,59),3.25,.13,1.4)
+# silence, and the question
+add(piano(54,2.6),4,.34);boom(4.5,.95);add(piano(47,2.8),4.5,.36);add(piano(59,2.4),4.52,.24);roll(5.5,.8,.5);rise(1.5,5.5,.3)
+# the button: the pulse holds its breath, the click lets it go
+add(drive(23+12,1.3),5.5,.16);boom(6.03,.8)
+# the outlets answer, one on each beat
+groove(14,18,35,.85,1,0)
+for t,c in((7,(35,42,47)),(7.5,(31,43,47)),(8,(33,45,49))):brass(c,t,.13,.75);boom(t,.8);add(snare(),t,.34,0,.4)
+roll(9,1.5,.75);rise(1.6,9,.42)
+# the verdict: the heaviest moment, alone, then the beat comes back under it
+boom(9,1.35);brass((23,35,42,47),9,.24,2.3);add(snare(),9,.6,0,.7);add(choir(59,2,.02,.9),9,.12);groove(21,23,35,.85)
+# the box
+groove(23,25,31,.8);groove(25,27,33,.85)
+for b0,c in((23,G_),(25,A_)):
+    for i,m in enumerate(c):add_(strings(m,2,.3,.6,2000),R(b0)-.05,.05,(-.5,.5,-.25,.25)[i])
+    for k in range(8):add_(pluck((c[1],c[2],c[3],c[2]+12)[k%4]+12),R(b0)+k*BEAT/4,.10,(-.45,.45)[k%2],.5)
+# three words are cut, and a no
+for t,m in((12.5,23),(13,23),(13.5,26)):boom(t,1);add(drive(m+12,.3),t,.3);brass((m+12,m+19,m+24),t,.12,.5);add(snare(),t+.23,.5,.1,.4)
+add(piano(50,2),14,.34);boom(14.25,1.3);brass((19,31,43,50),14.25,.22,1.8);add(snare(),14.25,.5,0,.6)
+# you decide: the same weight, now in the major
+boom(15,.7);brass((38,50,57),15,.10,.6);boom(15.25,1);brass((26,38,50,57,66),15.25,.15,1.9);add(piano(66,2.4),15.25,.24);rise(1.1,16.54,.28)
 # the name
 O=-5.5;C=22.04+O
 for i,m in enumerate((38,50,57,62,66,69,74)):add(piano(m,3.6),C+i*.02,.36,(-.3,.3)[i%2])
@@ -69,7 +84,7 @@ for i,(a,m) in enumerate(((23.4,78),(23.82,81),(24.95,78),(25.35,86))):add(piano
 add(piano(50,2.4),23.4+O,.2);add(piano(57,2.4),23.82+O,.2);add(sub(1.4),23.82+O,.12,send=.1)
 # only three effects in the whole film: the button, the verdict, the click on the name
 def stamp():t=T(.3);return np.sin(2*np.pi*(70*t+4*(1-np.exp(-40*t))))*np.exp(-16*t)+.5*flt(rng.normal(size=len(t)),(300,2600),'band')*np.exp(-45*t)
-sfx(click(),6.02,.6);sfx(stamp(),9,.5);sfx(click(),23.395+O,.32);sfx(click(),23.815+O,.24)
+sfx(click(),6.02,.6);sfx(stamp(),9,.7);sfx(click(),23.395+O,.32);sfx(click(),23.815+O,.24)
 # voice: clean low end, gentle compression, a little presence, a small dry room
 vo=np.zeros((n,2))
 for k,a in VO.items():
@@ -77,8 +92,8 @@ for k,a in VO.items():
     f=int(.008*sr);x[:f]*=np.linspace(0,1,f);x[-3*f:]*=np.linspace(1,0,3*f);i=int(a*sr);vo[i:i+len(x)]+=x[:n-i,None]
 t=T(1.9);ir=np.stack([flt(rng.normal(size=len(t)),5000)*np.exp(-3.6*t) for _ in'lr'],1);ir/=np.sqrt((ir**2).sum(0));conv=lambda b,h:np.stack([fftconvolve(flt(b[:,c],180,'high'),h[:,c])[:n] for c in(0,1)],1)
 mus=dry+.7*conv(wet,ir);mus/=np.percentile(abs(mus),99.7);lv=np.clip(np.sqrt(np.maximum(0,flt(vo.mean(1)**2,4)))/.10,0,1);duck=(1-.66*lv)[:,None]
-short=ir*np.exp(-9*T(1.9))[:,None];bgd=mus*.43*duck+fx*.75*(1-.45*lv)[:,None];gl=np.ones(n);q=int(W(16.4)*sr);gl[q:]=.42;gl[q-int(.25*sr):q]=np.linspace(1,.42,int(.25*sr));bgd*=gl[:,None] # the end is softer than the film
-mix=bgd+vo*1.7+.07*conv(vo,short);mix=np.tanh(mix*(.95 if VO else 1.55));mix/=abs(mix).max()/.9;k=int(1.5*sr);z=int(.12*sr);mix[-k-z:-z]*=(np.cos(np.linspace(0,np.pi/2,k))**1.4)[:,None];mix[-z:]=0 # silence at both ends, so that the loop has no click
+short=ir*np.exp(-9*T(1.9))[:,None];bgd=mus*.43*duck+fx*.75*(1-.45*lv)[:,None];gl=np.ones(n);q=int(W(16.4)*sr);gl[q:]=.72;gl[q-int(.25*sr):q]=np.linspace(1,.72,int(.25*sr));bgd*=gl[:,None] # the end is softer than the film
+mix=bgd+vo*1.7+.07*conv(vo,short);mix=np.tanh(mix*(.95 if VO else 2.1));mix/=abs(mix).max()/.9;k=int(1.5*sr);z=int(.12*sr);mix[-k-z:-z]*=(np.cos(np.linspace(0,np.pi/2,k))**1.4)[:,None];mix[-z:]=0 # silence at both ends, so that the loop has no click
 z=int(.1*sr);mix[:z]=0;mix[z:z+800]*=np.linspace(0,1,800)[:,None]
 wavfile.write(f'mix_{L}.wav',sr,(mix*32767).astype(np.int16))
 d=json.load(open(f'dur_{L}.json'))
